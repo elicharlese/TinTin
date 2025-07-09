@@ -1,0 +1,66 @@
+import React from "react"
+import { Button } from "@/components/ui/button"
+import { ArrowRight } from "lucide-react"
+import AuthModal from "@/components/auth-modal"
+import { useAuth } from "@/hooks/use-auth"
+import { useRouter } from "next/navigation"
+
+export default function LandingHero() {
+  const { enableDemoMode } = useAuth()
+  const router = useRouter()
+
+  const handleDemoAccess = () => {
+    enableDemoMode()
+    router.push("/app")
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-12 flex flex-col items-center text-center">
+      {/* Announcement Banner */}
+      <div className="animate-float inline-flex items-center gap-2 rounded-full bg-muted px-4 py-1.5 text-sm font-medium mb-6">
+        <span className="text-primary">✨ New Feature</span>
+        <span className="text-muted-foreground">AI-Powered Financial Insights</span>
+      </div>
+
+      {/* Main Heading */}
+      <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
+        Take Control of Your <span className="text-primary">Financial Future</span>
+      </h1>
+
+      {/* Subheading */}
+      <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-8">
+        TinTin helps you track expenses, manage budgets, and reach your financial goals with powerful tools and
+        beautiful visualizations.
+      </p>
+
+      {/* Action Buttons */}
+      <div className="flex flex-col sm:flex-row gap-4 mb-10">
+        <AuthModal>
+          <Button
+            size="lg"
+            className="text-lg px-8 py-6 rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all"
+          >
+            Get Started <ArrowRight className="ml-2 h-5 w-5" />
+          </Button>
+        </AuthModal>
+
+        <Button variant="outline" size="lg" className="text-lg px-8 py-6 rounded-xl" onClick={handleDemoAccess}>
+          Try Demo
+        </Button>
+      </div>
+
+      {/* Hero Image/Dashboard Preview */}
+      <div className="relative">
+        <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-primary to-primary-foreground/20 opacity-70 blur-xl"></div>
+        <div className="relative rounded-2xl border bg-card p-1 shadow-xl">
+          <img
+            src="/images/dashboard-preview.png"
+            alt="TinTin Dashboard Preview - Budget tracking, investment management, and financial insights"
+            className="rounded-xl shadow-lg w-full max-w-4xl"
+            loading="eager"
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
