@@ -1,7 +1,14 @@
 {
-  "name": "my-v0-project",
-  "version": "0.1.0",
+  "name": "tintin",
+  "version": "1.1.0",
   "private": true,
+  "description": "TinTin - Smart Financial Tracker and Investment Management Platform",
+  "author": "Elias Estrada <elicharles.e@gmail.com>",
+  "homepage": "https://tintin.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elicharlese/TinTin"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

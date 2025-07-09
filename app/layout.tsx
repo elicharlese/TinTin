@@ -12,9 +12,71 @@ const quicksand = Quicksand({
 })
 
 export const metadata = {
-  title: "TinTin",
-  description: "Manage your personal finances with ease",
-    generator: 'v0.dev'
+  title: {
+    default: "TinTin - Smart Financial Tracker",
+    template: "%s | TinTin"
+  },
+  description: "Track your finances with TinTin's intelligent dashboard. Manage budgets, investments, and transactions with ease. Your personal financial assistant for smarter money management.",
+  keywords: ["finance", "budgeting", "investment", "money management", "financial tracker", "personal finance"],
+  authors: [{ name: "Elias Estrada", email: "elicharles.e@gmail.com" }],
+  creator: "Elias Estrada",
+  publisher: "TinTin",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  metadataBase: new URL("https://tintin.vercel.app"),
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png", type: "image/png", sizes: "32x32" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  manifest: "/site.webmanifest",
+  openGraph: {
+    title: "TinTin - Smart Financial Tracker",
+    description: "Track your finances with TinTin's intelligent dashboard. Manage budgets, investments, and transactions with ease.",
+    url: "https://tintin.vercel.app",
+    siteName: "TinTin",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "TinTin - Smart Financial Tracker",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TinTin - Smart Financial Tracker",
+    description: "Track your finances with TinTin's intelligent dashboard. Manage budgets, investments, and transactions with ease.",
+    creator: "@elicharlese",
+    images: ["/og-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    google: "your-google-verification-code",
+  },
 }
 
 export default function RootLayout({
