@@ -193,10 +193,10 @@ export default function MonarchDashboard() {
 
   const getBrokerColor = (type: string) => {
     const colors = {
-      STORAGE: 'bg-blue-500',
-      SEAS: 'bg-green-500',
-      SWELL: 'bg-purple-500',
-      SURF: 'bg-orange-500'
+      STORAGE: 'gradient-primary',
+      SEAS: 'gradient-emerald',
+      SWELL: 'gradient-purple',
+      SURF: 'gradient-sunset'
     };
     return colors[type as keyof typeof colors] || 'bg-gray-500';
   };
@@ -235,17 +235,17 @@ export default function MonarchDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Monarch Dashboard</h1>
+          <h1 className="text-3xl font-bold gradient-text-primary">Monarch Dashboard</h1>
           <p className="text-muted-foreground">
             Manage your multi-broker portfolio and investment accounts
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={syncAccounts} disabled={isSyncing}>
+          <Button variant="outline" onClick={syncAccounts} disabled={isSyncing} className="gradient-hover border-0 text-white">
             <RefreshCw className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
             {isSyncing ? 'Syncing...' : 'Sync All'}
           </Button>
-          <Button variant="outline">
+          <Button variant="outline" className="gradient-border">
             <Settings className="h-4 w-4 mr-2" />
             Settings
           </Button>
@@ -254,9 +254,9 @@ export default function MonarchDashboard() {
 
       {/* Portfolio Overview */}
       {portfolio && (
-        <Card>
+        <Card className="gradient-card border-0 text-white">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-white">
               <PieChart className="h-5 w-5" />
               Portfolio Overview
             </CardTitle>
@@ -265,32 +265,32 @@ export default function MonarchDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div className="text-center">
                 <div className="text-2xl font-bold">{formatCurrency(portfolio.totalValue)}</div>
-                <div className="text-sm text-muted-foreground">Total Portfolio Value</div>
+                <div className="text-sm text-gray-200">Total Portfolio Value</div>
               </div>
               <div className="text-center">
                 <div className={`text-2xl font-bold flex items-center justify-center gap-1 ${
-                  portfolio.performance.dayChange >= 0 ? 'text-green-600' : 'text-red-600'
+                  portfolio.performance.dayChange >= 0 ? 'gradient-text-success' : 'gradient-text-warning'
                 }`}>
                   {portfolio.performance.dayChange >= 0 ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
                   {formatCurrency(Math.abs(portfolio.performance.dayChange))}
                 </div>
-                <div className="text-sm text-muted-foreground">
+                <div className="text-sm text-gray-200">
                   {formatPercentage(portfolio.performance.dayChangePercent)} Today
                 </div>
               </div>
               <div className="text-center">
                 <div className={`text-2xl font-bold ${
-                  portfolio.performance.totalReturn >= 0 ? 'text-green-600' : 'text-red-600'
+                  portfolio.performance.totalReturn >= 0 ? 'gradient-text-emerald' : 'gradient-text-warning'
                 }`}>
                   {formatCurrency(portfolio.performance.totalReturn)}
                 </div>
-                <div className="text-sm text-muted-foreground">
+                <div className="text-sm text-gray-200">
                   {formatPercentage(portfolio.performance.totalReturnPercent)} Total Return
                 </div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold">{accounts.filter(a => a.isActive).length}</div>
-                <div className="text-sm text-muted-foreground">Active Accounts</div>
+                <div className="text-2xl font-bold gradient-text-success">{accounts.filter(a => a.isActive).length}</div>
+                <div className="text-sm text-gray-200">Active Accounts</div>
               </div>
             </div>
           </CardContent>
@@ -307,23 +307,23 @@ export default function MonarchDashboard() {
         <TabsContent value="accounts" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {accounts.map((account) => (
-              <Card key={account.id}>
+              <Card key={account.id} className="glass border-0 hover:shadow-xl transition-all duration-300">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <Badge className={`${getBrokerColor(account.type)} text-white`}>
+                    <Badge className={`${getBrokerColor(account.type)} text-white border-0`}>
                       {account.type}
                     </Badge>
-                    <div className={`h-2 w-2 rounded-full ${account.isActive ? 'bg-green-500' : 'bg-red-500'}`} />
+                    <div className={`h-2 w-2 rounded-full ${account.isActive ? 'gradient-success' : 'bg-red-500'}`} />
                   </div>
                   <CardTitle className="text-lg">{account.name}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
-                    <div className="text-2xl font-bold">{formatCurrency(account.balance)}</div>
+                    <div className="text-2xl font-bold gradient-text-primary">{formatCurrency(account.balance)}</div>
                     <div className="text-sm text-muted-foreground">
                       Last sync: {new Date(account.lastSync).toLocaleDateString()}
                     </div>
-                    <Button variant="outline" size="sm" className="w-full">
+                    <Button variant="outline" size="sm" className="w-full gradient-hover border-0 text-white">
                       <Eye className="h-4 w-4 mr-2" />
                       View Details
                     </Button>

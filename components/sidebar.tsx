@@ -65,7 +65,7 @@ export default function Sidebar({ className }: SidebarProps) {
             </button>
           )}
 
-          {!isCollapsed && <span>TinTin</span>}
+          {!isCollapsed && <span className="gradient-text-primary">TinTin</span>}
         </div>
 
         {/* Toggle button - visible on far right when open */}

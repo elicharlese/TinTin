@@ -229,7 +229,7 @@ export function DashboardPage() {
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+        <h2 className="text-3xl font-bold tracking-tight gradient-text-primary">Dashboard</h2>
         <div className="flex items-center gap-2">
           {isDemoMode && (
             <div className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
@@ -240,16 +240,16 @@ export function DashboardPage() {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="reports">Reports</TabsTrigger>
-          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+        <TabsList className="gradient-card border-0">
+          <TabsTrigger value="overview" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Overview</TabsTrigger>
+          <TabsTrigger value="analytics" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Analytics</TabsTrigger>
+          <TabsTrigger value="reports" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Reports</TabsTrigger>
+          <TabsTrigger value="notifications" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Notifications</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card>
+            <Card className="glass border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
                 <svg
@@ -266,12 +266,12 @@ export function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$5,231.89</div>
+                <div className="text-2xl font-bold gradient-text-primary">$5,231.89</div>
                 <p className="text-xs text-muted-foreground">+20.1% from last month</p>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="glass border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Income</CardTitle>
                 <svg
@@ -289,12 +289,12 @@ export function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">+$3,452.00</div>
+                <div className="text-2xl font-bold gradient-text-success">+$3,452.00</div>
                 <p className="text-xs text-muted-foreground">+4.5% from last month</p>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="glass border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Expenses</CardTitle>
                 <svg
@@ -311,12 +311,12 @@ export function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">-$1,234.56</div>
+                <div className="text-2xl font-bold gradient-text-warning">-$1,234.56</div>
                 <p className="text-xs text-muted-foreground">-2.5% from last month</p>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="glass border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Savings Rate</CardTitle>
                 <svg
@@ -333,7 +333,7 @@ export function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">35.2%</div>
+                <div className="text-2xl font-bold gradient-text-emerald">35.2%</div>
                 <p className="text-xs text-muted-foreground">+2.1% from last month</p>
               </CardContent>
             </Card>
@@ -342,9 +342,9 @@ export function DashboardPage() {
           {/* Restructured grid layout with Budget Progress spanning 2 rows */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
             {/* Recent Transactions - 4 columns */}
-            <Card className="col-span-4 row-span-1">
+            <Card className="col-span-4 row-span-1 glass border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader>
-                <CardTitle>Recent Transactions</CardTitle>
+                <CardTitle className="gradient-text-primary">Recent Transactions</CardTitle>
                 <CardDescription>You had 12 transactions this month.</CardDescription>
               </CardHeader>
               <CardContent>
@@ -353,9 +353,9 @@ export function DashboardPage() {
             </Card>
 
             {/* Accounts Summary - 3 columns */}
-            <Card className="col-span-3 row-span-1">
+            <Card className="col-span-3 row-span-1 glass border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader>
-                <CardTitle>Accounts Summary</CardTitle>
+                <CardTitle className="gradient-text-primary">Accounts Summary</CardTitle>
                 <CardDescription>Your financial accounts overview.</CardDescription>
               </CardHeader>
               <CardContent>
@@ -364,9 +364,9 @@ export function DashboardPage() {
             </Card>
 
             {/* Budget Progress - 7 columns, spanning 2 rows */}
-            <Card className="col-span-7 row-span-2">
+            <Card className="col-span-7 row-span-2 glass border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader>
-                <CardTitle>Budget Progress</CardTitle>
+                <CardTitle className="gradient-text-primary">Budget Progress</CardTitle>
                 <CardDescription>Your monthly budget progress.</CardDescription>
               </CardHeader>
               <CardContent>
@@ -375,9 +375,9 @@ export function DashboardPage() {
             </Card>
 
             {/* Financial Goals - 7 columns, spanning 2 rows */}
-            <Card className="col-span-7 row-span-2">
+            <Card className="col-span-7 row-span-2 glass border-0 hover:shadow-xl transition-all duration-300">
               <CardHeader>
-                <CardTitle>Financial Goals</CardTitle>
+                <CardTitle className="gradient-text-primary">Financial Goals</CardTitle>
                 <CardDescription>Track your progress towards your goals.</CardDescription>
               </CardHeader>
               <CardContent>

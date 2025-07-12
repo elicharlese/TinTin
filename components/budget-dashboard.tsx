@@ -14,10 +14,10 @@ export function BudgetDashboard() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="spreadsheet" onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="spreadsheet">Transactions</TabsTrigger>
-          <TabsTrigger value="summary">Summary</TabsTrigger>
-          <TabsTrigger value="categories">Categories</TabsTrigger>
+        <TabsList className="gradient-card border-0">
+          <TabsTrigger value="spreadsheet" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Transactions</TabsTrigger>
+          <TabsTrigger value="summary" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Summary</TabsTrigger>
+          <TabsTrigger value="categories" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Categories</TabsTrigger>
         </TabsList>
         <TabsContent value="spreadsheet" className="pt-4">
           <TransactionSpreadsheet />

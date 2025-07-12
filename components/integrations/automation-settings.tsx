@@ -246,10 +246,10 @@ export default function AutomationSettings() {
 
   const getRiskColor = (risk: string) => {
     const colors = {
-      CONSERVATIVE: 'bg-green-500',
-      MODERATE: 'bg-blue-500',
-      AGGRESSIVE: 'bg-orange-500',
-      VERY_AGGRESSIVE: 'bg-red-500'
+      CONSERVATIVE: 'gradient-success',
+      MODERATE: 'gradient-primary',
+      AGGRESSIVE: 'gradient-warning',
+      VERY_AGGRESSIVE: 'gradient-danger'
     };
     return colors[risk as keyof typeof colors] || 'bg-gray-500';
   };
@@ -258,17 +258,17 @@ export default function AutomationSettings() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Automation Settings</h1>
+          <h1 className="text-3xl font-bold gradient-text-primary">Automation Settings</h1>
           <p className="text-muted-foreground">
             Configure automated budgeting, portfolio management, and investments
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline">
+          <Button variant="outline" className="gradient-hover border-0 text-white">
             <Bot className="h-4 w-4 mr-2" />
             Automation Status
           </Button>
-          <Button variant="outline">
+          <Button variant="outline" className="gradient-border">
             <Settings className="h-4 w-4 mr-2" />
             Global Settings
           </Button>
@@ -276,16 +276,16 @@ export default function AutomationSettings() {
       </div>
 
       <Tabs defaultValue="budgeting" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="budgeting" className="flex items-center gap-2">
+        <TabsList className="gradient-card border-0">
+          <TabsTrigger value="budgeting" className="flex items-center gap-2 data-[state=active]:gradient-primary data-[state=active]:text-white">
             <DollarSign className="h-4 w-4" />
             Auto Budgeting
           </TabsTrigger>
-          <TabsTrigger value="portfolio" className="flex items-center gap-2">
+          <TabsTrigger value="portfolio" className="flex items-center gap-2 data-[state=active]:gradient-primary data-[state=active]:text-white">
             <PieChart className="h-4 w-4" />
             Portfolio Preferences
           </TabsTrigger>
-          <TabsTrigger value="investing" className="flex items-center gap-2">
+          <TabsTrigger value="investing" className="flex items-center gap-2 data-[state=active]:gradient-primary data-[state=active]:text-white">
             <TrendingUp className="h-4 w-4" />
             Auto Investing
           </TabsTrigger>
@@ -295,9 +295,9 @@ export default function AutomationSettings() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Existing Budget Rules */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Active Budget Rules</h3>
+              <h3 className="text-lg font-semibold gradient-text-primary">Active Budget Rules</h3>
               {budgetRules.map((rule) => (
-                <Card key={rule.id}>
+                <Card key={rule.id} className="glass border-0 hover:shadow-xl transition-all duration-300">
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-base">{rule.name}</CardTitle>
@@ -333,9 +333,9 @@ export default function AutomationSettings() {
             </div>
 
             {/* Create New Budget Rule */}
-            <Card>
+            <Card className="glass border-0">
               <CardHeader>
-                <CardTitle>Create Budget Rule</CardTitle>
+                <CardTitle className="gradient-text-primary">Create Budget Rule</CardTitle>
                 <CardDescription>
                   Set up automated budget allocation based on your income
                 </CardDescription>
@@ -384,7 +384,7 @@ export default function AutomationSettings() {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button onClick={createBudgetRule} className="w-full">
+                <Button onClick={createBudgetRule} className="w-full gradient-primary text-white hover:opacity-90">
                   Create Budget Rule
                 </Button>
               </CardContent>
@@ -396,9 +396,9 @@ export default function AutomationSettings() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Existing Portfolio Preferences */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Portfolio Preferences</h3>
+              <h3 className="text-lg font-semibold gradient-text-primary">Portfolio Preferences</h3>
               {portfolioPreferences.map((preference) => (
-                <Card key={preference.id}>
+                <Card key={preference.id} className="glass border-0 hover:shadow-xl transition-all duration-300">
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-base">{preference.name}</CardTitle>
@@ -408,7 +408,7 @@ export default function AutomationSettings() {
                       />
                     </div>
                     <CardDescription className="flex items-center gap-2">
-                      <Badge className={`${getRiskColor(preference.riskTolerance)} text-white`}>
+                      <Badge className={`${getRiskColor(preference.riskTolerance)} text-white border-0`}>
                         {preference.riskTolerance.replace('_', ' ')}
                       </Badge>
                     </CardDescription>
@@ -431,9 +431,9 @@ export default function AutomationSettings() {
             </div>
 
             {/* Create New Portfolio Preference */}
-            <Card>
+            <Card className="glass border-0">
               <CardHeader>
-                <CardTitle>Create Portfolio Preference</CardTitle>
+                <CardTitle className="gradient-text-primary">Create Portfolio Preference</CardTitle>
                 <CardDescription>
                   Define your target asset allocation and risk tolerance
                 </CardDescription>
@@ -494,7 +494,7 @@ export default function AutomationSettings() {
                   </div>
                 </div>
                 
-                <Button onClick={createPortfolioPreference} className="w-full">
+                <Button onClick={createPortfolioPreference} className="w-full gradient-primary text-white hover:opacity-90">
                   Create Portfolio Preference
                 </Button>
               </CardContent>
@@ -506,9 +506,9 @@ export default function AutomationSettings() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Existing Investment Rules */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Auto Investment Rules</h3>
+              <h3 className="text-lg font-semibold gradient-text-primary">Auto Investment Rules</h3>
               {investmentRules.map((rule) => (
-                <Card key={rule.id}>
+                <Card key={rule.id} className="glass border-0 hover:shadow-xl transition-all duration-300">
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-base">{rule.name}</CardTitle>
@@ -544,9 +544,9 @@ export default function AutomationSettings() {
             </div>
 
             {/* Create New Investment Rule */}
-            <Card>
+            <Card className="glass border-0">
               <CardHeader>
-                <CardTitle>Create Investment Rule</CardTitle>
+                <CardTitle className="gradient-text-primary">Create Investment Rule</CardTitle>
                 <CardDescription>
                   Set up automated investing based on schedules or market conditions
                 </CardDescription>
@@ -603,7 +603,7 @@ export default function AutomationSettings() {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button onClick={createInvestmentRule} className="w-full">
+                <Button onClick={createInvestmentRule} className="w-full gradient-primary text-white hover:opacity-90">
                   Create Investment Rule
                 </Button>
               </CardContent>
