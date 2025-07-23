@@ -76,7 +76,7 @@
     "zustand": "latest",
     "coda-js": "^4.2.1",
     "node-cron": "^3.0.3",
-    "axios": "^1.7.9",
+    "axios": "^1.11.0",
     "ws": "^8.18.0",
     "jsonwebtoken": "^9.0.2",
     "bcryptjs": "^2.4.3",
