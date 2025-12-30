@@ -356,32 +356,20 @@ function ReportsContent() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="flex w-full items-center gap-1 rounded-full bg-muted/60 px-1 py-1 ring-1 ring-border/60 dark:bg-slate-900/30 dark:ring-slate-800/70">
-          <TabsTrigger
-            value="overview"
-            className="flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:text-slate-200"
-          >
+        <TabsList className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 sm:w-[520px]">
+          <TabsTrigger value="overview" className="gap-2">
             <BarChart2 className="h-4 w-4" />
             Overview
           </TabsTrigger>
-          <TabsTrigger
-            value="expenses"
-            className="flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:text-slate-200"
-          >
+          <TabsTrigger value="expenses" className="gap-2">
             <PieChart className="h-4 w-4" />
             Expenses
           </TabsTrigger>
-          <TabsTrigger
-            value="income"
-            className="flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:text-slate-200"
-          >
+          <TabsTrigger value="income" className="gap-2">
             <TrendingUp className="h-4 w-4" />
             Income
           </TabsTrigger>
-          <TabsTrigger
-            value="net-worth"
-            className="flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:text-slate-200"
-          >
+          <TabsTrigger value="net-worth" className="gap-2">
             <DollarSign className="h-4 w-4" />
             Net Worth
           </TabsTrigger>
