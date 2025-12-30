@@ -138,7 +138,7 @@ export function CashFlowChart({ transactions, dateRange }: CashFlowChartProps) {
   }
 
   return (
-    <div className="h-[350px] w-full max-w-3xl mx-auto p-4">
+    <div className="h-[350px] w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 10 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.3} />

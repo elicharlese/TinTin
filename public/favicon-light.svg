@@ -1,0 +1,31 @@
+<!-- TinTin Favicon SVG -->
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-light" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EEF2FF" />
+      <stop offset="1" stop-color="#C7D2FE" />
+    </linearGradient>
+    <linearGradient id="body-light" x1="32" y1="14" x2="32" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FAFC" />
+      <stop offset="1" stop-color="#E2E8F0" />
+    </linearGradient>
+    <linearGradient id="top-light" x1="18" y1="9" x2="46" y2="19" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.9" />
+      <stop offset="1" stop-color="#C7D2FE" stop-opacity="0.8" />
+    </linearGradient>
+    <linearGradient id="bottom-light" x1="18" y1="45" x2="46" y2="55" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#CBD5F5" />
+      <stop offset="1" stop-color="#94A3B8" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg-light)" />
+  <rect x="18" y="14" width="28" height="36" rx="8" fill="url(#body-light)" stroke="#334155" stroke-width="2" />
+  <ellipse cx="32" cy="14" rx="14" ry="5" fill="url(#top-light)" stroke="#334155" stroke-width="2" />
+  <ellipse cx="32" cy="50" rx="14" ry="5" fill="url(#bottom-light)" stroke="#334155" stroke-width="2" />
+  <path d="M22 24H42" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+  <path d="M22 32H42" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+  <path d="M22 40H42" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+  <path d="M27 13.5C27 8.5 37 8.5 37 13.5" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M24 20V46" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" />
+  <circle cx="41" cy="21" r="3" fill="#2563EB" fill-opacity="0.35" />
+</svg>

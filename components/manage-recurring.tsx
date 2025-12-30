@@ -31,7 +31,7 @@ export function ManageRecurring() {
     <div className="container mx-auto p-4 space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-semibold">Manage Recurring</h1>
-        <Button onClick={() => setDialogOpen(true)} className="bg-orange-500 hover:bg-orange-600">
+        <Button onClick={() => setDialogOpen(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground">
           <Plus className="h-4 w-4 mr-2" />
           Add Recurring
         </Button>

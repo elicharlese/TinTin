@@ -117,7 +117,7 @@ export function Notifications() {
             </Button>
           )}
         </div>
-        <ScrollArea className="h-[300px]">
+        <ScrollArea className="h-[300px]" hideScrollbar>
           {notifications.length > 0 ? (
             <div className="divide-y divide-border">
               {notifications.map((notification) => (

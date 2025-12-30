@@ -22,70 +22,12 @@ type RecurringStore = {
   deleteRecurringTransaction: (id: string) => void
 }
 
+const STORAGE_VERSION = 2
+
 export const useRecurringStore = create<RecurringStore>()(
   persist(
     (set) => ({
-      recurringTransactions: [
-        {
-          id: "1",
-          name: "QuicksilverOne",
-          amount: 121,
-          type: "expense",
-          nextDate: new Date(2025, 2, 23),
-          frequency: "monthly",
-          isActive: true,
-          syncedVia: "credit report",
-          daysUntilNext: 4,
-        },
-        {
-          id: "2",
-          name: "Salary",
-          amount: 3660,
-          type: "income",
-          category: "Income",
-          account: "Checking",
-          nextDate: new Date(2025, 2, 30),
-          frequency: "monthly",
-          isActive: true,
-          daysUntilNext: 11,
-        },
-        {
-          id: "3",
-          name: "Rent",
-          amount: 1500,
-          type: "expense",
-          category: "Housing",
-          account: "Checking",
-          nextDate: new Date(2025, 3, 1),
-          frequency: "monthly",
-          isActive: true,
-          daysUntilNext: 13,
-        },
-        {
-          id: "4",
-          name: "Netflix",
-          amount: 15.99,
-          type: "expense",
-          category: "Entertainment",
-          account: "Credit Card",
-          nextDate: new Date(2025, 2, 25),
-          frequency: "monthly",
-          isActive: true,
-          daysUntilNext: 6,
-        },
-        {
-          id: "5",
-          name: "Internet",
-          amount: 79.99,
-          type: "expense",
-          category: "Utilities",
-          account: "Checking",
-          nextDate: new Date(2025, 2, 28),
-          frequency: "monthly",
-          isActive: true,
-          daysUntilNext: 9,
-        },
-      ],
+      recurringTransactions: [],
       addRecurringTransaction: (transaction) =>
         set((state) => ({
           recurringTransactions: [
@@ -104,6 +46,17 @@ export const useRecurringStore = create<RecurringStore>()(
     }),
     {
       name: "recurring-transactions",
+      version: STORAGE_VERSION,
+      migrate: (persistedState, version) => {
+        if (!persistedState) return persistedState
+        if (version < STORAGE_VERSION) {
+          return {
+            ...persistedState,
+            recurringTransactions: [],
+          }
+        }
+        return persistedState
+      },
     },
   ),
 )

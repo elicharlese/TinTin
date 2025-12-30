@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import {
   Plus,
   CreditCard,
@@ -43,6 +43,7 @@ import {
 import { toast } from "@/components/ui/use-toast"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
+import { LineChart } from "@mui/x-charts/LineChart"
 
 type AccountGroup = {
   type: string
@@ -59,6 +60,8 @@ export function AccountsPage() {
   const [editingAccount, setEditingAccount] = useState<string | null>(null)
   const [accountGroups, setAccountGroups] = useState<AccountGroup[]>([])
   const [activeTab, setActiveTab] = useState<"totals" | "percent">("totals")
+  const chartContainerRef = useRef<HTMLDivElement>(null)
+  const [chartWidth, setChartWidth] = useState(0)
 
   // Form state
   const [name, setName] = useState("")
@@ -75,7 +78,6 @@ export function AccountsPage() {
         title: "Cash",
         accounts: [],
         totalBalance: 0,
-        monthChange: 145.66,
         isOpen: true,
       },
       investments: {
@@ -83,7 +85,6 @@ export function AccountsPage() {
         title: "Investments",
         accounts: [],
         totalBalance: 0,
-        monthChange: 43.06,
         isOpen: true,
       },
       credit: {
@@ -91,7 +92,6 @@ export function AccountsPage() {
         title: "Credit Cards",
         accounts: [],
         totalBalance: 0,
-        monthChange: -12.45,
         isOpen: true,
       },
       loans: {
@@ -99,7 +99,6 @@ export function AccountsPage() {
         title: "Loans",
         accounts: [],
         totalBalance: 0,
-        monthChange: 0,
         isOpen: true,
       },
     }
@@ -127,6 +126,24 @@ export function AccountsPage() {
     const groupsArray = Object.values(groups).filter((group) => group.accounts.length > 0)
     setAccountGroups(groupsArray)
   }, [accounts])
+
+  useEffect(() => {
+    const container = chartContainerRef.current
+    if (!container) return
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (entry) {
+        setChartWidth(entry.contentRect.width)
+      }
+    })
+
+    observer.observe(container)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [])
 
   // Reset form
   const resetForm = () => {
@@ -257,10 +274,66 @@ export function AccountsPage() {
 
   const netWorth = totalAssets - totalLiabilities
 
+  const balanceTrendData = useMemo(() => {
+    if (accounts.length === 0) {
+      return [{ label: "No accounts", value: 0 }]
+    }
+
+    let runningTotal = 0
+    return accounts.map((account, index) => {
+      runningTotal += account.balance
+      return {
+        label: account.name || `Account ${index + 1}`,
+        value: Number(runningTotal.toFixed(2)),
+      }
+    })
+  }, [accounts])
+
+  const chartLabels = balanceTrendData.map((point) => point.label)
+  const chartValues = balanceTrendData.map((point) => point.value)
+  const hasAccountData = accounts.length > 0
+  const [chartMinValue, chartMaxValue] =
+    chartValues.length > 0
+      ? [Math.min(...chartValues, 0), Math.max(...chartValues, 0)]
+      : [0, 0]
+  const normalizedChartDomain =
+    chartMaxValue === chartMinValue
+      ? { min: chartMinValue - 1, max: chartMaxValue + 1 }
+      : { min: chartMinValue, max: chartMaxValue }
+
+  const previousPoint = chartValues.length > 1 ? chartValues[chartValues.length - 2] : null
+  const latestPoint = chartValues.length > 0 ? chartValues[chartValues.length - 1] : null
+  const latestChangeValue =
+    latestPoint !== null && previousPoint !== null ? latestPoint - previousPoint : 0
+  const latestChangePercent =
+    previousPoint !== null && previousPoint !== 0 ? (latestChangeValue / Math.abs(previousPoint)) * 100 : 0
+  const changeIsPositive = latestChangeValue >= 0
+
+  const formatCurrency = (value: number | null) => {
+    if (value === null || Number.isNaN(value)) {
+      return "$0"
+    }
+    return value.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : 2,
+    })
+  }
+
+  const getPercentage = (value: number, total: number) => {
+    if (total === 0) {
+      return 0
+    }
+    return (value / total) * 100
+  }
+
+  const cashBalance = accountGroups.find((g) => g.type === "cash")?.totalBalance || 0
+  const investmentsBalance = accountGroups.find((g) => g.type === "investments")?.totalBalance || 0
+  const cashPercentage = getPercentage(cashBalance, totalAssets)
+  const investmentsPercentage = getPercentage(investmentsBalance, totalAssets)
+
   // Calculate percentages for the progress bar
-  const cashPercentage = ((accountGroups.find((g) => g.type === "cash")?.totalBalance || 0) / totalAssets) * 100
-  const investmentsPercentage =
-    ((accountGroups.find((g) => g.type === "investments")?.totalBalance || 0) / totalAssets) * 100
+  const liabilityShare = (balance: number) => getPercentage(Math.abs(balance), totalLiabilities)
 
   return (
     <div className="p-6 space-y-6">
@@ -289,7 +362,7 @@ export function AccountsPage() {
 
       <div className="flex gap-6">
         <div className="w-3/4 space-y-6">
-          <Card className="shadow-sm">
+          <Card>
             <CardContent className="p-6">
               <div className="flex flex-col space-y-2">
                 <div className="text-sm text-muted-foreground uppercase">Net Worth</div>
@@ -300,115 +373,185 @@ export function AccountsPage() {
                       currency: "USD",
                     })}
                   </span>
-                  <span className="text-sm font-medium text-green-600 flex items-center">
-                    <ArrowUp className="h-3 w-3 mr-1" />
-                    $188.72 (49.8%)
-                  </span>
-                  <span className="text-sm text-muted-foreground">1 month change</span>
+                  {hasAccountData ? (
+                    <>
+                      <span className="text-sm font-medium text-green-600 flex items-center">
+                        <ArrowUp className="h-3 w-3 mr-1" />
+                        {formatCurrency(0)} (0%)
+                      </span>
+                      <span className="text-sm text-muted-foreground">1 month change</span>
+                    </>
+                  ) : (
+                    <span className="text-sm text-muted-foreground">Add accounts to begin tracking performance</span>
+                  )}
                 </div>
               </div>
 
-              {/* Placeholder for chart - in a real app, you'd use a charting library */}
-              <div className="h-48 mt-4 bg-blue-50 rounded-md flex items-center justify-center">
-                <span className="text-muted-foreground">Net worth chart would go here</span>
+              <div ref={chartContainerRef} className="mt-4">
+                {chartWidth > 0 ? (
+                  <LineChart
+                    width={chartWidth}
+                    height={240}
+                    series={[
+                      {
+                        id: "net-worth",
+                        label: "Net worth",
+                        data: chartValues,
+                        area: true,
+                        curve: "catmullRom",
+                        valueFormatter: formatCurrency,
+                      },
+                    ]}
+                    xAxis={[
+                      {
+                        data: chartLabels,
+                        scaleType: "point",
+                        tickLabelStyle: {
+                          fontSize: 12,
+                        },
+                      },
+                    ]}
+                    yAxis={[
+                      {
+                        ...normalizedChartDomain,
+                        tickLabelStyle: {
+                          fontSize: 12,
+                        },
+                        valueFormatter: (value) => formatCurrency(value),
+                      },
+                    ]}
+                    margin={{ left: 40, right: 20, top: 10, bottom: 40 }}
+                    colors={["hsl(var(--primary))"]}
+                    slotProps={{
+                      legend: { hidden: true },
+                    }}
+                    sx={{
+                      ".MuiLineElement-root": { strokeWidth: 2 },
+                      ".MuiAreaElement-root": { fillOpacity: 0.08 },
+                      ".MuiChartsAxis-line": { stroke: "hsl(var(--border))" },
+                      ".MuiChartsAxis-tickLabel": { fill: "hsl(var(--muted-foreground))" },
+                      ".MuiChartsAxis-label": { fill: "hsl(var(--muted-foreground))" },
+                    }}
+                  />
+                ) : (
+                  <div className="h-48 rounded-md border border-dashed border-muted flex items-center justify-center text-muted-foreground text-sm">
+                    Preparing chart...
+                  </div>
+                )}
+                {!hasAccountData && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Add your first account to see your cumulative net worth progress here.
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>
 
-          {accountGroups.map((group) => (
-            <Card key={group.type} className="shadow-sm overflow-hidden">
-              <div
-                className="p-4 flex items-center justify-between cursor-pointer hover:bg-muted/50"
-                onClick={() => toggleGroup(group.type)}
-              >
-                <div className="flex items-center gap-2">
-                  {group.isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                  <span className="font-medium">{group.title}</span>
-                  {group.monthChange !== undefined && (
-                    <span
-                      className={`text-xs font-medium flex items-center ${group.monthChange >= 0 ? "text-green-600" : "text-red-600"}`}
-                    >
-                      {group.monthChange >= 0 ? (
-                        <ArrowUp className="h-3 w-3 mr-1" />
-                      ) : (
-                        <ArrowDown className="h-3 w-3 mr-1" />
-                      )}
-                      ${Math.abs(group.monthChange).toFixed(2)} (
-                      {Math.abs((group.monthChange / (group.totalBalance - group.monthChange)) * 100).toFixed(1)}%)
-                      <span className="text-muted-foreground ml-1">1 month change</span>
-                    </span>
-                  )}
+          {accountGroups.length === 0 ? (
+            <Card className="border border-dashed border-muted text-center">
+              <CardContent className="p-10 space-y-4">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                  <Wallet className="h-6 w-6 text-muted-foreground" />
                 </div>
-                <div className="font-medium">
-                  {group.totalBalance.toLocaleString("en-US", {
-                    style: "currency",
-                    currency: "USD",
-                  })}
+                <div className="space-y-1">
+                  <p className="text-lg font-semibold">No accounts yet</p>
+                  <p className="text-sm text-muted-foreground">
+                    Link your checking, savings, credit, or investment accounts to see them listed here.
+                  </p>
                 </div>
-              </div>
-
-              {group.isOpen && (
-                <div className="divide-y">
-                  {group.accounts.map((account) => (
-                    <div key={account.id} className="p-4 pl-10 flex items-center justify-between hover:bg-muted/30">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className="w-8 h-8 rounded-full flex items-center justify-center text-white"
-                          style={{ backgroundColor: account.color || "#3b82f6" }}
-                        >
-                          {account.institution ? account.institution.charAt(0).toUpperCase() : "A"}
-                        </div>
-                        <div>
-                          <div className="font-medium">{account.name}</div>
-                          <div className="text-xs text-muted-foreground">{formatAccountType(account.type)}</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-4">
-                        <div className="text-right">
-                          <div className={`font-medium ${account.balance >= 0 ? "" : "text-red-600"}`}>
-                            {account.balance.toLocaleString("en-US", {
-                              style: "currency",
-                              currency: "USD",
-                            })}
-                          </div>
-                          <div className="text-xs text-muted-foreground">8 hours ago</div>
-                        </div>
-
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                              <MoreHorizontal className="h-4 w-4" />
-                              <span className="sr-only">Actions</span>
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => loadAccountForEditing(account.id)}>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <ExternalLink className="mr-2 h-4 w-4" />
-                              View Transactions
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-red-600" onClick={() => handleDeleteAccount(account.id)}>
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                <Button
+                  onClick={() => {
+                    resetForm()
+                    setIsAddingAccount(true)
+                  }}
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add your first account
+                </Button>
+              </CardContent>
             </Card>
-          ))}
+          ) : (
+            accountGroups.map((group) => (
+              <Card key={group.type} className="overflow-hidden">
+                <div
+                  className="p-4 flex items-center justify-between cursor-pointer hover:bg-muted/50"
+                  onClick={() => toggleGroup(group.type)}
+                >
+                  <div className="flex items-center gap-2">
+                    {group.isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    <span className="font-medium">{group.title}</span>
+                  </div>
+                  <div className="font-medium">
+                    {group.totalBalance.toLocaleString("en-US", {
+                      style: "currency",
+                      currency: "USD",
+                    })}
+                  </div>
+                </div>
+
+                {group.isOpen && (
+                  <div className="divide-y">
+                    {group.accounts.map((account) => (
+                      <div key={account.id} className="p-4 pl-10 flex items-center justify-between hover:bg-muted/30">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-white"
+                            style={{ backgroundColor: account.color || "#3b82f6" }}
+                          >
+                            {account.institution ? account.institution.charAt(0).toUpperCase() : "A"}
+                          </div>
+                          <div>
+                            <div className="font-medium">{account.name}</div>
+                            <div className="text-xs text-muted-foreground">{formatAccountType(account.type)}</div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-4">
+                          <div className="text-right">
+                            <div className={`font-medium ${account.balance >= 0 ? "" : "text-red-600"}`}>
+                              {account.balance.toLocaleString("en-US", {
+                                style: "currency",
+                                currency: "USD",
+                              })}
+                            </div>
+                            <div className="text-xs text-muted-foreground">Updated moments ago</div>
+                          </div>
+
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <MoreHorizontal className="h-4 w-4" />
+                                <span className="sr-only">Actions</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => loadAccountForEditing(account.id)}>
+                                <Edit className="mr-2 h-4 w-4" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem>
+                                <ExternalLink className="mr-2 h-4 w-4" />
+                                View Transactions
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem className="text-red-600" onClick={() => handleDeleteAccount(account.id)}>
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            ))
+          )}
         </div>
 
         <div className="w-1/4">
-          <Card className="shadow-sm sticky top-6">
+          <Card className="sticky top-6">
             <CardContent className="p-6">
               <h3 className="text-lg font-medium mb-4">Summary</h3>
 
@@ -521,7 +664,7 @@ export function AccountsPage() {
                               ></div>
                               <span>{group.title}</span>
                             </div>
-                            <span>{((group.totalBalance / totalAssets) * 100).toFixed(1)}%</span>
+                            <span>{getPercentage(group.totalBalance, totalAssets).toFixed(1)}%</span>
                           </div>
                         ))}
                     </div>
@@ -545,7 +688,7 @@ export function AccountsPage() {
                                 <div className="w-3 h-3 rounded-full bg-red-500"></div>
                                 <span>{group.title}</span>
                               </div>
-                              <span>{((Math.abs(group.totalBalance) / totalLiabilities) * 100).toFixed(1)}%</span>
+                              <span>{liabilityShare(group.totalBalance).toFixed(1)}%</span>
                             </div>
                           ))}
                       </div>

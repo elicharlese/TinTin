@@ -45,97 +45,47 @@ export function DashboardPage() {
 
   // Sample data for analytics charts
   const spendingData = [
-    { name: "Jan", amount: 1200 },
-    { name: "Feb", amount: 1900 },
-    { name: "Mar", amount: 1500 },
-    { name: "Apr", amount: 1700 },
-    { name: "May", amount: 1400 },
-    { name: "Jun", amount: 2100 },
-    { name: "Jul", amount: 1800 },
-    { name: "Aug", amount: 2300 },
-    { name: "Sep", amount: 1900 },
-    { name: "Oct", amount: 2100 },
-    { name: "Nov", amount: 2500 },
-    { name: "Dec", amount: 2800 },
+    { name: "Jan", amount: 0 },
+    { name: "Feb", amount: 0 },
+    { name: "Mar", amount: 0 },
+    { name: "Apr", amount: 0 },
+    { name: "May", amount: 0 },
+    { name: "Jun", amount: 0 },
+    { name: "Jul", amount: 0 },
+    { name: "Aug", amount: 0 },
+    { name: "Sep", amount: 0 },
+    { name: "Oct", amount: 0 },
+    { name: "Nov", amount: 0 },
+    { name: "Dec", amount: 0 },
   ]
 
   const incomeVsExpenseData = [
-    { name: "Jan", income: 4500, expenses: 1200 },
-    { name: "Feb", income: 4500, expenses: 1900 },
-    { name: "Mar", income: 4500, expenses: 1500 },
-    { name: "Apr", income: 5000, expenses: 1700 },
-    { name: "May", income: 5000, expenses: 1400 },
-    { name: "Jun", income: 5000, expenses: 2100 },
-    { name: "Jul", income: 5500, expenses: 1800 },
-    { name: "Aug", income: 5500, expenses: 2300 },
-    { name: "Sep", income: 5500, expenses: 1900 },
-    { name: "Oct", income: 6000, expenses: 2100 },
-    { name: "Nov", income: 6000, expenses: 2500 },
-    { name: "Dec", income: 6000, expenses: 2800 },
+    { name: "Jan", income: 0, expenses: 0 },
+    { name: "Feb", income: 0, expenses: 0 },
+    { name: "Mar", income: 0, expenses: 0 },
+    { name: "Apr", income: 0, expenses: 0 },
+    { name: "May", income: 0, expenses: 0 },
+    { name: "Jun", income: 0, expenses: 0 },
+    { name: "Jul", income: 0, expenses: 0 },
+    { name: "Aug", income: 0, expenses: 0 },
+    { name: "Sep", income: 0, expenses: 0 },
+    { name: "Oct", income: 0, expenses: 0 },
+    { name: "Nov", income: 0, expenses: 0 },
+    { name: "Dec", income: 0, expenses: 0 },
   ]
 
   const categoryData = [
-    { name: "Housing", value: 1200, color: "#8884d8" },
-    { name: "Food", value: 800, color: "#82ca9d" },
-    { name: "Transportation", value: 500, color: "#ffc658" },
-    { name: "Entertainment", value: 300, color: "#ff8042" },
-    { name: "Utilities", value: 400, color: "#0088fe" },
+    { name: "Housing", value: 0, color: "#8884d8" },
+    { name: "Food", value: 0, color: "#82ca9d" },
+    { name: "Transportation", value: 0, color: "#ffc658" },
+    { name: "Entertainment", value: 0, color: "#ff8042" },
+    { name: "Utilities", value: 0, color: "#0088fe" },
   ]
 
   // Sample data for reports
-  const monthlyReports = [
-    {
-      id: "report-1",
-      title: "Monthly Financial Summary",
-      description: "Overview of income, expenses, and savings",
-      date: "2023-11-01",
-      type: "summary",
-      status: "ready",
-    },
-    {
-      id: "report-2",
-      title: "Budget Analysis",
-      description: "Detailed breakdown of budget vs. actual spending",
-      date: "2023-11-01",
-      type: "budget",
-      status: "ready",
-    },
-    {
-      id: "report-3",
-      title: "Investment Performance",
-      description: "Analysis of investment returns and portfolio allocation",
-      date: "2023-11-01",
-      type: "investment",
-      status: "ready",
-    },
-    {
-      id: "report-4",
-      title: "Tax Summary",
-      description: "Year-to-date tax implications and planning opportunities",
-      date: "2023-11-01",
-      type: "tax",
-      status: "ready",
-    },
-  ]
+  const monthlyReports = []
 
-  const quarterlyReports = [
-    {
-      id: "report-5",
-      title: "Q3 Financial Review",
-      description: "Comprehensive review of Q3 financial performance",
-      date: "2023-10-01",
-      type: "quarterly",
-      status: "ready",
-    },
-    {
-      id: "report-6",
-      title: "Debt Reduction Progress",
-      description: "Analysis of debt reduction strategies and progress",
-      date: "2023-10-01",
-      type: "debt",
-      status: "ready",
-    },
-  ]
+  const quarterlyReports = []
 
   // Sample data for notifications
   const notifications = [
@@ -227,29 +177,29 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight gradient-text-primary">Dashboard</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
         <div className="flex items-center gap-2">
           {isDemoMode && (
-            <div className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+            <Badge variant="warning" className="rounded-lg px-3 py-1">
               Demo Mode
-            </div>
+            </Badge>
           )}
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="gradient-card border-0">
-          <TabsTrigger value="overview" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Overview</TabsTrigger>
-          <TabsTrigger value="analytics" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Analytics</TabsTrigger>
-          <TabsTrigger value="reports" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Reports</TabsTrigger>
-          <TabsTrigger value="notifications" className="data-[state=active]:gradient-primary data-[state=active]:text-white">Notifications</TabsTrigger>
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="reports">Reports</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card className="glass border-0 hover:shadow-xl transition-all duration-300">
+            <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
                 <svg
@@ -266,12 +216,12 @@ export function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold gradient-text-primary">$5,231.89</div>
-                <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+                <div className="text-2xl font-bold text-foreground">$0.00</div>
+                <p className="text-xs text-muted-foreground">+0.0% from last month</p>
               </CardContent>
             </Card>
 
-            <Card className="glass border-0 hover:shadow-xl transition-all duration-300">
+            <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Income</CardTitle>
                 <svg
@@ -289,12 +239,12 @@ export function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold gradient-text-success">+$3,452.00</div>
-                <p className="text-xs text-muted-foreground">+4.5% from last month</p>
+                <div className="text-2xl font-bold text-success">+$0.00</div>
+                <p className="text-xs text-muted-foreground">+0.0% from last month</p>
               </CardContent>
             </Card>
 
-            <Card className="glass border-0 hover:shadow-xl transition-all duration-300">
+            <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Expenses</CardTitle>
                 <svg
@@ -311,12 +261,12 @@ export function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold gradient-text-warning">-$1,234.56</div>
-                <p className="text-xs text-muted-foreground">-2.5% from last month</p>
+                <div className="text-2xl font-bold text-destructive">-$0.00</div>
+                <p className="text-xs text-muted-foreground">-0.0% from last month</p>
               </CardContent>
             </Card>
 
-            <Card className="glass border-0 hover:shadow-xl transition-all duration-300">
+            <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Savings Rate</CardTitle>
                 <svg
@@ -333,8 +283,8 @@ export function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold gradient-text-emerald">35.2%</div>
-                <p className="text-xs text-muted-foreground">+2.1% from last month</p>
+                <div className="text-2xl font-bold gradient-text-emerald">0.0%</div>
+                <p className="text-xs text-muted-foreground">+0.0% from last month</p>
               </CardContent>
             </Card>
           </div>
@@ -342,7 +292,7 @@ export function DashboardPage() {
           {/* Restructured grid layout with Budget Progress spanning 2 rows */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
             {/* Recent Transactions - 4 columns */}
-            <Card className="col-span-4 row-span-1 glass border-0 hover:shadow-xl transition-all duration-300">
+            <Card className="col-span-4 row-span-1 border transition-colors">
               <CardHeader>
                 <CardTitle className="gradient-text-primary">Recent Transactions</CardTitle>
                 <CardDescription>You had 12 transactions this month.</CardDescription>
@@ -353,7 +303,7 @@ export function DashboardPage() {
             </Card>
 
             {/* Accounts Summary - 3 columns */}
-            <Card className="col-span-3 row-span-1 glass border-0 hover:shadow-xl transition-all duration-300">
+            <Card className="col-span-3 row-span-1 border transition-colors">
               <CardHeader>
                 <CardTitle className="gradient-text-primary">Accounts Summary</CardTitle>
                 <CardDescription>Your financial accounts overview.</CardDescription>
@@ -364,7 +314,7 @@ export function DashboardPage() {
             </Card>
 
             {/* Budget Progress - 7 columns, spanning 2 rows */}
-            <Card className="col-span-7 row-span-2 glass border-0 hover:shadow-xl transition-all duration-300">
+            <Card className="col-span-7 row-span-2 border transition-colors">
               <CardHeader>
                 <CardTitle className="gradient-text-primary">Budget Progress</CardTitle>
                 <CardDescription>Your monthly budget progress.</CardDescription>
@@ -375,7 +325,7 @@ export function DashboardPage() {
             </Card>
 
             {/* Financial Goals - 7 columns, spanning 2 rows */}
-            <Card className="col-span-7 row-span-2 glass border-0 hover:shadow-xl transition-all duration-300">
+            <Card className="col-span-7 row-span-2 border transition-colors">
               <CardHeader>
                 <CardTitle className="gradient-text-primary">Financial Goals</CardTitle>
                 <CardDescription>Track your progress towards your goals.</CardDescription>
@@ -406,10 +356,10 @@ export function DashboardPage() {
                 </ResponsiveContainer>
               </CardContent>
               <CardFooter className="flex justify-between text-sm text-muted-foreground">
-                <div>Average: $1,933</div>
+                <div>Average: $0</div>
                 <div className="flex items-center">
                   <TrendingUp className="mr-1 h-4 w-4 text-green-500" />
-                  <span>+16.2% YoY</span>
+                  <span>+0.0% YoY</span>
                 </div>
               </CardFooter>
             </Card>
@@ -433,10 +383,10 @@ export function DashboardPage() {
                 </ResponsiveContainer>
               </CardContent>
               <CardFooter className="flex justify-between text-sm text-muted-foreground">
-                <div>Average Savings: $3,067 per month</div>
+                <div>Average Savings: $0 per month</div>
                 <div className="flex items-center">
                   <TrendingUp className="mr-1 h-4 w-4 text-green-500" />
-                  <span>+8.5% YoY</span>
+                  <span>+0.0% YoY</span>
                 </div>
               </CardFooter>
             </Card>
@@ -470,10 +420,10 @@ export function DashboardPage() {
                 </ResponsiveContainer>
               </CardContent>
               <CardFooter className="flex justify-between text-sm text-muted-foreground">
-                <div>Total Expenses: $3,200</div>
+                <div>Total Expenses: $0</div>
                 <div className="flex items-center">
                   <TrendingDown className="mr-1 h-4 w-4 text-green-500" />
-                  <span>-3.2% MoM</span>
+                  <span>-0.0% MoM</span>
                 </div>
               </CardFooter>
             </Card>
@@ -489,28 +439,28 @@ export function DashboardPage() {
                     <div className="rounded-lg p-3">
                       <div className="text-sm font-medium text-muted-foreground">Debt-to-Income Ratio</div>
                       <div className="mt-1 flex items-center">
-                        <span className="text-2xl font-bold">18%</span>
+                        <span className="text-2xl font-bold">0%</span>
                         <Badge className="ml-2 bg-green-100 text-green-800 hover:bg-green-200">Healthy</Badge>
                       </div>
                     </div>
                     <div className="rounded-lg p-3">
                       <div className="text-sm font-medium text-muted-foreground">Emergency Fund</div>
                       <div className="mt-1 flex items-center">
-                        <span className="text-2xl font-bold">4.2 months</span>
+                        <span className="text-2xl font-bold">0 months</span>
                         <Badge className="ml-2 bg-amber-100 text-amber-800 hover:bg-amber-200">Almost There</Badge>
                       </div>
                     </div>
                     <div className="rounded-lg p-3">
                       <div className="text-sm font-medium text-muted-foreground">Savings Rate</div>
                       <div className="mt-1 flex items-center">
-                        <span className="text-2xl font-bold">24%</span>
+                        <span className="text-2xl font-bold">0%</span>
                         <Badge className="ml-2 bg-green-100 text-green-800 hover:bg-green-200">Excellent</Badge>
                       </div>
                     </div>
                     <div className="rounded-lg p-3">
                       <div className="text-sm font-medium text-muted-foreground">Investment Returns</div>
                       <div className="mt-1 flex items-center">
-                        <span className="text-2xl font-bold">8.4%</span>
+                        <span className="text-2xl font-bold">0.0%</span>
                         <Badge className="ml-2 bg-green-100 text-green-800 hover:bg-green-200">Above Average</Badge>
                       </div>
                     </div>

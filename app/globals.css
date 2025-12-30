@@ -4,94 +4,193 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Background colors */
+    --background: 110 15% 97%;
+    --foreground: 130 24% 22%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    /* Card surfaces */
+    --card: 210 20% 98%;
+    --card-foreground: 130 24% 22%;
 
+    /* Popover surfaces */
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 130 24% 22%;
 
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
+    /* Primary brand (Green) */
+    --primary: 109 24% 54%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Secondary */
+    --secondary: 110 15% 65%;
+    --secondary-foreground: 130 24% 22%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Muted elements */
+    --muted: 110 10% 85%;
+    --muted-foreground: 134 22% 34%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Accent */
+    --accent: 110 20% 60%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Semantic colors */
+    --destructive: 0 84% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 76% 50%;
+    --warning: 48 96% 50%;
+    --ai: 258 90% 50%;
+    --human: 217 91% 50%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    /* UI elements */
+    --border: 110 10% 90%;
+    --input: 110 10% 95%;
+    --ring: 110 25% 49%;
 
-    --radius: 0.5rem;
+    /* Sidebar */
+    --sidebar: 110 15% 97%;
+    --sidebar-foreground: 130 24% 22%;
+    --sidebar-primary: 110 25% 49%;
+    --sidebar-accent: 110 15% 85%;
+    --sidebar-border: 110 10% 90%;
+
+    /* Border radius */
+    --radius: 0.75rem;
   }
 
+.financial-cascade {
+  position: relative;
+  --coin-fill: color-mix(in srgb, hsl(var(--primary)) 40%, transparent);
+  --coin-shine: color-mix(in srgb, hsl(var(--primary)) 90%, white);
+  --coin-outline: color-mix(in srgb, hsl(var(--primary)) 65%, black 20%);
+  --coin-trail: color-mix(in srgb, hsl(var(--primary)) 30%, transparent);
+  --cup-fill: color-mix(in srgb, hsl(var(--primary)) 12%, transparent);
+  --cup-border: color-mix(in srgb, hsl(var(--primary)) 45%, transparent);
+}
+
+.dark .financial-cascade {
+  --coin-fill: color-mix(in srgb, hsl(var(--primary)) 35%, white 10%);
+  --coin-shine: color-mix(in srgb, hsl(var(--primary)) 85%, white 25%);
+  --coin-outline: color-mix(in srgb, hsl(var(--primary)) 65%, black 40%);
+  --coin-trail: color-mix(in srgb, hsl(var(--primary)) 25%, transparent);
+  --cup-fill: color-mix(in srgb, hsl(var(--primary)) 10%, black 20%);
+  --cup-border: color-mix(in srgb, hsl(var(--primary)) 35%, black 20%);
+}
+
+.financial-cascade::before,
+.financial-cascade::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.financial-cascade::before {
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 35% 30%, var(--coin-fill) 0%, var(--coin-shine) 25%, transparent 55%),
+    radial-gradient(circle at 25% 45%, var(--coin-fill) 0%, transparent 65%),
+    radial-gradient(circle at 18% 60%, var(--coin-fill) 0%, transparent 70%),
+    linear-gradient(120deg, transparent 0%, var(--coin-trail) 35%, transparent 60%),
+    linear-gradient(120deg, transparent 0%, var(--coin-trail) 20%, transparent 50%),
+    linear-gradient(120deg, transparent 0%, var(--coin-trail) 15%, transparent 45%);
+  background-size:
+    520px 520px,
+    360px 360px,
+    300px 300px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  opacity: 0.25;
+  filter: blur(0.2px);
+}
+
+.financial-cascade::after {
+  width: clamp(180px, 20vw, 260px);
+  height: clamp(140px, 18vw, 220px);
+  left: clamp(0.75rem, 4vw, 4rem);
+  bottom: clamp(-2rem, -4vw, -1rem);
+  background: radial-gradient(circle at 50% -40%, color-mix(in srgb, var(--cup-fill), white 20%), transparent 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cup-fill), white 15%), color-mix(in srgb, var(--cup-fill), black 10%));
+  border: 2px solid var(--cup-border);
+  border-radius: 0 0 220px 220px / 0 0 160px 160px;
+  opacity: 0.35;
+}
+
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Deep backgrounds for dark theme */
+    --background: 150 20% 12%;
+    --foreground: 0 0% 98%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    /* Elevated surfaces */
+    --card: 150 20% 12%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    /* Popover surfaces */
+    --popover: 150 20% 12%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    /* Brighter interactive elements */
+    --primary: 109 24% 54%;
+    --primary-foreground: 0 0% 5%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    /* Secondary */
+    --secondary: 110 20% 50%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    /* Muted elements */
+    --muted: 150 15% 20%;
+    --muted-foreground: 0 0% 75%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    /* Accent */
+    --accent: 110 25% 65%;
+    --accent-foreground: 0 0% 5%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    /* Semantic colors (brighter for dark) */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 76% 60%;
+    --warning: 48 96% 60%;
+    --ai: 258 90% 60%;
+    --human: 217 91% 60%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    /* Subtle borders */
+    --border: 150 12% 24%;
+    --input: 150 12% 24%;
+    --ring: 110 35% 55%;
+
+    /* Sidebar (darker) */
+    --sidebar: 150 20% 12%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 150 40% 50%;
+    --sidebar-accent: 150 15% 20%;
+    --sidebar-border: 150 12% 24%;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+  html {
+    @apply bg-background;
   }
   body {
-    @apply bg-background text-foreground;
+    font-family: var(--font-quicksand), sans-serif;
+    background: var(--background);
+    color: var(--foreground);
   }
-}
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none; /* Chrome, Safari, Opera */
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-thumb {
+    background: transparent;
+  }
 }
 
 /* Animations */
@@ -123,7 +222,7 @@
 
   /* Beautiful Gradient Utilities */
   .gradient-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #77a56d;
   }
 
   .gradient-success {
@@ -139,7 +238,7 @@
   }
 
   .gradient-ocean {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #7bcf8d 0%, #3ca46c 50%, #248a5a 100%);
   }
 
   .gradient-sunset {
@@ -189,7 +288,7 @@
 
   /* Gradient Text Utilities */
   .gradient-text-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #7bcf8d 0%, #3ca46c 50%, #248a5a 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -228,7 +327,7 @@
     position: absolute;
     inset: 0;
     padding: 2px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #7bcf8d 0%, #3ca46c 50%, #248a5a 100%);
     border-radius: inherit;
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: exclude;
@@ -237,7 +336,7 @@
   /* Hover Effects */
   .gradient-hover {
     transition: all 0.3s ease;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #7bcf8d 0%, #3ca46c 50%, #248a5a 100%);
     background-size: 200% 200%;
     background-position: 0% 50%;
   }
@@ -245,7 +344,6 @@
   .gradient-hover:hover {
     background-position: 100% 50%;
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
   }
 
   /* Animated Gradients */
@@ -275,16 +373,10 @@
   }
 
   /* Glow Effects */
-  .glow-primary {
-    @apply shadow-lg shadow-blue-500/25;
-  }
-
-  .glow-success {
-    @apply shadow-lg shadow-green-500/25;
-  }
-
+  .glow-primary,
+  .glow-success,
   .glow-warning {
-    @apply shadow-lg shadow-orange-500/25;
+    outline: 2px solid transparent;
   }
 
   /* Interactive Gradient Buttons */
@@ -293,7 +385,7 @@
     @apply bg-gradient-to-r from-blue-600 to-purple-600;
     @apply text-white font-medium px-6 py-3 rounded-lg;
     @apply transition-all duration-300 ease-out;
-    @apply hover:scale-105 hover:shadow-xl hover:shadow-blue-500/25;
+    @apply hover:scale-105;
   }
 
   .btn-gradient::before {
@@ -308,8 +400,14 @@
 
   /* Pulse Glow Animation */
   @keyframes pulse-glow {
-    0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
-    50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.02);
+      opacity: 0.9;
+    }
   }
 
   .animate-pulse-glow {

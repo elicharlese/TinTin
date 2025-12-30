@@ -7,17 +7,17 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    unoptimized: true,
+    // Enable optimization for better performance
+    formats: ['image/webp', 'image/avif'],
+  },
+  experimental: {
+    optimizeCss: true,
   },
   // TinTin specific configuration
   poweredByHeader: false,
   generateEtags: false,
   compress: true,
   trailingSlash: false,
-  // Vercel deployment optimizations
-  experimental: {
-    optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
-  },
 }
 
 export default nextConfig

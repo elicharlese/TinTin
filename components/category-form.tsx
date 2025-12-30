@@ -2,49 +2,76 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useBudgetStore, type Category } from "@/hooks/use-budget-store"
+import { useBudgetStore, type Category, type CategoryType } from "@/hooks/use-budget-store"
 
 interface CategoryFormProps {
   category?: Category
   defaultParentId?: string
   onSubmit: () => void
   onCancel: () => void
+  onCreate?: (categoryId: string) => void
 }
 
-export function CategoryForm({ category, defaultParentId, onSubmit, onCancel }: CategoryFormProps) {
+export function CategoryForm({ category, defaultParentId, onSubmit, onCancel, onCreate }: CategoryFormProps) {
   const { categories, addCategory, updateCategory } = useBudgetStore()
   const [name, setName] = useState(category?.name || "")
-  const [color, setColor] = useState(category?.color || "#6366f1")
+  const [color, setColor] = useState(category?.color || "#77a56d")
   const [parentId, setParentId] = useState(category?.parentId || defaultParentId || "")
+  const [type, setType] = useState<CategoryType>(() => {
+    if (category?.type) return category.type
+    if (defaultParentId) {
+      const parent = categories.find((c) => c.id === defaultParentId)
+      if (parent?.type) return parent.type
+    }
+    return "expense"
+  })
+
+  const resolveParentType = (id?: string | null): CategoryType => {
+    if (!id) return type
+    const parent = categories.find((c) => c.id === id)
+    return parent?.type || type
+  }
+
+  const parentOptions = useMemo(() => {
+    return categories.filter((c) => !c.parentId || c.id === "income" || c.id === "expenses")
+  }, [categories])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!name.trim()) return
 
-    if (category) {
-      updateCategory(category.id, {
-        name,
-        color,
-        parentId: parentId || null,
-      })
-    } else {
-      addCategory({
-        name,
-        color,
-        parentId: parentId || null,
-      })
+    const payload = {
+      name,
+      color,
+      parentId: parentId || null,
+      type,
     }
 
-    onSubmit()
+    if (category) {
+      const updated = updateCategory(category.id, {
+        ...payload,
+      })
+      if (updated) {
+        onCreate?.(category.id)
+        onSubmit()
+      }
+      return
+    }
+
+    const newId = addCategory(payload)
+    if (newId) {
+      onCreate?.(newId)
+      onSubmit()
+    }
   }
 
   // Get parent categories for dropdown
-  const parentCategories = categories.filter((c) => !c.parentId || c.id === "income" || c.id === "expenses")
+  const parentCategories = parentOptions
 
   // Get subcategories for nested dropdown
   const getSubcategories = (parentId: string, level = 0): React.ReactNode[] => {
@@ -94,7 +121,13 @@ export function CategoryForm({ category, defaultParentId, onSubmit, onCancel }: 
         <select
           id="parentId"
           value={parentId}
-          onChange={(e) => setParentId(e.target.value)}
+          onChange={(e) => {
+            const nextParent = e.target.value
+            setParentId(nextParent)
+            if (nextParent) {
+              setType(resolveParentType(nextParent))
+            }
+          }}
           className="w-full p-2 rounded-md bg-background border border-input"
         >
           <option value="">No Parent (Top Level)</option>
@@ -111,6 +144,26 @@ export function CategoryForm({ category, defaultParentId, onSubmit, onCancel }: 
             .filter((c) => c.id !== "income" && c.id !== "expenses" && c.id !== category?.id)
             .flatMap((parent) => getSubcategories(parent.id, 1))}
         </select>
+      </div>
+
+      <div className="space-y-2">
+        <Label>Category Type</Label>
+        <div className="grid grid-cols-2 gap-2">
+          {(["income", "expense"] as CategoryType[]).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setType(option)}
+              className={`rounded-xl border p-3 text-sm font-medium transition ${
+                type === option
+                  ? "border-primary/70 bg-primary/10 text-primary"
+                  : "border-border/60 hover:border-primary/40 text-muted-foreground"
+              }`}
+            >
+              {option === "income" ? "Income" : "Expense"}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex justify-end gap-2">

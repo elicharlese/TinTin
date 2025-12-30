@@ -1,9 +1,10 @@
+import Image from "next/image"
 import React from "react"
 import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
-import AuthModal from "@/components/auth-modal"
 import { useAuth } from "@/hooks/use-auth"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 
 export default function LandingHero() {
   const { enableDemoMode } = useAuth()
@@ -35,14 +36,15 @@ export default function LandingHero() {
 
       {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-4 mb-10">
-        <AuthModal>
-          <Button
-            size="lg"
-            className="text-lg px-8 py-6 rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all"
-          >
+        <Button
+          asChild
+          size="lg"
+          className="text-lg px-8 py-6 rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all"
+        >
+          <Link href="/app">
             Get Started <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
-        </AuthModal>
+          </Link>
+        </Button>
 
         <Button variant="outline" size="lg" className="text-lg px-8 py-6 rounded-xl" onClick={handleDemoAccess}>
           Try Demo
@@ -53,11 +55,13 @@ export default function LandingHero() {
       <div className="relative">
         <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-primary to-primary-foreground/20 opacity-70 blur-xl"></div>
         <div className="relative rounded-2xl border bg-card p-1 shadow-xl">
-          <img
+          <Image
             src="/images/dashboard-preview.png"
             alt="TinTin Dashboard Preview - Budget tracking, investment management, and financial insights"
             className="rounded-xl shadow-lg w-full max-w-4xl"
-            loading="eager"
+            width={1440}
+            height={900}
+            priority
           />
         </div>
       </div>

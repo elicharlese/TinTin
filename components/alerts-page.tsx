@@ -22,15 +22,6 @@ export function AlertsPage() {
   const [filter, setFilter] = useState<AlertType | "all">("all")
   const [showDismissed, setShowDismissed] = useState(false)
 
-  // Generate sample alerts for demo purposes
-  useEffect(() => {
-    if (alerts.length === 0) {
-      import("@/hooks/use-alerts-store").then((module) => {
-        module.generateSampleAlerts()
-      })
-    }
-  }, [alerts.length])
-
   const filteredAlerts = alerts.filter((alert) => {
     if (!showDismissed && alert.dismissed) return false
     if (filter === "all") return true
@@ -290,4 +281,3 @@ export function AlertsPage() {
     </div>
   )
 }
-

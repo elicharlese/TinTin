@@ -3,6 +3,7 @@ import { supabase } from '@/utils/supabase'
 import { logger } from '@/utils/logger'
 import { asyncHandler } from '@/middleware/errorHandler'
 import type { AuthenticatedRequest } from '@/middleware/auth'
+import { PublicKey } from '@solana/web3.js'
 
 const router = Router()
 

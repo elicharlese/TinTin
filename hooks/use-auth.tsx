@@ -1,25 +1,28 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect, type ReactNode, useCallback } from "react"
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
+import { useWallet } from "@solana/wallet-adapter-react"
+import { WalletConnectionError } from "@solana/wallet-adapter-base"
+import { PublicKey } from "@solana/web3.js"
+import { toast } from "@/components/ui/use-toast"
 
 type User = {
   id: string
   name: string
   email: string
   plan: string
+  walletAddress?: string
+  createdAt?: string
 }
 
 type AuthContextType = {
   user: User | null
   isLoading: boolean
   isAuthenticated: boolean
-  isDemoMode: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => void
   signup: (name: string, email: string, password: string) => Promise<void>
-  enableDemoMode: () => void
-  disableDemoMode: () => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -27,24 +30,106 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [isDemoMode, setIsDemoMode] = useState(false)
   const router = useRouter()
+  const { publicKey, connected, disconnect: disconnectWallet, signMessage } = useWallet()
 
+  // Authenticate user with connected wallet
+  const authenticateWithWallet = useCallback(async () => {
+    if (!publicKey || !signMessage) {
+      toast({
+        variant: "destructive",
+        title: "Wallet not connected",
+        description: "Please connect your wallet to continue",
+      })
+      return
+    }
+
+    try {
+      setIsLoading(true)
+
+      // Create message to sign
+      const message = `Sign this message to authenticate with TinTin.\n\nWallet: ${publicKey.toBase58()}\nTimestamp: ${new Date().toISOString()}`
+      const encodedMessage = new TextEncoder().encode(message)
+      
+      // Sign message with wallet
+      const signature = await signMessage(encodedMessage)
+
+      // Call API to verify signature and create/get user session
+      const response = await fetch("/api/auth/wallet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          walletAddress: publicKey.toBase58(),
+          message,
+          signature: Array.from(signature),
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error("Authentication failed")
+      }
+
+      const userData = await response.json()
+      
+      setUser(userData)
+      localStorage.setItem("tintin_user", JSON.stringify(userData))
+
+      toast({
+        title: "Authenticated",
+        description: `Welcome ${userData.name || "back"}!`,
+      })
+
+      router.push("/app")
+    } catch (error) {
+      const isWalletConnectionError = error instanceof WalletConnectionError
+      const message = isWalletConnectionError ? error.message : error instanceof Error ? error.message : String(error)
+      const isUserRejected = message.toLowerCase().includes("rejected")
+      const logMethod = isUserRejected ? console.warn : console.error
+      logMethod("Wallet authentication error:", error)
+      if (isUserRejected) {
+        toast({
+          variant: "default",
+          title: "Wallet connection cancelled",
+          description: "You can try connecting again whenever you're ready.",
+        })
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Authentication failed",
+          description: "Failed to authenticate with wallet. Please try again.",
+        })
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }, [publicKey, signMessage, router])
+
+  // Handle wallet connection for authentication
   useEffect(() => {
-    // Check if user is logged in from localStorage
-    const storedUser = localStorage.getItem("tintin_user")
-    const storedDemoMode = localStorage.getItem("tintin_demo_mode") === "true"
+    const initAuth = async () => {
+      // Check if user is logged in from localStorage
+      const storedUser = localStorage.getItem("tintin_user")
 
-    if (storedUser) {
-      setUser(JSON.parse(storedUser))
+      if (storedUser) {
+        const userData = JSON.parse(storedUser)
+        setUser(userData)
+
+        // If wallet is connected and matches stored user, keep session
+        if (connected && publicKey && userData.walletAddress !== publicKey.toBase58()) {
+          // Wallet changed, need to re-authenticate
+          console.log("Wallet address changed, re-authenticating...")
+          await authenticateWithWallet()
+        }
+      } else if (connected && publicKey) {
+        // Wallet connected but no user session, authenticate
+        await authenticateWithWallet()
+      }
+
+      setIsLoading(false)
     }
 
-    if (storedDemoMode) {
-      setIsDemoMode(true)
-    }
-
-    setIsLoading(false)
-  }, [])
+    initAuth()
+  }, [connected, publicKey, authenticateWithWallet])
 
   const login = async (email: string, password: string) => {
     setIsLoading(true)
@@ -62,11 +147,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(userData)
       localStorage.setItem("tintin_user", JSON.stringify(userData))
-
-      // If we were in demo mode, disable it
-      if (isDemoMode) {
-        disableDemoMode()
-      }
 
       // Redirect to the app
       router.push("/app")
@@ -92,11 +172,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(userData)
       localStorage.setItem("tintin_user", JSON.stringify(userData))
 
-      // If we were in demo mode, disable it
-      if (isDemoMode) {
-        disableDemoMode()
-      }
-
       // Redirect to the app
       router.push("/app")
     } finally {
@@ -104,31 +179,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      // Call API to invalidate session
+      await fetch("/api/auth/logout", { method: "POST" })
+    } catch (error) {
+      console.error("Logout error:", error)
+    }
+
     setUser(null)
     localStorage.removeItem("tintin_user")
 
-    // Also disable demo mode if active
-    if (isDemoMode) {
-      disableDemoMode()
+    // Disconnect wallet
+    if (connected) {
+      await disconnectWallet()
     }
+
+    toast({
+      title: "Logged out",
+      description: "You have been logged out successfully",
+    })
 
     // Redirect to welcome page
     router.push("/")
   }
 
-  const enableDemoMode = useCallback(() => {
-    setIsDemoMode(true)
-    localStorage.setItem("tintin_demo_mode", "true")
-
-    // Redirect to the app immediately
-    router.push("/app")
-  }, [router])
-
-  const disableDemoMode = () => {
-    setIsDemoMode(false)
-    localStorage.removeItem("tintin_demo_mode")
-  }
 
   return (
     <AuthContext.Provider
@@ -136,12 +211,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         isLoading,
         isAuthenticated: !!user,
-        isDemoMode,
         login,
         logout,
         signup,
-        enableDemoMode,
-        disableDemoMode,
       }}
     >
       {children}

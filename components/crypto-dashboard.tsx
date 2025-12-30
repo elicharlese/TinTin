@@ -5,7 +5,7 @@ import type React from "react"
 import { useState } from "react"
 import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
 import { format } from "date-fns"
-import { ArrowUpRight, ArrowDownRight, Plus, RefreshCw, Wallet } from "lucide-react"
+import { ArrowUpRight, ArrowDownRight, Plus, RefreshCw, Wallet, Trash2 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
@@ -22,6 +22,17 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 // Updated color palette with blue and orange shades
 const CHART_COLORS = [
@@ -456,6 +467,32 @@ export function CryptoDashboard() {
                         {wallet.type === "other" && "Other Wallet"}
                       </CardDescription>
                     </div>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                          <Trash2 className="h-4 w-4" />
+                          <span className="sr-only">Delete wallet</span>
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete {wallet.name}?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. Your wallet data will be removed. If this wallet still has assets
+                            assigned, please move them first.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive hover:bg-destructive/90"
+                            onClick={() => deleteWallet(wallet.id)}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </CardHeader>
                 <CardContent className="pb-2">

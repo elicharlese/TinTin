@@ -29,57 +29,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-
-// This would normally come from the store, but we'll mock it for now
-interface Goal {
-  id: string
-  name: string
-  targetAmount: number
-  currentAmount: number
-  targetDate: string
-  category: string
-  icon: "target" | "trending-up" | "piggy-bank"
-  notes?: string
-  imageUrl?: string
-}
-
-const mockGoals: Goal[] = [
-  {
-    id: "emergency-fund",
-    name: "Emergency Fund",
-    targetAmount: 10000,
-    currentAmount: 5000,
-    targetDate: new Date(2023, 11, 31).toISOString(),
-    category: "Savings",
-    icon: "target",
-    notes: "Build up 3 months of living expenses",
-    imageUrl: "/placeholder.svg?height=100&width=200",
-  },
-  {
-    id: "vacation",
-    name: "Summer Vacation",
-    targetAmount: 3000,
-    currentAmount: 1200,
-    targetDate: new Date(2023, 5, 15).toISOString(),
-    category: "Travel",
-    icon: "target",
-    notes: "Trip to Hawaii",
-    imageUrl: "/placeholder.svg?height=100&width=200&text=Hawaii",
-  },
-  {
-    id: "investment",
-    name: "Investment Portfolio",
-    targetAmount: 50000,
-    currentAmount: 15000,
-    targetDate: new Date(2025, 0, 1).toISOString(),
-    category: "Investment",
-    icon: "trending-up",
-    imageUrl: "/placeholder.svg?height=100&width=200&text=Investments",
-  },
-]
+import { useGoalsStore, type Goal } from "@/hooks/use-goals-store"
 
 export function GoalsPage() {
-  const [goals, setGoals] = useState<Goal[]>(mockGoals)
+  const { goals, addGoal, updateGoal, deleteGoal } = useGoalsStore()
   const [isAddingGoal, setIsAddingGoal] = useState(false)
   const [editingGoal, setEditingGoal] = useState<string | null>(null)
 
@@ -148,8 +101,7 @@ export function GoalsPage() {
         return
       }
 
-      const newGoal: Goal = {
-        id: editingGoal || crypto.randomUUID(),
+      const goalData = {
         name,
         targetAmount: targetAmountValue,
         currentAmount: currentAmountValue,
@@ -161,17 +113,9 @@ export function GoalsPage() {
       }
 
       if (editingGoal) {
-        setGoals(goals.map((g) => (g.id === editingGoal ? newGoal : g)))
-        toast({
-          title: "Goal updated",
-          description: "Your financial goal has been updated successfully",
-        })
+        updateGoal(editingGoal, goalData)
       } else {
-        setGoals([...goals, newGoal])
-        toast({
-          title: "Goal added",
-          description: "Your new financial goal has been added successfully",
-        })
+        addGoal(goalData)
       }
 
       resetForm()
@@ -189,11 +133,7 @@ export function GoalsPage() {
   // Handle goal deletion
   const handleDeleteGoal = (goalId: string) => {
     if (confirm("Are you sure you want to delete this goal?")) {
-      setGoals(goals.filter((g) => g.id !== goalId))
-      toast({
-        title: "Goal deleted",
-        description: "Your financial goal has been deleted successfully",
-      })
+      deleteGoal(goalId)
     }
   }
 

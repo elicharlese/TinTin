@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 interface TransactionsListProps {
   searchQuery: string
@@ -210,14 +211,42 @@ export function TransactionsList({
     (a, b) => frequencyGroupOrder.indexOf(a) - frequencyGroupOrder.indexOf(b),
   )
 
-  // Get merchant icon
+  const avatarPalettes = [
+    ["#6366F1", "#8B5CF6"],
+    ["#EC4899", "#F472B6"],
+    ["#14B8A6", "#0EA5E9"],
+    ["#F97316", "#F43F5E"],
+    ["#22C55E", "#16A34A"],
+    ["#A855F7", "#6366F1"],
+  ]
+
+  const buildAvatarStyles = (seed: string) => {
+    const hash = seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0)
+    const palette = avatarPalettes[hash % avatarPalettes.length]
+    const initials = seed
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word.charAt(0).toUpperCase())
+      .join("")
+      .slice(0, 2)
+    return {
+      gradient: `linear-gradient(135deg, ${palette[0]}, ${palette[1]})`,
+      initials: initials || seed.charAt(0).toUpperCase(),
+    }
+  }
+
   const getMerchantIcon = (transaction: Transaction) => {
-    // This is a simplified version - in a real app, you'd have a more sophisticated way to get icons
-    const firstLetter = transaction.description.charAt(0).toUpperCase()
+    const { gradient, initials } = buildAvatarStyles(transaction.description)
     return (
-      <div className="w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center text-xs font-medium">
-        {firstLetter}
-      </div>
+      <Avatar className="h-10 w-10 border border-white/10 shadow-md">
+        <AvatarFallback
+          className="text-sm font-semibold text-white tracking-wide"
+          style={{ backgroundImage: gradient }}
+        >
+          {initials}
+        </AvatarFallback>
+      </Avatar>
     )
   }
 
@@ -279,6 +308,7 @@ export function TransactionsList({
       monthly: { label: "30 days", color: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300" },
       quarterly: { label: "90 days", color: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300" },
       yearly: { label: "Annually", color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300" },
+      custom: { label: "Custom", color: "bg-gray-100 dark:bg-gray-800" },
     }
 
     // Add custom frequencies

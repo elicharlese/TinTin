@@ -5,6 +5,7 @@ import { useBudgetStore } from "@/hooks/use-budget-store"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { CreditCard, Wallet, Landmark, TrendingUp } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 export function AccountsSummary() {
   const { accounts } = useBudgetStore()
@@ -52,7 +53,14 @@ export function AccountsSummary() {
   }
 
   if (accounts.length === 0) {
-    return <div className="text-center text-muted-foreground py-4">No accounts found</div>
+    return (
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-card/70 py-8 text-center">
+        <p className="text-sm text-muted-foreground mb-3">No accounts linked yet.</p>
+        <Button variant="outline" size="sm" className="rounded-full px-4" onClick={() => (window.location.href = "/accounts")}>
+          + Add Account
+        </Button>
+      </div>
+    )
   }
 
   return (
@@ -70,7 +78,7 @@ export function AccountsSummary() {
               const percentage = totalBalance > 0 && account.balance > 0 ? (account.balance / totalBalance) * 100 : 0
 
               return (
-                <Card key={account.id} className="overflow-hidden">
+                <Card key={account.id} className="overflow-hidden border-0 shadow-none bg-transparent">
                   <CardContent className="p-3">
                     <div className="flex items-center justify-between mb-1">
                       <div className="font-medium text-sm truncate">{account.name}</div>

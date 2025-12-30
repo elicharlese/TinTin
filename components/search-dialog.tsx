@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useSearchStore } from "@/hooks/use-search-store"
@@ -27,9 +27,16 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     setSelectedIndex(0)
   }, [results])
 
-  // Handle keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+  const handleSelect = useCallback(
+    (result: (typeof results)[0]) => {
+      router.push(result.url)
+      onOpenChange(false)
+    },
+    [router, onOpenChange],
+  )
+
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
       if (!open) return
 
       switch (e.key) {
@@ -52,11 +59,15 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
           onOpenChange(false)
           break
       }
-    }
+    },
+    [open, results, selectedIndex, onOpenChange, handleSelect],
+  )
 
+  // Handle keyboard navigation
+  useEffect(() => {
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [open, results, selectedIndex, onOpenChange])
+  }, [handleKeyDown])
 
   // Clear search when dialog closes
   useEffect(() => {
@@ -66,11 +77,6 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       }, 200)
     }
   }, [open, clearSearch])
-
-  const handleSelect = (result: (typeof results)[0]) => {
-    router.push(result.url)
-    onOpenChange(false)
-  }
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -92,6 +98,9 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[550px] p-0">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Global Search</DialogTitle>
+        </DialogHeader>
         <div className="flex items-center border-b px-3">
           <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
           <Input

@@ -80,6 +80,19 @@ export interface UserSettings {
   showRunningBalance: boolean
 }
 
+type ForecastValue = number | "-"
+
+interface ForecastData {
+  income: Record<string, number>
+  categories: Record<string, Record<string, number>>
+  expenses: Record<string, Record<string, ForecastValue>>
+  totals: {
+    income: Record<string, number>
+    expenses: Record<string, number>
+    net: Record<string, number>
+  }
+}
+
 interface BudgetStore {
   transactions: Transaction[]
   categories: Category[]
@@ -90,6 +103,7 @@ interface BudgetStore {
   settings: UserSettings
   isLoading: boolean
   error: string | null
+  forecastData: ForecastData
 
   // Transaction actions
   addTransaction: (transaction: Omit<Transaction, "id" | "createdAt" | "updatedAt">) => string
@@ -131,58 +145,18 @@ interface BudgetStore {
   exportData: () => string
   importData: (data: string) => boolean
   resetData: () => void
+  updateForecastCategoryValue: (section: "income" | "expenses", category: string, month: string, value: number) => void
+  addForecastCategory: (section: "income" | "expenses", name: string) => void
 }
 
-// Default categories
+// Default categories – only structural roots, so customers add their own taxonomy.
 const defaultCategories: Category[] = [
-  { id: "income", name: "Income", type: "income", parentId: null, color: "#4ade80" },
-  { id: "salary", name: "Salary", type: "income", parentId: "income", color: "#22c55e" },
-  { id: "freelance", name: "Freelance", type: "income", parentId: "income", color: "#16a34a" },
-  { id: "other-income", name: "Other Income", type: "income", parentId: "income", color: "#15803d" },
-
-  { id: "expenses", name: "Expenses", type: "expense", parentId: null, color: "#f87171" },
-  { id: "housing", name: "Housing", type: "expense", parentId: "expenses", color: "#ef4444" },
-  { id: "rent", name: "Rent", type: "expense", parentId: "housing", color: "#dc2626" },
-  { id: "utilities", name: "Utilities", type: "expense", parentId: "housing", color: "#b91c1c" },
-
-  { id: "food", name: "Food", type: "expense", parentId: "expenses", color: "#fb923c" },
-  { id: "groceries", name: "Groceries", type: "expense", parentId: "food", color: "#f97316" },
-  { id: "dining", name: "Dining Out", type: "expense", parentId: "food", color: "#ea580c" },
-
-  { id: "transportation", name: "Transportation", type: "expense", parentId: "expenses", color: "#60a5fa" },
-  { id: "car", name: "Car", type: "expense", parentId: "transportation", color: "#3b82f6" },
-  { id: "public", name: "Public Transit", type: "expense", parentId: "transportation", color: "#2563eb" },
-
-  { id: "entertainment", name: "Entertainment", type: "expense", parentId: "expenses", color: "#c084fc" },
-  { id: "subscriptions", name: "Subscriptions", type: "expense", parentId: "entertainment", color: "#a855f7" },
-
-  { id: "health", name: "Health", type: "expense", parentId: "expenses", color: "#4ade80" },
-  { id: "medical", name: "Medical", type: "expense", parentId: "health", color: "#22c55e" },
-
-  { id: "personal", name: "Personal", type: "expense", parentId: "expenses", color: "#facc15" },
-  { id: "clothing", name: "Clothing", type: "expense", parentId: "personal", color: "#eab308" },
+  { id: "income", name: "Income", type: "income", parentId: null, color: "#22c55e" },
+  { id: "expenses", name: "Expenses", type: "expense", parentId: null, color: "#ef4444" },
 ]
 
 // Default accounts
-const defaultAccounts: Account[] = [
-  {
-    id: "checking",
-    name: "Checking Account",
-    type: "checking",
-    balance: 2500,
-    institution: "Bank of America",
-    color: "#3b82f6",
-  },
-  {
-    id: "savings",
-    name: "Savings Account",
-    type: "savings",
-    balance: 10000,
-    institution: "Bank of America",
-    color: "#22c55e",
-  },
-  { id: "credit", name: "Credit Card", type: "credit", balance: -500, institution: "Chase", color: "#f43f5e" },
-]
+const defaultAccounts: Account[] = []
 
 // Default tags
 const defaultTags: Tag[] = [
@@ -203,144 +177,88 @@ const defaultBudgetPeriods: BudgetPeriod[] = [
 ]
 
 // Default budgets
-const defaultBudgets: Budget[] = [
-  { id: "rent-budget", categoryId: "rent", periodId: "current-month", amount: 1500 },
-  { id: "groceries-budget", categoryId: "groceries", periodId: "current-month", amount: 400 },
-  { id: "dining-budget", categoryId: "dining", periodId: "current-month", amount: 200 },
-]
+const defaultBudgets: Budget[] = []
 
 // Default settings
 const defaultSettings: UserSettings = {
   currency: "USD",
   dateFormat: "MM/dd/yyyy",
   theme: "dark",
-  defaultAccount: "checking",
+  defaultAccount: null,
   defaultView: "transactions",
   hideZeroTransactions: false,
   showRunningBalance: true,
 }
 
-// Sample transactions
-const sampleTransactions: Transaction[] = [
-  {
-    id: "1",
-    date: "2023-05-01",
-    description: "Monthly Salary",
-    amount: 5000,
-    categoryId: "salary",
-    accountId: "checking",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-  },
-  {
-    id: "2",
-    date: "2023-05-02",
-    description: "Rent Payment",
-    amount: -1500,
-    categoryId: "rent",
-    accountId: "checking",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-    isRecurring: true,
-    recurrenceType: "monthly",
-  },
-  {
-    id: "3",
-    date: "2023-05-03",
-    description: "Grocery Shopping",
-    amount: -120,
-    categoryId: "groceries",
-    accountId: "credit",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-  },
-  {
-    id: "4",
-    date: "2023-05-03",
-    description: "Freelance Project",
-    amount: 800,
-    categoryId: "freelance",
-    accountId: "checking",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-    tags: ["tax-deductible"],
-  },
-  {
-    id: "5",
-    date: "2023-05-03",
-    description: "Dinner with Friends",
-    amount: -75,
-    categoryId: "dining",
-    accountId: "credit",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: false,
-  },
-  {
-    id: "6",
-    date: "2023-05-10",
-    description: "Gas",
-    amount: -45,
-    categoryId: "car",
-    accountId: "credit",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-  },
-  {
-    id: "7",
-    date: "2023-05-15",
-    description: "Netflix Subscription",
-    amount: -15,
-    categoryId: "subscriptions",
-    accountId: "credit",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-    isRecurring: true,
-    recurrenceType: "monthly",
-  },
-  {
-    id: "8",
-    date: "2023-05-20",
-    description: "Doctor Visit",
-    amount: -100,
-    categoryId: "medical",
-    accountId: "checking",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-    tags: ["reimbursable"],
-  },
-  {
-    id: "9",
-    date: "2023-05-25",
-    description: "New Shoes",
-    amount: -85,
-    categoryId: "clothing",
-    accountId: "credit",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-  },
-  {
-    id: "10",
-    date: "2023-05-28",
-    description: "Electric Bill",
-    amount: -120,
-    categoryId: "utilities",
-    accountId: "checking",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    isReviewed: true,
-    isRecurring: true,
-    recurrenceType: "monthly",
-  },
+const forecastMonths = [
+  "Jan 2025",
+  "Feb 2025",
+  "Mar 2025",
+  "Apr 2025",
+  "May 2025",
+  "Jun 2025",
+  "Jul 2025",
+  "Aug 2025",
+  "Sep 2025",
+  "Oct 2025",
+  "Nov 2025",
+  "Dec 2025",
+  "YTD",
 ]
+
+const monthlyKeys = forecastMonths.filter((month) => month !== "YTD")
+
+const emptyForecastRecord = () =>
+  forecastMonths.reduce<Record<string, ForecastValue>>((acc, month) => {
+    acc[month] = 0
+    return acc
+  }, {})
+
+const defaultForecastData: ForecastData = {
+  income: emptyForecastRecord(),
+  categories: {},
+  expenses: {},
+  totals: {
+    income: forecastMonths.reduce<Record<string, number>>((acc, month) => {
+      acc[month] = 0
+      return acc
+    }, {}),
+    expenses: forecastMonths.reduce<Record<string, number>>((acc, month) => {
+      acc[month] = 0
+      return acc
+    }, {}),
+    net: forecastMonths.reduce<Record<string, number>>((acc, month) => {
+      acc[month] = 0
+      return acc
+    }, {}),
+  },
+}
+
+// Sample transactions
+const sampleTransactions: Transaction[] = []
+const demoTransactionDescriptions = new Set<string>()
+const demoAccountNames = new Set<string>()
+const demoCategoryIds = new Set([
+  "salary",
+  "freelance",
+  "other-income",
+  "housing",
+  "rent",
+  "utilities",
+  "food",
+  "groceries",
+  "dining",
+  "transportation",
+  "car",
+  "public",
+  "entertainment",
+  "subscriptions",
+  "health",
+  "medical",
+  "personal",
+  "clothing",
+])
+const STORAGE_VERSION = 4
 
 export const useBudgetStore = create<BudgetStore>()(
   persist(
@@ -354,6 +272,7 @@ export const useBudgetStore = create<BudgetStore>()(
       settings: defaultSettings,
       isLoading: false,
       error: null,
+      forecastData: structuredClone(defaultForecastData),
 
       // Transaction actions
       addTransaction: (transaction) => {
@@ -626,6 +545,71 @@ export const useBudgetStore = create<BudgetStore>()(
           })
           return false
         }
+      },
+
+      updateForecastCategoryValue: (section, categoryName, month, value) => {
+        if (month === "YTD") {
+          return
+        }
+
+        set((state) => {
+          const forecastData = structuredClone(state.forecastData)
+          const sanitizedValue = Number.isFinite(value) ? value : 0
+
+          if (section === "income") {
+            const category = forecastData.categories[categoryName]
+            if (!category) {
+              return state
+            }
+
+            category[month] = sanitizedValue
+            category["YTD"] = sumForecastValues(category)
+
+            recalcIncomeAggregates(forecastData)
+          } else {
+            const category = forecastData.expenses[categoryName]
+            if (!category) {
+              return state
+            }
+
+            category[month] = sanitizedValue
+            category["YTD"] = sumForecastValues(category)
+
+            recalcExpenseAggregates(forecastData)
+          }
+
+          recalcNetTotals(forecastData)
+
+          return { forecastData }
+        })
+      },
+
+      addForecastCategory: (section, name) => {
+        const trimmed = name.trim()
+        if (!trimmed) {
+          return
+        }
+
+        set((state) => {
+          const forecastData = structuredClone(state.forecastData)
+
+          if (section === "income") {
+            if (forecastData.categories[trimmed]) {
+              return state
+            }
+            forecastData.categories[trimmed] = createForecastRecord()
+            recalcIncomeAggregates(forecastData)
+          } else {
+            if (forecastData.expenses[trimmed]) {
+              return state
+            }
+            forecastData.expenses[trimmed] = createForecastRecord(0, true)
+            recalcExpenseAggregates(forecastData)
+          }
+
+          recalcNetTotals(forecastData)
+          return { forecastData }
+        })
       },
 
       // Account actions
@@ -1058,6 +1042,7 @@ export const useBudgetStore = create<BudgetStore>()(
             budgetPeriods: defaultBudgetPeriods,
             budgets: defaultBudgets,
             settings: defaultSettings,
+            forecastData: structuredClone(defaultForecastData),
             error: null,
           })
 
@@ -1074,13 +1059,53 @@ export const useBudgetStore = create<BudgetStore>()(
             title: "Error",
             description: "Failed to reset data",
           })
-          return false
+          recalcNetTotals(forecastData)
+
+          return { forecastData }
         }
       },
     }),
     {
       name: "budget-storage",
+      version: STORAGE_VERSION,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persistedState, version) => {
+        if (!persistedState) return persistedState
+        if (version < STORAGE_VERSION) {
+          const filteredTransactions =
+            persistedState.transactions
+              ?.filter((transaction) => !demoTransactionDescriptions.has(transaction.description))
+              .map((transaction) =>
+                transaction.categoryId && demoCategoryIds.has(transaction.categoryId)
+                  ? { ...transaction, categoryId: transaction.amount < 0 ? "expenses" : "income" }
+                  : transaction,
+              ) || []
+
+          const filteredAccounts =
+            persistedState.accounts?.filter((account) => !demoAccountNames.has(account.name)) || []
+
+          let filteredCategories =
+            persistedState.categories?.filter(
+              (category) => category.id === "income" || category.id === "expenses" || !demoCategoryIds.has(category.id),
+            ) || []
+
+          if (!filteredCategories.find((category) => category.id === "income")) {
+            filteredCategories = [...filteredCategories, defaultCategories.find((c) => c.id === "income")!]
+          }
+
+          if (!filteredCategories.find((category) => category.id === "expenses")) {
+            filteredCategories = [...filteredCategories, defaultCategories.find((c) => c.id === "expenses")!]
+          }
+
+          return {
+            ...persistedState,
+            transactions: filteredTransactions,
+            accounts: filteredAccounts,
+            categories: filteredCategories,
+          }
+        }
+        return persistedState
+      },
       partialize: (state) => ({
         transactions: state.transactions,
         categories: state.categories,
@@ -1100,4 +1125,56 @@ export const useBudgetStore = create<BudgetStore>()(
     },
   ),
 )
+
+function sumForecastValues(record: Record<string, number | "-">): number {
+  return monthlyKeys.reduce((sum, month) => {
+    const value = record[month]
+    return sum + (typeof value === "number" ? value : 0)
+  }, 0)
+}
+
+function recalcIncomeAggregates(data: ForecastData) {
+  monthlyKeys.forEach((month) => {
+    let monthSum = 0
+    Object.values(data.categories).forEach((category) => {
+      const value = category[month]
+      monthSum += typeof value === "number" ? value : 0
+    })
+    data.income[month] = monthSum
+    data.totals.income[month] = monthSum
+  })
+
+  data.income.YTD = monthlyKeys.reduce((sum, month) => sum + data.income[month], 0)
+  data.totals.income.YTD = data.income.YTD
+}
+
+function recalcExpenseAggregates(data: ForecastData) {
+  monthlyKeys.forEach((month) => {
+    let monthSum = 0
+    Object.values(data.expenses).forEach((category) => {
+      const value = category[month]
+      monthSum += typeof value === "number" ? value : 0
+    })
+    data.totals.expenses[month] = monthSum
+  })
+
+  data.totals.expenses.YTD = monthlyKeys.reduce((sum, month) => sum + data.totals.expenses[month], 0)
+}
+
+function createForecastRecord(initialValue = 0, allowDash = false): Record<string, number | "-"> {
+  const record: Record<string, number | "-"> = {}
+  monthlyKeys.forEach((month) => {
+    record[month] = allowDash ? initialValue || "-" : initialValue
+  })
+  record.YTD = allowDash ? "-" : initialValue * monthlyKeys.length
+  return record
+}
+
+function recalcNetTotals(data: ForecastData) {
+  monthlyKeys.forEach((month) => {
+    data.totals.net[month] = data.totals.income[month] - data.totals.expenses[month]
+  })
+
+  data.totals.net.YTD = data.totals.income.YTD - data.totals.expenses.YTD
+}
 

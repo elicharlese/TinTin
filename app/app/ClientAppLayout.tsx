@@ -14,15 +14,15 @@ export default function ClientAppLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { isAuthenticated, isDemoMode, isLoading } = useAuth()
+  const { isAuthenticated, isLoading } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated && !isDemoMode) {
+    if (!isLoading && !isAuthenticated) {
       router.push("/")
     }
-  }, [isAuthenticated, isDemoMode, isLoading, router])
+  }, [isAuthenticated, isLoading, router])
 
   // Scroll to top on route change
   useEffect(() => {
@@ -38,8 +38,8 @@ export default function ClientAppLayout({
     )
   }
 
-  // If not authenticated and not in demo mode, don't render anything (will redirect)
-  if (!isAuthenticated && !isDemoMode) {
+  // If not authenticated, don't render anything (will redirect)
+  if (!isAuthenticated) {
     return null
   }
 
@@ -47,9 +47,13 @@ export default function ClientAppLayout({
     <SidebarProvider>
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
-        <main className="flex-1 flex flex-col overflow-hidden">
+        <main className="flex-1 flex flex-col overflow-hidden bg-sidebar">
           <Header />
-          <div className="flex-1 overflow-auto">{children}</div>
+          <div className="flex-1 overflow-auto p-4 md:p-6">
+            <div className="min-h-full rounded-3xl border border-border/60 bg-sidebar/40 backdrop-blur-xl">
+              {children}
+            </div>
+          </div>
         </main>
       </div>
       <Toaster />

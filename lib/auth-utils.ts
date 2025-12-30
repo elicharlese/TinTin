@@ -10,26 +10,16 @@ export interface AuthUser {
 
 export async function getUserFromRequest(req: NextRequest): Promise<AuthUser | null> {
   try {
-    // Check if Supabase is configured
-    if (!isSupabaseConfigured) {
-      // Return a demo user for development
-      return {
-        id: 'demo-user',
-        email: 'demo@example.com',
-        role: 'user',
-      }
-    }
-
     const authHeader = req.headers.get('authorization')
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return null
     }
 
     const token = authHeader.substring(7)
-    
+
     const { data: { user }, error } = await supabaseAdmin().auth.getUser(token)
-    
+
     if (error || !user) {
       return null
     }

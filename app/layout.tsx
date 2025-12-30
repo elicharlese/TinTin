@@ -1,9 +1,10 @@
 import type React from "react"
-import "@/app/globals.css"
+import "./globals.css"
 import { Quicksand } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/hooks/use-auth"
 import { Toaster } from "@/components/ui/toaster"
+import { WalletProviders } from "@/components/wallet-providers"
 
 const quicksand = Quicksand({
   subsets: ["latin"],
@@ -85,13 +86,15 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={quicksand.variable} suppressHydrationWarning>
-      <body className="font-quicksand antialiased">
+    <html lang="en" className={`${quicksand.variable} bg-background`} suppressHydrationWarning>
+      <body className="min-h-screen bg-background font-quicksand antialiased financial-cascade" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <AuthProvider>
-            {children}
-            <Toaster />
-          </AuthProvider>
+          <WalletProviders>
+            <AuthProvider>
+              {children}
+              <Toaster />
+            </AuthProvider>
+          </WalletProviders>
         </ThemeProvider>
       </body>
     </html>

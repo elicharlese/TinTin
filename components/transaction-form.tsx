@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { Fragment, useMemo, useState } from "react"
 import { format } from "date-fns"
 import { CalendarIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,7 +14,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useBudgetStore, type Transaction } from "@/hooks/use-budget-store"
 import { cn } from "@/lib/utils"
-import { Fragment } from "react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { CategoryForm } from "@/components/category-form"
 
 interface TransactionFormProps {
   transaction?: Transaction
@@ -32,31 +38,32 @@ export function TransactionForm({ transaction, onSubmit, onCancel }: Transaction
   const [categoryId, setCategoryId] = useState(transaction?.categoryId || "")
   const [notes, setNotes] = useState(transaction?.notes || "")
 
-  // Group categories by parent
-  const groupedCategories = categories.reduce(
-    (acc, category) => {
-      if (!category.parentId) {
-        return {
-          ...acc,
-          [category.id]: {
-            category,
-            children: [],
-          },
-        }
-      }
+  const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false)
 
-      if (!acc[category.parentId]) {
-        acc[category.parentId] = {
-          category: categories.find((c) => c.id === category.parentId)!,
-          children: [],
-        }
-      }
+  // Flatten category hierarchy for select options
+  const renderCategoryOptions = useMemo(() => {
+    const renderChildren = (parentId: string, depth = 1): React.ReactNode[] => {
+      return categories
+        .filter((c) => c.parentId === parentId)
+        .flatMap((child) => [
+          <SelectItem key={child.id} value={child.id}>
+            <span style={{ paddingLeft: depth * 12 }} className="inline-block w-full">
+              {depth > 1 ? "└ " : ""}
+              {child.name}
+            </span>
+          </SelectItem>,
+          ...renderChildren(child.id, depth + 1),
+        ])
+    }
 
-      acc[category.parentId].children.push(category)
-      return acc
-    },
-    {} as Record<string, { category: (typeof categories)[0]; children: typeof categories }>,
-  )
+    return {
+      income: renderChildren("income"),
+      expenses: renderChildren("expenses"),
+    }
+  }, [categories])
+
+  const hasIncomeCategories = renderCategoryOptions.income.length > 0
+  const hasExpenseCategories = renderCategoryOptions.expenses.length > 0
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -144,42 +151,42 @@ export function TransactionForm({ transaction, onSubmit, onCancel }: Transaction
             <SelectValue placeholder="Select category" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="no-category">Select a category</SelectItem>
+            <SelectItem value="" disabled>
+              Select a category
+            </SelectItem>
 
-            {/* Income categories */}
-            <SelectItem value="income" disabled className="font-semibold">
+            <SelectItem value="section-income" disabled className="font-semibold">
               Income
             </SelectItem>
-            {categories
-              .filter((c) => c.parentId === "income")
-              .map((category) => (
-                <SelectItem key={category.id} value={category.id} className="pl-6">
-                  {category.name}
-                </SelectItem>
-              ))}
+            {hasIncomeCategories ? (
+              renderCategoryOptions.income
+            ) : (
+              <SelectItem value="no-income" disabled className="pl-4 italic">
+                No income categories yet
+              </SelectItem>
+            )}
 
-            {/* Expense categories */}
-            <SelectItem value="expenses" disabled className="font-semibold mt-2">
+            <SelectItem value="section-expenses" disabled className="font-semibold mt-2">
               Expenses
             </SelectItem>
-            {categories
-              .filter((c) => c.parentId === "expenses")
-              .map((parentCategory) => (
-                <Fragment key={parentCategory.id}>
-                  <SelectItem value={parentCategory.id} className="pl-6 font-medium">
-                    {parentCategory.name}
-                  </SelectItem>
-                  {categories
-                    .filter((c) => c.parentId === parentCategory.id)
-                    .map((subCategory) => (
-                      <SelectItem key={subCategory.id} value={subCategory.id} className="pl-12">
-                        {subCategory.name}
-                      </SelectItem>
-                    ))}
-                </Fragment>
-              ))}
+            {hasExpenseCategories ? (
+              renderCategoryOptions.expenses
+            ) : (
+              <SelectItem value="no-expenses" disabled className="pl-4 italic">
+                No expense categories yet
+              </SelectItem>
+            )}
           </SelectContent>
         </Select>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-1"
+          onClick={() => setIsCategoryDialogOpen(true)}
+        >
+          + New {isExpense ? "Expense" : "Income"} Category
+        </Button>
       </div>
 
       <div className="space-y-2">
@@ -193,6 +200,20 @@ export function TransactionForm({ transaction, onSubmit, onCancel }: Transaction
         </Button>
         <Button type="submit">{transaction ? "Update" : "Add"} Transaction</Button>
       </div>
+
+      <Dialog open={isCategoryDialogOpen} onOpenChange={setIsCategoryDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Add {isExpense ? "Expense" : "Income"} Category</DialogTitle>
+          </DialogHeader>
+          <CategoryForm
+            defaultParentId={isExpense ? "expenses" : "income"}
+            onCreate={(newId) => setCategoryId(newId)}
+            onSubmit={() => setIsCategoryDialogOpen(false)}
+            onCancel={() => setIsCategoryDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </form>
   )
 }

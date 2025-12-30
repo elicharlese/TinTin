@@ -61,7 +61,7 @@ export function CategoryTransactionsList({ categoryId }: CategoryTransactionsLis
 
     // Sort by date (newest first)
     return filteredTransactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  }, [categoryId, transactions, timeframe, categories])
+  }, [categoryId, transactions, timeframe, getAllSubcategoryIds])
 
   // Calculate totals
   const totalAmount = useMemo(() => categoryTransactions.reduce((sum, t) => sum + t.amount, 0), [categoryTransactions])

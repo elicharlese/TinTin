@@ -7,9 +7,11 @@ import { useBudgetStore } from "@/hooks/use-budget-store"
 
 interface CategoryBreakdownChartProps {
   rootCategoryId?: string
+  showCard?: boolean
+  mode?: "expense" | "income" | "all"
 }
 
-export function CategoryBreakdownChart({ rootCategoryId }: CategoryBreakdownChartProps) {
+export function CategoryBreakdownChart({ rootCategoryId, showCard = true, mode = "expense" }: CategoryBreakdownChartProps) {
   const { transactions, categories } = useBudgetStore()
 
   // Chart color palette - focused on blues and oranges
@@ -34,10 +36,16 @@ export function CategoryBreakdownChart({ rootCategoryId }: CategoryBreakdownChar
     return [...directSubcats, ...nestedSubcats]
   }
 
+  const isExpenseMode = mode === "expense"
+
   // Calculate category totals
   const categoryData = useMemo(() => {
     // Filter transactions if rootCategoryId is provided
-    let filteredTransactions = transactions
+    let filteredTransactions = transactions.filter((transaction) => {
+      if (mode === "income") return transaction.amount > 0
+      if (mode === "expense") return transaction.amount < 0
+      return true
+    })
     let relevantCategories = categories
 
     if (rootCategoryId) {
@@ -53,7 +61,8 @@ export function CategoryBreakdownChart({ rootCategoryId }: CategoryBreakdownChar
       if (!categoryTotals[transaction.categoryId]) {
         categoryTotals[transaction.categoryId] = 0
       }
-      categoryTotals[transaction.categoryId] += Math.abs(transaction.amount)
+      const contribution = isExpenseMode ? Math.abs(transaction.amount) : transaction.amount
+      categoryTotals[transaction.categoryId] += contribution
     })
 
     // Convert to chart data format
@@ -70,20 +79,7 @@ export function CategoryBreakdownChart({ rootCategoryId }: CategoryBreakdownChar
       })
       .sort((a, b) => b.value - a.value)
       .slice(0, 10) // Show top 10 categories
-  }, [transactions, categories, rootCategoryId])
-
-  if (categoryData.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Category Breakdown</CardTitle>
-        </CardHeader>
-        <CardContent className="h-80 flex items-center justify-center">
-          <p className="text-muted-foreground">No transaction data available</p>
-        </CardContent>
-      </Card>
-    )
-  }
+  }, [transactions, categories, rootCategoryId, mode, getSubcategories, isExpenseMode])
 
   // Custom tooltip component
   const CustomTooltip = ({ active, payload }: any) => {
@@ -101,45 +97,57 @@ export function CategoryBreakdownChart({ rootCategoryId }: CategoryBreakdownChar
     return null
   }
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Category Breakdown</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="h-80 p-2">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
-              <Pie
-                data={categoryData}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                outerRadius={80}
-                fill="#8884d8"
-                dataKey="value"
-                nameKey="name"
-                label={({ name, percent }) => (percent > 0.05 ? `${name}: ${(percent * 100).toFixed(0)}%` : "")}
-                strokeWidth={0.5}
-                stroke="var(--background)"
-              >
-                {categoryData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip content={<CustomTooltip />} />
-              <Legend
-                layout="vertical"
-                align="right"
-                verticalAlign="middle"
-                wrapperStyle={{ fontSize: "12px", paddingLeft: "20px" }}
-                formatter={(value) => <span className="text-xs">{value}</span>}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-      </CardContent>
-    </Card>
+  const chartContent = categoryData.length === 0 ? (
+    <div className="h-80 flex items-center justify-center">
+      <p className="text-muted-foreground">No transaction data available</p>
+    </div>
+  ) : (
+    <div className="h-80 p-2">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart margin={{ top: 10, right: 10, left: 10, bottom: 10 }}>
+          <Pie
+            data={categoryData}
+            cx="50%"
+            cy="50%"
+            labelLine={false}
+            outerRadius={80}
+            fill="#8884d8"
+            dataKey="value"
+            nameKey="name"
+            label={({ name, percent }) => (percent > 0.05 ? `${name}: ${(percent * 100).toFixed(0)}%` : "")}
+            strokeWidth={0.5}
+            stroke="var(--background)"
+          >
+            {categoryData.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={entry.color} />
+            ))}
+          </Pie>
+          <Tooltip content={<CustomTooltip />} />
+          <Legend
+            layout="vertical"
+            align="right"
+            verticalAlign="middle"
+            wrapperStyle={{ fontSize: "12px", paddingLeft: "20px" }}
+            formatter={(value) => <span className="text-xs">{value}</span>}
+          />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
   )
+
+  if (showCard) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Category Breakdown</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {chartContent}
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return chartContent
 }
 

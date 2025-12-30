@@ -3,10 +3,15 @@ import { BarChart3, CreditCard, LineChart, PiggyBank, Sparkles, Shield } from "l
 
 export default function FeaturesSection() {
   return (
-    <div className="container mx-auto px-4 py-16">
-      <h2 className="text-3xl font-bold text-center mb-10">Everything you need to master your finances</h2>
+    <section id="features" className="container mx-auto px-4 py-20 md:py-24">
+      <div className="text-center mb-16">
+        <h2 className="text-3xl md:text-4xl font-bold mb-4">Everything you need to master your finances</h2>
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          Powerful tools designed to give you complete control over your financial future
+        </p>
+      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <FeatureCard
           icon={<BarChart3 className="h-10 w-10 text-primary" />}
           title="Smart Budgeting"
@@ -43,7 +48,7 @@ export default function FeaturesSection() {
           description="Your data is protected with industry-leading encryption and security practices."
         />
       </div>
-    </div>
+    </section>
   )
 }
 

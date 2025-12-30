@@ -29,11 +29,15 @@ export default function AppLayout({
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen overflow-hidden">
+      <div className="flex h-screen overflow-hidden bg-background">
         <Sidebar />
         <main className="flex-1 flex flex-col overflow-hidden">
           <Header />
-          <div className="flex-1 overflow-auto">{children}</div>
+          <div className="flex-1 overflow-auto">
+            <div className="h-full w-full bg-sidebar">
+              {children}
+            </div>
+          </div>
         </main>
       </div>
     </SidebarProvider>

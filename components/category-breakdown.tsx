@@ -226,26 +226,22 @@ export function CategoryBreakdown({ rootCategoryId, onCategorySelect }: Category
         </Dialog>
       </div>
 
-      <div className="flex gap-4">
-        <div className="w-1/3">
-          <Card>
-            <CardHeader>
-              <CardTitle>Income Categories</CardTitle>
-              <CardDescription>Categories for tracking your income sources</CardDescription>
-            </CardHeader>
-            <CardContent>{renderCategoryTree("income")}</CardContent>
-          </Card>
-        </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="flex h-full flex-col border border-border/50 bg-card/80 backdrop-blur">
+          <CardHeader>
+            <CardTitle>Income Categories</CardTitle>
+            <CardDescription>Categories for tracking your income sources</CardDescription>
+          </CardHeader>
+          <CardContent className="flex-1">{renderCategoryTree("income")}</CardContent>
+        </Card>
 
-        <div className="w-1/3">
-          <Card>
-            <CardHeader>
-              <CardTitle>Expense Categories</CardTitle>
-              <CardDescription>Categories for tracking your spending</CardDescription>
-            </CardHeader>
-            <CardContent>{renderCategoryTree("expenses")}</CardContent>
-          </Card>
-        </div>
+        <Card className="flex h-full flex-col border border-border/50 bg-card/80 backdrop-blur">
+          <CardHeader>
+            <CardTitle>Expense Categories</CardTitle>
+            <CardDescription>Categories for tracking your spending</CardDescription>
+          </CardHeader>
+          <CardContent className="flex-1">{renderCategoryTree("expenses")}</CardContent>
+        </Card>
       </div>
 
       {editingCategory && (

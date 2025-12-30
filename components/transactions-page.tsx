@@ -1,13 +1,15 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Search, Calendar, Filter, ChevronDown, Plus, Clock, AlertCircle } from "lucide-react"
+import Link from "next/link"
+import { Search, Calendar, Filter, ChevronDown, ChevronUp, Plus, Clock, AlertCircle } from "lucide-react"
 import { format, startOfMonth, endOfMonth, subMonths } from "date-fns"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TransactionsList } from "@/components/transactions-list"
 import { TransactionDialog } from "@/components/transaction-dialog"
 import { useBudgetStore, type Transaction, type RecurrenceType } from "@/hooks/use-budget-store"
+import { useRecurringSummary } from "@/hooks/use-recurring-store"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -24,9 +26,11 @@ import {
 // Add imports for the RecurringPage component and SegmentedControl
 import { RecurringPage } from "@/components/recurring-page"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { cn } from "@/lib/utils"
 
 export function TransactionsPage() {
   const { categories, accounts, tags, transactions } = useBudgetStore()
+  const summary = useRecurringSummary()
   const [isAddingTransaction, setIsAddingTransaction] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([null, null])
@@ -44,6 +48,7 @@ export function TransactionsPage() {
   const [activeFilters, setActiveFilters] = useState<string[]>([])
   // Add a state to track which view is active
   const [activeView, setActiveView] = useState<"transactions" | "recurring">("transactions")
+  const [isUpcomingOpen, setIsUpcomingOpen] = useState(true)
 
   // Update active filters
   useEffect(() => {
@@ -147,6 +152,58 @@ export function TransactionsPage() {
     setShowUnreviewed(false)
     setShowRecurring(false)
   }
+
+  type QuickLinkTone = "primary" | "secondary" | "warning"
+  const quickLinkToneStyles: Record<QuickLinkTone, { badge: string; card: string; pill: string; cta: string }> = {
+    primary: {
+      badge: "border-primary/30 bg-primary/10 text-primary",
+      card: "border-primary/30 from-primary/15 via-primary/5 to-transparent",
+      pill: "border-primary/30 text-primary hover:border-primary/60",
+      cta: "text-primary",
+    },
+    secondary: {
+      badge: "border-secondary/30 bg-secondary/10 text-secondary-foreground",
+      card: "border-secondary/30 from-secondary/15 via-secondary/5 to-transparent",
+      pill: "border-secondary/30 text-secondary-foreground hover:border-secondary/60",
+      cta: "text-secondary-foreground",
+    },
+    warning: {
+      badge: "border-warning/30 bg-warning/10 text-warning",
+      card: "border-warning/30 from-warning/15 via-warning/5 to-transparent",
+      pill: "border-warning/30 text-warning hover:border-warning/60",
+      cta: "text-warning",
+    },
+  }
+
+  const quickLinkSections: {
+    title: string
+    description: string
+    amount: number
+    href: string
+    tone: QuickLinkTone
+  }[] = [
+    {
+      title: "Income",
+      description: "View upcoming inflows",
+      amount: summary.income,
+      href: "/reports?view=income",
+      tone: "primary",
+    },
+    {
+      title: "Credit cards",
+      description: "Track revolving balances",
+      amount: summary.creditCards,
+      href: "/accounts",
+      tone: "secondary",
+    },
+    {
+      title: "Expenses",
+      description: "See planned outflows",
+      amount: summary.expenses,
+      href: "/budget",
+      tone: "warning",
+    },
+  ]
 
   // Handle sort change
   const handleSortChange = (field: keyof Transaction) => {
@@ -386,7 +443,14 @@ export function TransactionsPage() {
                   <Button variant="outline" size="sm" className="border-border/40">
                     <Filter className="h-4 w-4 mr-2" />
                     Filters
-                    {activeFilters.length > 0 && <Badge className="ml-2 bg-orange-500">{activeFilters.length}</Badge>}
+                    {activeFilters.length > 0 && (
+                      <Badge
+                        variant="outline"
+                        className="ml-2 border-primary/40 bg-primary/10 text-xs font-medium text-primary"
+                      >
+                        {activeFilters.length}
+                      </Badge>
+                    )}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-80" align="start">
@@ -453,7 +517,7 @@ export function TransactionsPage() {
                           onCheckedChange={(checked) => setShowUnreviewed(checked === true)}
                         />
                         <Label htmlFor="showUnreviewed" className="cursor-pointer flex items-center">
-                          <AlertCircle className="h-4 w-4 mr-1 text-orange-500" />
+                          <AlertCircle className="h-4 w-4 mr-1 text-warning" />
                           Show only unreviewed
                         </Label>
                       </div>
@@ -483,11 +547,8 @@ export function TransactionsPage() {
                 </PopoverContent>
               </Popover>
             </div>
-            <Button
-              onClick={() => setIsAddingTransaction(true)}
-              className="bg-orange-500 hover:bg-orange-600 text-white"
-            >
-              <Plus className="h-4 w-4 mr-2" />
+            <Button onClick={() => setIsAddingTransaction(true)} className="gap-2">
+              <Plus className="h-4 w-4" />
               Add transaction
             </Button>
           </div>
@@ -607,6 +668,102 @@ export function TransactionsPage() {
               showRecurring={showRecurring}
               frequencyFilter={frequencyFilter}
             />
+          </div>
+
+          <div className="px-4 pb-6">
+            <div className="rounded-3xl border border-border/40 bg-card/80 backdrop-blur overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border/40 px-6 py-4">
+                <div>
+                  <p className="text-sm uppercase tracking-wide text-muted-foreground">Upcoming</p>
+                  <h3 className="text-2xl font-semibold mt-1">Stay ahead of autopay activity</h3>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => setIsUpcomingOpen((prev) => !prev)}>
+                  {isUpcomingOpen ? (
+                    <>
+                      Hide
+                      <ChevronUp className="ml-1 h-4 w-4" />
+                    </>
+                  ) : (
+                    <>
+                      Show
+                      <ChevronDown className="ml-1 h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              </div>
+              {isUpcomingOpen && (
+                <div className="p-6 md:p-8 flex flex-col gap-6">
+                  <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+                    <div>
+                      <p className="text-sm text-muted-foreground max-w-xl">
+                        Keep tabs on the inflows and outflows that power TinTin. Jump into the right workspace with one
+                        click.
+                      </p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {quickLinkSections.map((section) => {
+                          const toneStyles = quickLinkToneStyles[section.tone]
+                          return (
+                            <Link
+                              key={section.title}
+                              href={section.href}
+                              className={cn(
+                                "inline-flex items-center rounded-full border px-4 py-1.5 text-sm transition-colors",
+                                toneStyles.pill,
+                              )}
+                            >
+                              {section.title} →
+                            </Link>
+                          )
+                        })}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center text-primary">
+                        <Clock className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Mid-month autopay health</p>
+                        <p className="text-lg font-semibold">
+                          {(summary.income - summary.expenses - summary.creditCards).toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-3">
+                    {quickLinkSections.map((section) => {
+                      const toneStyles = quickLinkToneStyles[section.tone]
+                      return (
+                        <Link
+                          key={section.title}
+                          href={section.href}
+                          className={cn(
+                            "rounded-2xl border bg-gradient-to-br p-5 text-foreground transition-transform duration-normal",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:-translate-y-1",
+                            toneStyles.card,
+                          )}
+                        >
+                          <Badge variant="outline" className={cn("mb-3", toneStyles.badge)}>
+                            {section.title}
+                          </Badge>
+                          <p className="text-3xl font-semibold mt-2">
+                            {section.amount.toLocaleString("en-US", {
+                              style: "currency",
+                              currency: "USD",
+                              maximumFractionDigits: 0,
+                            })}
+                          </p>
+                          <p className="text-sm text-muted-foreground mt-2">{section.description}</p>
+                          <p className={cn("mt-4 text-sm font-medium", toneStyles.cta)}>Go to {section.title}</p>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <TransactionDialog open={isAddingTransaction} onOpenChange={setIsAddingTransaction} />

@@ -1,17 +1,17 @@
 import React from "react"
 import { Button } from "@/components/ui/button"
 import { Check } from "lucide-react"
-import AuthModal from "@/components/auth-modal"
+import Link from "next/link"
 
 export default function PricingSection() {
   return (
-    <div className="container mx-auto px-4 py-16">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl font-bold mb-4">Simple, transparent pricing</h2>
-        <p className="text-lg text-muted-foreground">Start free, upgrade when you're ready</p>
+    <div className="container mx-auto px-4 py-20 md:py-24">
+      <div className="text-center mb-16">
+        <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple, transparent pricing</h2>
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">Start free, upgrade when you&rsquo;re ready</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
         {/* Free Plan */}
         <div className="bg-card border rounded-xl p-6 shadow-sm">
           <div className="text-center mb-6">
@@ -39,11 +39,11 @@ export default function PricingSection() {
             </li>
           </ul>
           
-          <AuthModal>
-            <Button variant="outline" className="w-full">
+          <Button asChild variant="outline" className="w-full">
+            <Link href="/app">
               Get Started Free
-            </Button>
-          </AuthModal>
+            </Link>
+          </Button>
         </div>
 
         {/* Pro Plan */}
@@ -83,11 +83,11 @@ export default function PricingSection() {
             </li>
           </ul>
           
-          <AuthModal>
-            <Button className="w-full">
+          <Button asChild className="w-full">
+            <Link href="/app">
               Start Pro Trial
-            </Button>
-          </AuthModal>
+            </Link>
+          </Button>
         </div>
 
         {/* Enterprise Plan */}

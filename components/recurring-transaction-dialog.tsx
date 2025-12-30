@@ -125,7 +125,7 @@ export function RecurringTransactionDialog({ open, onOpenChange, transaction }: 
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} className="bg-orange-500 hover:bg-orange-600">
+          <Button onClick={handleSubmit} className="bg-primary hover:bg-primary/90 text-primary-foreground">
             {transaction ? "Update" : "Add"}
           </Button>
         </DialogFooter>

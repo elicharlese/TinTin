@@ -1,6 +1,7 @@
 import type React from "react"
 import { create } from "zustand"
 import { useBudgetStore } from "./use-budget-store"
+import { useGoalsStore } from "./use-goals-store"
 
 export type SearchResultType = "transaction" | "account" | "category" | "budget" | "goal"
 
@@ -44,22 +45,51 @@ export const useSearchStore = create<SearchState>((set, get) => ({
     // Simulate search delay
     setTimeout(() => {
       const budgetStore = useBudgetStore.getState()
+      const goalsStore = useGoalsStore.getState()
       const results: SearchResult[] = []
 
       const normalizedQuery = query.toLowerCase().trim()
+      const transactions = budgetStore.transactions ?? []
+      const categories = budgetStore.categories ?? []
+      const accounts = budgetStore.accounts ?? []
+      const budgets = budgetStore.budgets ?? []
+      const goals = goalsStore.goals ?? []
+
+      const categoryIndex = categories.reduce<Record<string, (typeof categories)[number]>>((acc, category) => {
+        acc[category.id] = category
+        return acc
+      }, {})
+
+      const accountIndex = accounts.reduce<Record<string, (typeof accounts)[number]>>((acc, account) => {
+        acc[account.id] = account
+        return acc
+      }, {})
 
       // Search transactions
-      budgetStore.transactions.forEach((transaction) => {
-        if (
-          transaction.description.toLowerCase().includes(normalizedQuery) ||
-          transaction.category.toLowerCase().includes(normalizedQuery) ||
-          transaction.amount.toString().includes(normalizedQuery)
-        ) {
+      transactions.forEach((transaction) => {
+        const description = transaction.description?.toLowerCase() ?? ""
+        const categoryName = categoryIndex[transaction.categoryId]?.name ?? ""
+        const categorySlug = categoryName.toLowerCase()
+        const accountName = accountIndex[transaction.accountId]?.name ?? ""
+        const accountSlug = accountName.toLowerCase()
+        const amountString = transaction.amount?.toString() ?? ""
+        const tags = transaction.tags?.map((tag) => tag.toLowerCase()) ?? []
+
+        const matches =
+          description.includes(normalizedQuery) ||
+          categorySlug.includes(normalizedQuery) ||
+          accountSlug.includes(normalizedQuery) ||
+          amountString.includes(normalizedQuery) ||
+          tags.some((tag) => tag.includes(normalizedQuery))
+
+        if (matches) {
           results.push({
             id: transaction.id,
             type: "transaction",
-            title: transaction.description,
-            description: `${transaction.category} • ${new Date(transaction.date).toLocaleDateString()}`,
+            title: transaction.description || "Transaction",
+            description: `${categoryName || "Uncategorized"} • ${accountName || "Unknown account"} • ${new Date(
+              transaction.date,
+            ).toLocaleDateString()}`,
             amount: transaction.amount,
             date: transaction.date,
             url: `/transactions?id=${transaction.id}`,
@@ -68,8 +98,8 @@ export const useSearchStore = create<SearchState>((set, get) => ({
       })
 
       // Search categories
-      budgetStore.categories.forEach((category) => {
-        if (category.name.toLowerCase().includes(normalizedQuery)) {
+      categories.forEach((category) => {
+        if (category.name?.toLowerCase().includes(normalizedQuery)) {
           results.push({
             id: category.id,
             type: "category",
@@ -81,14 +111,13 @@ export const useSearchStore = create<SearchState>((set, get) => ({
       })
 
       // Search accounts
-      const accounts = [
-        { id: "checking", name: "Checking Account", balance: 2500 },
-        { id: "savings", name: "Savings Account", balance: 12000 },
-        { id: "credit", name: "Credit Card", balance: -450 },
-      ]
-
       accounts.forEach((account) => {
-        if (account.name.toLowerCase().includes(normalizedQuery)) {
+        const accountMatch =
+          account.name?.toLowerCase().includes(normalizedQuery) ||
+          account.institution?.toLowerCase().includes(normalizedQuery) ||
+          account.type?.toLowerCase().includes(normalizedQuery)
+
+        if (accountMatch) {
           results.push({
             id: account.id,
             type: "account",
@@ -101,15 +130,44 @@ export const useSearchStore = create<SearchState>((set, get) => ({
       })
 
       // Search budgets
-      budgetStore.budgets.forEach((budget) => {
-        if (budget.category.toLowerCase().includes(normalizedQuery)) {
+      budgets.forEach((budget) => {
+        const budgetCategoryName = categoryIndex[budget.categoryId]?.name ?? ""
+        if (budgetCategoryName.toLowerCase().includes(normalizedQuery)) {
           results.push({
             id: budget.id,
             type: "budget",
-            title: budget.category,
+            title: budgetCategoryName || "Budget",
             description: `Budget • $${budget.amount.toFixed(2)}`,
             amount: budget.amount,
             url: `/budget?id=${budget.id}`,
+          })
+        }
+      })
+
+      // Search goals
+      goals.forEach((goal) => {
+        const goalName = goal.name?.toLowerCase() ?? ""
+        const goalCategory = goal.category?.toLowerCase() ?? ""
+        const goalNotes = goal.notes?.toLowerCase() ?? ""
+        const targetAmountString = goal.targetAmount?.toString() ?? ""
+        const currentAmountString = goal.currentAmount?.toString() ?? ""
+
+        const matches =
+          goalName.includes(normalizedQuery) ||
+          goalCategory.includes(normalizedQuery) ||
+          goalNotes.includes(normalizedQuery) ||
+          targetAmountString.includes(normalizedQuery) ||
+          currentAmountString.includes(normalizedQuery)
+
+        if (matches) {
+          results.push({
+            id: goal.id,
+            type: "goal",
+            title: goal.name,
+            description: `${goal.category} • Target: $${goal.targetAmount.toFixed(2)} • Current: $${goal.currentAmount.toFixed(2)}`,
+            amount: goal.currentAmount,
+            date: goal.targetDate,
+            url: `/goals?id=${goal.id}`,
           })
         }
       })

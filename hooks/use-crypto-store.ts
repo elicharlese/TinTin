@@ -66,6 +66,7 @@ interface CryptoStore {
   tokenPrices: TokenPrice[]
   isLoading: boolean
   error: string | null
+  version: number
 
   // Wallet actions
   addWallet: (wallet: Omit<CryptoWallet, "id" | "balance" | "lastUpdated">) => string
@@ -81,226 +82,151 @@ interface CryptoStore {
   // Import/Export
   importCryptoData: (data: string) => boolean
   exportCryptoData: () => string
-  resetCryptoData: () => void
+  resetCryptoData: () => boolean
 }
 
-// Default data
-const defaultWallets: CryptoWallet[] = [
-  {
-    id: "metamask",
-    name: "MetaMask",
-    type: "hot",
-    address: "0x1234...5678",
-    network: "ethereum",
-    balance: 1250,
-    lastUpdated: new Date().toISOString(),
-    color: "#E2761B",
-    icon: "metamask",
-  },
-  {
-    id: "ledger",
-    name: "Ledger",
-    type: "cold",
-    address: "bc1q...zdrn",
-    network: "bitcoin",
-    balance: 3500,
-    lastUpdated: new Date().toISOString(),
-    color: "#000000",
-    icon: "ledger",
-  },
-  {
-    id: "coinbase",
-    name: "Coinbase",
-    type: "exchange",
-    exchange: "Coinbase",
-    balance: 2750,
-    lastUpdated: new Date().toISOString(),
-    color: "#0052FF",
-    icon: "coinbase",
-  },
-  {
-    id: "aave",
-    name: "Aave Protocol",
-    type: "defi",
-    network: "ethereum",
-    balance: 1800,
-    lastUpdated: new Date().toISOString(),
-    color: "#B6509E",
-    icon: "aave",
-  },
-]
+const CRYPTO_STORE_VERSION = 2
 
-const defaultAssets: CryptoAsset[] = [
+const createZeroMarketData = (): NonNullable<CryptoAsset["marketData"]> => ({
+  change24h: 0,
+  change7d: 0,
+  high24h: 0,
+  low24h: 0,
+  marketCap: 0,
+  volume24h: 0,
+})
+
+const createDefaultWallets = (): CryptoWallet[] => []
+
+const createDefaultAssets = (): CryptoAsset[] => [
   {
     id: "eth-metamask",
     name: "Ethereum",
     symbol: "ETH",
     marketType: "cefi",
-    amount: 0.75,
-    usdValue: 1500,
-    priceUsd: 2000,
+    amount: 0,
+    usdValue: 0,
+    priceUsd: 0,
     network: "ethereum",
     walletId: "metamask",
     lastUpdated: new Date().toISOString(),
-    marketData: {
-      change24h: 2.5,
-      change7d: 5.2,
-      high24h: 2050,
-      low24h: 1950,
-      marketCap: 240000000000,
-      volume24h: 15000000000,
-    },
+    marketData: createZeroMarketData(),
   },
   {
     id: "btc-ledger",
     name: "Bitcoin",
     symbol: "BTC",
     marketType: "cefi",
-    amount: 0.12,
-    usdValue: 3500,
-    priceUsd: 29166.67,
+    amount: 0,
+    usdValue: 0,
+    priceUsd: 0,
     network: "bitcoin",
     walletId: "ledger",
     lastUpdated: new Date().toISOString(),
-    marketData: {
-      change24h: 1.8,
-      change7d: -2.1,
-      high24h: 29500,
-      low24h: 28900,
-      marketCap: 570000000000,
-      volume24h: 25000000000,
-    },
+    marketData: createZeroMarketData(),
   },
   {
     id: "sol-coinbase",
     name: "Solana",
     symbol: "SOL",
     marketType: "cefi",
-    amount: 25,
-    usdValue: 1750,
-    priceUsd: 70,
+    amount: 0,
+    usdValue: 0,
+    priceUsd: 0,
     network: "solana",
     walletId: "coinbase",
     lastUpdated: new Date().toISOString(),
-    marketData: {
-      change24h: 4.2,
-      change7d: 8.7,
-      high24h: 72,
-      low24h: 68,
-      marketCap: 30000000000,
-      volume24h: 2000000000,
-    },
+    marketData: createZeroMarketData(),
   },
   {
     id: "link-coinbase",
     name: "Chainlink",
     symbol: "LINK",
     marketType: "cefi",
-    amount: 50,
-    usdValue: 1000,
-    priceUsd: 20,
+    amount: 0,
+    usdValue: 0,
+    priceUsd: 0,
     network: "ethereum",
     walletId: "coinbase",
     lastUpdated: new Date().toISOString(),
-    marketData: {
-      change24h: 3.1,
-      change7d: 6.5,
-      high24h: 20.5,
-      low24h: 19.5,
-      marketCap: 10000000000,
-      volume24h: 500000000,
-    },
+    marketData: createZeroMarketData(),
   },
   {
     id: "aave-eth",
     name: "Aave ETH",
     symbol: "aETH",
     marketType: "defi",
-    amount: 0.5,
-    usdValue: 1000,
-    priceUsd: 2000,
+    amount: 0,
+    usdValue: 0,
+    priceUsd: 0,
     protocol: "Aave",
     network: "ethereum",
     walletId: "aave",
     lastUpdated: new Date().toISOString(),
     isStaked: true,
     stakingApy: 3.2,
-    marketData: {
-      change24h: 2.5,
-      change7d: 5.2,
-      high24h: 2050,
-      low24h: 1950,
-      marketCap: 240000000000,
-      volume24h: 15000000000,
-    },
+    marketData: createZeroMarketData(),
   },
   {
     id: "uni-metamask",
     name: "Uniswap",
     symbol: "UNI",
     marketType: "defi",
-    amount: 40,
-    usdValue: 800,
-    priceUsd: 20,
+    amount: 0,
+    usdValue: 0,
+    priceUsd: 0,
     protocol: "Uniswap",
     network: "ethereum",
     walletId: "metamask",
     lastUpdated: new Date().toISOString(),
-    marketData: {
-      change24h: 1.5,
-      change7d: -0.8,
-      high24h: 20.5,
-      low24h: 19.5,
-      marketCap: 9000000000,
-      volume24h: 350000000,
-    },
+    marketData: createZeroMarketData(),
   },
 ]
 
-const defaultTokenPrices: TokenPrice[] = [
+const createDefaultTokenPrices = (): TokenPrice[] => [
   {
     id: "bitcoin",
     symbol: "BTC",
     name: "Bitcoin",
-    priceUsd: 29166.67,
-    change24h: 1.8,
-    change7d: -2.1,
+    priceUsd: 0,
+    change24h: 0,
+    change7d: 0,
     lastUpdated: new Date().toISOString(),
   },
   {
     id: "ethereum",
     symbol: "ETH",
     name: "Ethereum",
-    priceUsd: 2000,
-    change24h: 2.5,
-    change7d: 5.2,
+    priceUsd: 0,
+    change24h: 0,
+    change7d: 0,
     lastUpdated: new Date().toISOString(),
   },
   {
     id: "solana",
     symbol: "SOL",
     name: "Solana",
-    priceUsd: 70,
-    change24h: 4.2,
-    change7d: 8.7,
+    priceUsd: 0,
+    change24h: 0,
+    change7d: 0,
     lastUpdated: new Date().toISOString(),
   },
   {
     id: "chainlink",
     symbol: "LINK",
     name: "Chainlink",
-    priceUsd: 20,
-    change24h: 3.1,
-    change7d: 6.5,
+    priceUsd: 0,
+    change24h: 0,
+    change7d: 0,
     lastUpdated: new Date().toISOString(),
   },
   {
     id: "uniswap",
     symbol: "UNI",
     name: "Uniswap",
-    priceUsd: 20,
-    change24h: 1.5,
-    change7d: -0.8,
+    priceUsd: 0,
+    change24h: 0,
+    change7d: 0,
     lastUpdated: new Date().toISOString(),
   },
 ]
@@ -308,11 +234,12 @@ const defaultTokenPrices: TokenPrice[] = [
 export const useCryptoStore = create<CryptoStore>()(
   persist(
     (set, get) => ({
-      wallets: defaultWallets,
-      assets: defaultAssets,
-      tokenPrices: defaultTokenPrices,
+      wallets: createDefaultWallets(),
+      assets: createDefaultAssets(),
+      tokenPrices: createDefaultTokenPrices(),
       isLoading: false,
       error: null,
+      version: CRYPTO_STORE_VERSION,
 
       // Wallet actions
       addWallet: (wallet) => {
@@ -487,8 +414,9 @@ export const useCryptoStore = create<CryptoStore>()(
           let priceUsd = currentAsset.priceUsd
           if (asset.priceUsd) {
             priceUsd = asset.priceUsd
-          } else if (asset.symbol) {
-            const tokenPrice = get().tokenPrices.find((t) => t.symbol.toLowerCase() === asset.symbol.toLowerCase())
+          } else {
+            const lookupSymbol = (asset.symbol ?? currentAsset.symbol).toLowerCase()
+            const tokenPrice = get().tokenPrices.find((t) => t.symbol.toLowerCase() === lookupSymbol)
             if (tokenPrice) {
               priceUsd = tokenPrice.priceUsd
             }
@@ -604,6 +532,7 @@ export const useCryptoStore = create<CryptoStore>()(
             if (tokenPrice) {
               const newPrice = tokenPrice.priceUsd
               const newValue = asset.amount * newPrice
+              const marketData = asset.marketData ?? createZeroMarketData()
 
               return {
                 ...asset,
@@ -611,7 +540,7 @@ export const useCryptoStore = create<CryptoStore>()(
                 usdValue: newValue,
                 lastUpdated: now,
                 marketData: {
-                  ...asset.marketData,
+                  ...marketData,
                   change24h: tokenPrice.change24h,
                 },
               }
@@ -680,6 +609,7 @@ export const useCryptoStore = create<CryptoStore>()(
             wallets: parsedData.wallets || [],
             assets: parsedData.assets || [],
             tokenPrices: parsedData.tokenPrices || [],
+            version: parsedData.version ?? CRYPTO_STORE_VERSION,
           })
 
           toast({
@@ -707,7 +637,7 @@ export const useCryptoStore = create<CryptoStore>()(
             assets: state.assets,
             tokenPrices: state.tokenPrices,
             exportDate: new Date().toISOString(),
-            version: "1.0.0",
+            version: state.version,
           }
 
           return JSON.stringify(data)
@@ -725,10 +655,11 @@ export const useCryptoStore = create<CryptoStore>()(
       resetCryptoData: () => {
         try {
           set({
-            wallets: defaultWallets,
-            assets: defaultAssets,
-            tokenPrices: defaultTokenPrices,
+            wallets: createDefaultWallets(),
+            assets: createDefaultAssets(),
+            tokenPrices: createDefaultTokenPrices(),
             error: null,
+            version: CRYPTO_STORE_VERSION,
           })
 
           toast({

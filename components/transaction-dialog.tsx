@@ -34,7 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
@@ -542,11 +542,13 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
           <div className="space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="tags" className="text-sm font-medium flex items-center">
-                  <Tag className="h-4 w-4 mr-2 text-muted-foreground" />
-                  Tags
-                </Label>
-                <div className="text-xs text-muted-foreground">{selectedTags.length} selected</div>
+                <div>
+                  <Label htmlFor="tags" className="text-sm font-medium flex items-center">
+                    <Tag className="h-4 w-4 mr-2 text-muted-foreground" />
+                    Tags
+                  </Label>
+                  <div className="text-xs text-muted-foreground">{selectedTags.length} selected</div>
+                </div>
               </div>
               <div className="flex flex-wrap gap-2 p-3 border rounded-md bg-background border-border/40 min-h-[150px]">
                 {tags.length > 0 ? (
@@ -613,6 +615,10 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
         className="max-w-[600px] bg-background border-border/40 p-0 overflow-hidden flex flex-col"
         style={{ height: "min(90vh, 700px)" }}
       >
+        <DialogHeader className="sr-only">
+          <DialogTitle>{transaction ? "Edit Transaction" : "Add Transaction"}</DialogTitle>
+          <DialogDescription>Manage the transaction details below.</DialogDescription>
+        </DialogHeader>
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-2 bg-background sticky top-0 z-10 border-b border-border/10">
           <h2 className="text-xl font-semibold">{transaction ? "Edit Transaction" : "Add Transaction"}</h2>
@@ -623,24 +629,39 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
           <div className="grid grid-cols-3 gap-2 mb-2">
             <Button
               type="button"
-              variant={activeTab === "basic" ? "default" : "outline"}
-              className={cn("rounded-md", activeTab === "basic" ? "bg-primary text-primary-foreground" : "")}
+              variant="ghost"
+              className={cn(
+                "rounded-md border transition-none bg-transparent",
+                activeTab === "basic"
+                  ? "border-primary/40 text-primary font-semibold"
+                  : "border-transparent text-muted-foreground",
+              )}
               onClick={() => setActiveTab("basic")}
             >
               Basic Info
             </Button>
             <Button
               type="button"
-              variant={activeTab === "details" ? "default" : "outline"}
-              className={cn("rounded-md", activeTab === "details" ? "bg-primary text-primary-foreground" : "")}
+              variant="ghost"
               onClick={() => setActiveTab("details")}
+              className={cn(
+                "rounded-md border transition-none bg-transparent",
+                activeTab === "details"
+                  ? "border-primary/40 text-primary font-semibold"
+                  : "border-transparent text-muted-foreground",
+              )}
             >
               Details
             </Button>
             <Button
               type="button"
-              variant={activeTab === "tags" ? "default" : "outline"}
-              className={cn("rounded-md", activeTab === "tags" ? "bg-primary text-primary-foreground" : "")}
+              variant="ghost"
+              className={cn(
+                "rounded-md border transition-none bg-transparent",
+                activeTab === "tags"
+                  ? "border-primary/40 text-primary font-semibold"
+                  : "border-transparent text-muted-foreground",
+              )}
               onClick={() => setActiveTab("tags")}
             >
               Tags
@@ -712,7 +733,7 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
                 >
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" className="bg-orange-500 hover:bg-orange-600 text-white h-9 px-4">
+                <Button type="submit" size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground h-9 px-4">
                   {transaction ? "Save Changes" : "Add Transaction"}
                 </Button>
               </div>

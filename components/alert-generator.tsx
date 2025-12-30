@@ -198,31 +198,6 @@ export function AlertGenerator() {
           </Button>
         </form>
       </CardContent>
-      <CardFooter className="flex flex-wrap gap-2 border-t pt-6">
-        <div className="w-full mb-2">
-          <h4 className="text-sm font-medium">Quick Alerts</h4>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => handleQuickAlert("bill")}>
-          <CreditCard className="mr-2 h-4 w-4" />
-          Bill Due
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => handleQuickAlert("budget")}>
-          <PiggyBank className="mr-2 h-4 w-4" />
-          Budget Alert
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => handleQuickAlert("account")}>
-          <AlertTriangle className="mr-2 h-4 w-4" />
-          Low Balance
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => handleQuickAlert("goal")}>
-          <Target className="mr-2 h-4 w-4" />
-          Goal Progress
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => handleQuickAlert("system")}>
-          <Info className="mr-2 h-4 w-4" />
-          New Feature
-        </Button>
-      </CardFooter>
     </Card>
   )
 }

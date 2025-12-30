@@ -58,10 +58,10 @@ export function AlertsDropdown() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="h-5 w-5" />
+        <Button variant="ghost" size="icon" className="relative h-8 w-8 rounded-full">
+          <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-medium text-white">
+            <span className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-red-500 text-[9px] font-medium text-white">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -72,7 +72,7 @@ export function AlertsDropdown() {
         <div className="flex items-center justify-between p-3">
           <h3 className="font-medium">Notifications</h3>
           {hasAlerts && (
-            <Button variant="ghost" size="sm" className="h-auto text-xs" onClick={() => router.push("/app/alerts")}>
+            <Button variant="ghost" size="sm" className="h-auto text-xs" onClick={() => router.push("/alerts")}>
               View all
             </Button>
           )}
@@ -104,7 +104,7 @@ export function AlertsDropdown() {
                         </Button>
                       )}
                       <span className="text-[10px] text-muted-foreground">
-                        {new Date(alert.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        {new Date(alert.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </div>
                   </div>
@@ -128,7 +128,7 @@ export function AlertsDropdown() {
               </div>
               <h4 className="font-medium mb-1">No new notifications</h4>
               <p className="text-sm text-muted-foreground">
-                You're all caught up! We'll notify you when something new arrives.
+                You&apos;re all caught up! We&apos;ll notify you when something new arrives.
               </p>
             </div>
           )}

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { format } from "date-fns"
-import { Plus, Trash2, ArrowUpDown } from "lucide-react"
+import { Plus, Trash2, CalendarDays, FileText, Tag, DollarSign, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { useBudgetStore, type Transaction } from "@/hooks/use-budget-store"
 import { TransactionForm } from "@/components/transaction-form"
+import { SortableHeaderCell } from "@/components/ui/sortable-header-cell"
 
 export function TransactionSpreadsheet() {
   const { transactions, categories, deleteTransaction } = useBudgetStore()
@@ -70,9 +71,12 @@ export function TransactionSpreadsheet() {
           : new Date(b.date).getTime() - new Date(a.date).getTime()
       }
 
-      return sortDirection === "asc"
-        ? a[sortField].localeCompare(b[sortField])
-        : b[sortField].localeCompare(a[sortField])
+      const aValue = a[sortField]
+      const bValue = b[sortField]
+      const aString = typeof aValue === "string" ? aValue : String(aValue ?? "")
+      const bString = typeof bValue === "string" ? bValue : String(bValue ?? "")
+
+      return sortDirection === "asc" ? aString.localeCompare(bString) : bString.localeCompare(aString)
     })
 
   const handleSort = (field: keyof Transaction) => {
@@ -133,26 +137,41 @@ export function TransactionSpreadsheet() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[120px]">
-                <Button variant="ghost" size="sm" onClick={() => handleSort("date")}>
-                  Date
-                  <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
+              <SortableHeaderCell
+                label="Date"
+                icon={CalendarDays}
+                isActive={sortField === "date"}
+                direction={sortDirection}
+                onSort={() => handleSort("date")}
+                className="w-[160px]"
+              />
+              <SortableHeaderCell
+                label="Description"
+                icon={FileText}
+                isActive={sortField === "description"}
+                direction={sortDirection}
+                onSort={() => handleSort("description")}
+              />
+              <TableHead className="text-primary">
+                <div className="inline-flex items-center gap-2 text-primary/80">
+                  <Tag className="h-4 w-4" />
+                  Category
+                </div>
               </TableHead>
-              <TableHead>
-                <Button variant="ghost" size="sm" onClick={() => handleSort("description")}>
-                  Description
-                  <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
+              <SortableHeaderCell
+                label="Amount"
+                icon={DollarSign}
+                isActive={sortField === "amount"}
+                direction={sortDirection}
+                onSort={() => handleSort("amount")}
+                align="right"
+              />
+              <TableHead className="w-[120px] text-primary">
+                <div className="inline-flex items-center gap-2 text-primary/80">
+                  <Settings className="h-4 w-4" />
+                  Actions
+                </div>
               </TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead className="text-right">
-                <Button variant="ghost" size="sm" onClick={() => handleSort("amount")}>
-                  Amount
-                  <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
-              </TableHead>
-              <TableHead className="w-[100px]">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

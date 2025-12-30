@@ -1,44 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { 
-  TransactionQuerySchema, 
-  CreateTransactionSchema, 
+import {
+  TransactionQuerySchema,
+  CreateTransactionSchema,
   UpdateTransactionSchema,
   type SuccessResponse,
   type PaginatedResponse,
-  type Transaction 
+  type Transaction
 } from '@/lib/schemas'
 import { createApiHandler, validateQuery, validateBody, ApiError } from '@/lib/api-utils'
 import { getUserFromRequest } from '@/lib/auth-utils'
-import { supabaseAdmin, isSupabaseConfigured } from '@/lib/supabase'
+import { supabaseAdmin } from '@/lib/supabase'
 
 // GET /api/transactions - List transactions with filtering and pagination
 export const GET = createApiHandler(async (req: NextRequest) => {
-  // Check if Supabase is configured
-  if (!isSupabaseConfigured) {
-    const response: PaginatedResponse<Transaction> = {
-      success: true,
-      data: [],
-      pagination: {
-        page: 1,
-        limit: 20,
-        total: 0,
-        totalPages: 0,
-      },
-      message: 'Demo mode - Supabase not configured'
-    }
-    return NextResponse.json(response)
-  }
-
   const user = await getUserFromRequest(req)
   if (!user) {
     throw new ApiError('Unauthorized', 401, 'UNAUTHORIZED')
   }
 
   const query = validateQuery(TransactionQuerySchema, req.nextUrl.searchParams)
-  
+
   const page = query.page ?? 1
   const limit = query.limit ?? 20
-  
+
   let supabaseQuery = supabaseAdmin()
     .from('transactions')
     .select('*, accounts(name), categories(name), tags(name)', { count: 'exact' })
@@ -93,40 +77,13 @@ export const GET = createApiHandler(async (req: NextRequest) => {
 
 // POST /api/transactions - Create new transaction
 export const POST = createApiHandler(async (req: NextRequest) => {
-  // Check if Supabase is configured
-  if (!isSupabaseConfigured) {
-    const response: SuccessResponse<Transaction> = {
-      success: true,
-      data: {
-        id: 'demo-transaction-1',
-        description: 'Demo Transaction',
-        amount: 100,
-        date: new Date().toISOString(),
-        account_id: 'demo-account',
-        category_id: 'demo-category',
-        tags: null,
-        notes: null,
-        is_recurring: false,
-        recurrence_type: 'none',
-        recurrence_custom_days: null,
-        recurrence_end_date: null,
-        is_reviewed: false,
-        user_id: 'demo-user',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-      message: 'Demo mode - Transaction created (mock data)',
-    }
-    return NextResponse.json(response, { status: 201 })
-  }
-
   const user = await getUserFromRequest(req)
   if (!user) {
     throw new ApiError('Unauthorized', 401, 'UNAUTHORIZED')
   }
 
   const transactionData = await validateBody(CreateTransactionSchema, req)
-  
+
   const { data, error } = await supabaseAdmin()
     .from('transactions')
     .insert({

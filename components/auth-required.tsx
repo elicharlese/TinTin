@@ -9,22 +9,20 @@ import { useEffect } from "react"
 
 export function AuthRequired({
   children,
-  allowDemo = false,
 }: {
   children: React.ReactNode
-  allowDemo?: boolean
 }) {
-  const { isAuthenticated, isLoading, isDemoMode, enableDemoMode } = useAuth()
+  const { isAuthenticated, isLoading } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
 
   // Always call useEffect, but conditionally execute logic inside
   useEffect(() => {
     // Only redirect if not on landing page and not authenticated
-    if (pathname !== "/" && !isLoading && !isAuthenticated && !isDemoMode) {
+    if (pathname !== "/" && !isLoading && !isAuthenticated) {
       router.push("/")
     }
-  }, [isAuthenticated, isDemoMode, isLoading, router, pathname])
+  }, [isAuthenticated, isLoading, router, pathname])
 
   // If we're on the landing page, just render children
   if (pathname === "/") {
@@ -40,8 +38,8 @@ export function AuthRequired({
     )
   }
 
-  // If authenticated or in demo mode, show the protected content
-  if (isAuthenticated || isDemoMode) {
+  // If authenticated, show the protected content
+  if (isAuthenticated) {
     return <>{children}</>
   }
 
@@ -58,19 +56,6 @@ export function AuthRequired({
           <AuthModal>
             <Button className="w-full">Sign In</Button>
           </AuthModal>
-
-          {allowDemo && (
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => {
-                enableDemoMode()
-                router.refresh()
-              }}
-            >
-              Continue as Demo User
-            </Button>
-          )}
 
           <Button variant="link" className="w-full" onClick={() => router.push("/")}>
             Return to Home

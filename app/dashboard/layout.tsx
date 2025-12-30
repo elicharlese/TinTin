@@ -19,9 +19,13 @@ export default function DashboardLayout({
     <SidebarProvider>
       <div className="flex h-screen overflow-hidden">
         <Sidebar />
-        <main className="flex-1 flex flex-col overflow-hidden">
+        <main className="flex-1 flex flex-col overflow-hidden bg-sidebar">
           <Header />
-          <div className="flex-1 overflow-auto">{children}</div>
+          <div className="flex-1 overflow-auto p-4 md:p-6">
+            <div className="min-h-full rounded-3xl border border-border/60 bg-sidebar/40 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
+              {children}
+            </div>
+          </div>
         </main>
       </div>
       <Toaster />

@@ -229,7 +229,7 @@ function TestimonialCard({
             </span>
           ))}
       </div>
-      <p className="italic mb-4">"{quote}"</p>
+      <p className="italic mb-4">&ldquo;{quote}&rdquo;</p>
       <div>
         <p className="font-semibold">{author}</p>
         <p className="text-sm text-muted-foreground">{role}</p>

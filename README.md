@@ -35,14 +35,13 @@
 - **Secure Authentication**: Protected user accounts with Supabase Auth
 - **Data Encryption**: All data encrypted in transit and at rest
 - **Privacy First**: Your financial data stays private and secure
-- **Demo Mode**: Try the app without connecting real accounts
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
+- Node.js 18+
 - pnpm (recommended) or npm
-- Supabase account (optional for demo mode)
+- Supabase account
 
 ### Installation
 
@@ -58,15 +57,15 @@
    ```
 
 3. **Set up environment variables**
-   ```bash
-   cp .env.example .env.local
-   ```
-   
-   Add your Supabase credentials (optional - app works in demo mode):
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-   ```
+    ```bash
+    cp .env.example .env.local
+    ```
+
+    Add your Supabase credentials:
+    ```env
+    NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+    ```
 
 4. **Start the development server**
    ```bash
@@ -76,12 +75,6 @@
 5. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
-## 🎯 Demo
-
-Try TinTin without any setup:
-- **Live Demo**: [https://tintin.vercel.app](https://tintin.vercel.app)
-- **Demo Mode**: Works without Supabase configuration
-- **Sample Data**: Includes realistic financial data for testing
 
 ## 🛠️ Tech Stack
 

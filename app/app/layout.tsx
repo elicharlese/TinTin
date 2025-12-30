@@ -3,8 +3,8 @@ import type { Metadata } from "next"
 import ClientAppLayout from "./ClientAppLayout"
 
 export const metadata: Metadata = {
-  title: "TinTin",
-  description: "Manage your finances with TinTin",
+  title: "Dashboard",
+  description: "Your TinTin dashboard for tracking balances, spending, investments, and recent activity at a glance.",
 }
 
 export default function AppLayout({

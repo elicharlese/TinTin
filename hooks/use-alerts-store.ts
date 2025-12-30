@@ -116,54 +116,6 @@ export const useAlertsStore = create<AlertsState>()(
 // Helper function to generate sample alerts for testing
 export function generateSampleAlerts() {
   const store = useAlertsStore.getState()
-
-  // Clear existing alerts
   store.clearAlerts()
-
-  // Add sample alerts
-  store.addAlert({
-    title: "Upcoming Bill",
-    message: "Your electricity bill of $85.42 is due in 3 days",
-    priority: "high",
-    type: "bill",
-    actionUrl: "/recurring",
-    actionText: "View Bill",
-  })
-
-  store.addAlert({
-    title: "Budget Alert",
-    message: "You have exceeded your Dining budget by $45.20 this month",
-    priority: "medium",
-    type: "budget",
-    actionUrl: "/budget",
-    actionText: "View Budget",
-  })
-
-  store.addAlert({
-    title: "Low Account Balance",
-    message: "Your Checking account balance is below $500",
-    priority: "high",
-    type: "account",
-    actionUrl: "/accounts",
-    actionText: "View Account",
-  })
-
-  store.addAlert({
-    title: "Goal Progress",
-    message: "You are 75% of the way to your Vacation savings goal!",
-    priority: "low",
-    type: "goal",
-    actionUrl: "/goals",
-    actionText: "View Goal",
-  })
-
-  store.addAlert({
-    title: "New Feature Available",
-    message: "Try our new investment tracking tools",
-    priority: "low",
-    type: "system",
-    actionUrl: "/investments",
-    actionText: "Explore",
-  })
 }
 

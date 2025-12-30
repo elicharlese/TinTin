@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                        String   @id @default(uuid())
+  walletAddress             String   @unique
+  email                     String?  @unique
+  name                      String?
+  plan                      String   @default("Free")
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+  lastLogin                 DateTime?
+  hasOnboarded              Boolean  @default(false)
+  profileCompletePercentage Int      @default(0)
+}

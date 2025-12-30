@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Plus,
   TrendingUp,
@@ -18,22 +18,47 @@ import {
   Filter,
   Download,
   Bitcoin,
+  Tag,
+  MoreHorizontal,
+  Star,
 } from "lucide-react"
+import {
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/use-toast"
+import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
 import { CryptoDashboard } from "@/components/crypto-dashboard"
+import { useAuth } from "@/hooks/use-auth"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 // Types
 interface Investment {
@@ -91,72 +116,40 @@ const mockTags: Tag[] = [
 ]
 
 // Mock performance data
-const generatePerformanceData = (startValue: number, volatility = 0.05, months = 12): PerformanceData[] => {
-  const data: PerformanceData[] = []
-  let currentValue = startValue
+const mockPerformanceTemplate: PerformanceData[] = [
+  { date: "Jan 2024", value: 100 },
+  { date: "Feb 2024", value: 104 },
+  { date: "Mar 2024", value: 107 },
+  { date: "Apr 2024", value: 111 },
+  { date: "May 2024", value: 108 },
+  { date: "Jun 2024", value: 115 },
+  { date: "Jul 2024", value: 118 },
+  { date: "Aug 2024", value: 122 },
+  { date: "Sep 2024", value: 119 },
+  { date: "Oct 2024", value: 125 },
+  { date: "Nov 2024", value: 129 },
+  { date: "Dec 2024", value: 133 },
+]
 
-  const now = new Date()
-  for (let i = months; i >= 0; i--) {
-    const date = new Date(now)
-    date.setMonth(now.getMonth() - i)
+const generatePerformanceData = (startValue: number): PerformanceData[] => {
+  const base = mockPerformanceTemplate.at(0)?.value ?? 100
+  const scale = startValue / base
 
-    // Add some random variation
-    const change = 1 + (Math.random() * volatility * 2 - volatility)
-    currentValue = currentValue * change
-
-    data.push({
-      date: date.toLocaleDateString("en-US", { month: "short", year: "numeric" }),
-      value: Math.round(currentValue),
-    })
-  }
-
-  return data
+  return mockPerformanceTemplate.map((entry) => ({
+    date: entry.date,
+    value: Math.round(entry.value * scale),
+  }))
 }
 
 // Mock investment profiles
 const createMockProfiles = (): InvestmentProfile[] => {
   // Real investment profile
-  const realInvestments: Investment[] = [
-    {
-      id: "voo",
-      name: "Vanguard S&P 500 ETF",
-      type: "etf",
-      ticker: "VOO",
-      shares: 10,
-      costBasis: 3500,
-      currentValue: 4200,
-      purchaseDate: "2022-01-15",
-      tags: ["long-term"],
-    },
-    {
-      id: "aapl",
-      name: "Apple Inc.",
-      type: "stock",
-      ticker: "AAPL",
-      shares: 20,
-      costBasis: 3000,
-      currentValue: 3600,
-      purchaseDate: "2021-06-10",
-      notes: "Long-term hold",
-      tags: ["tech", "long-term"],
-    },
-    {
-      id: "btc",
-      name: "Bitcoin",
-      type: "crypto",
-      ticker: "BTC",
-      shares: 0.5,
-      costBasis: 20000,
-      currentValue: 24000,
-      purchaseDate: "2022-03-22",
-      tags: ["high-risk"],
-    },
-  ]
+  const realInvestments: Investment[] = []
 
   const realTotalCost = realInvestments.reduce((sum, inv) => sum + inv.costBasis, 0)
   const realTotalValue = realInvestments.reduce((sum, inv) => sum + inv.currentValue, 0)
   const realTotalGain = realTotalValue - realTotalCost
-  const realTotalGainPercentage = (realTotalGain / realTotalCost) * 100
+  const realTotalGainPercentage = realTotalCost > 0 ? (realTotalGain / realTotalCost) * 100 : 0
 
   // Paper trading profile
   const paperInvestments: Investment[] = [
@@ -167,7 +160,7 @@ const createMockProfiles = (): InvestmentProfile[] => {
       ticker: "MSFT",
       shares: 15,
       costBasis: 4500,
-      currentValue: 5100,
+      currentValue: 0,
       purchaseDate: "2022-02-10",
       tags: ["tech", "long-term"],
     },
@@ -178,7 +171,7 @@ const createMockProfiles = (): InvestmentProfile[] => {
       ticker: "AMZN",
       shares: 5,
       costBasis: 8000,
-      currentValue: 8500,
+      currentValue: 0,
       purchaseDate: "2022-01-05",
       tags: ["tech"],
     },
@@ -189,7 +182,7 @@ const createMockProfiles = (): InvestmentProfile[] => {
       ticker: "JPM",
       shares: 10,
       costBasis: 1500,
-      currentValue: 1650,
+      currentValue: 0,
       purchaseDate: "2022-03-15",
       tags: ["finance", "dividend"],
     },
@@ -198,7 +191,7 @@ const createMockProfiles = (): InvestmentProfile[] => {
   const paperTotalCost = paperInvestments.reduce((sum, inv) => sum + inv.costBasis, 0)
   const paperTotalValue = paperInvestments.reduce((sum, inv) => sum + inv.currentValue, 0)
   const paperTotalGain = paperTotalValue - paperTotalCost
-  const paperTotalGainPercentage = (paperTotalGain / paperTotalCost) * 100
+  const paperTotalGainPercentage = paperTotalCost > 0 ? (paperTotalGain / paperTotalCost) * 100 : 0
 
   // Aggressive growth paper trading profile
   const aggressiveInvestments: Investment[] = [
@@ -209,7 +202,7 @@ const createMockProfiles = (): InvestmentProfile[] => {
       ticker: "TSLA",
       shares: 10,
       costBasis: 7000,
-      currentValue: 8200,
+      currentValue: 0,
       purchaseDate: "2022-01-20",
       tags: ["tech", "high-risk"],
     },
@@ -220,7 +213,7 @@ const createMockProfiles = (): InvestmentProfile[] => {
       ticker: "NVDA",
       shares: 20,
       costBasis: 5000,
-      currentValue: 6500,
+      currentValue: 0,
       purchaseDate: "2022-02-15",
       tags: ["tech", "high-risk"],
     },
@@ -231,7 +224,7 @@ const createMockProfiles = (): InvestmentProfile[] => {
       ticker: "ETH",
       shares: 2,
       costBasis: 6000,
-      currentValue: 7200,
+      currentValue: 0,
       purchaseDate: "2022-01-10",
       tags: ["high-risk"],
     },
@@ -240,7 +233,7 @@ const createMockProfiles = (): InvestmentProfile[] => {
   const aggressiveTotalCost = aggressiveInvestments.reduce((sum, inv) => sum + inv.costBasis, 0)
   const aggressiveTotalValue = aggressiveInvestments.reduce((sum, inv) => sum + inv.currentValue, 0)
   const aggressiveTotalGain = aggressiveTotalValue - aggressiveTotalCost
-  const aggressiveTotalGainPercentage = (aggressiveTotalGain / aggressiveTotalCost) * 100
+  const aggressiveTotalGainPercentage = aggressiveTotalCost > 0 ? (aggressiveTotalGain / aggressiveTotalCost) * 100 : 0
 
   return [
     {
@@ -319,10 +312,40 @@ const generateAllocationData = (investments: Investment[]) => {
 // Colors for pie chart
 const COLORS = ["#4ade80", "#60a5fa", "#f87171", "#facc15", "#a78bfa", "#34d399"]
 
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+})
+
+const signedCurrencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  signDisplay: "always",
+})
+
+const formatCurrency = (value?: number) => {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "$0.00"
+  return currencyFormatter.format(value)
+}
+
+const formatSignedCurrency = (value?: number) => {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "$0.00"
+  return signedCurrencyFormatter.format(value)
+}
+
+const formatPercentage = (value?: number) => {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "0.00%"
+  return `${value.toFixed(2)}%`
+}
+
 export function InvestmentsPage() {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
   const [profiles, setProfiles] = useState<InvestmentProfile[]>([])
   const [selectedProfileId, setSelectedProfileId] = useState<string>("")
-  const [activeTab, setActiveTab] = useState("stocks") // Changed default tab to "stocks"
+  const initialTabRef = useRef<string>(searchParams.get("view") === "crypto" ? "crypto" : "stocks")
+  const [activeTab, setActiveTab] = useState<string>(initialTabRef.current)
   const [isAddingInvestment, setIsAddingInvestment] = useState(false)
   const [isAddingProfile, setIsAddingProfile] = useState(false)
   const [isEditingProfile, setIsEditingProfile] = useState<string | null>(null)
@@ -330,6 +353,8 @@ export function InvestmentsPage() {
   const [isComparing, setIsComparing] = useState(false)
   const [compareProfiles, setCompareProfiles] = useState<string[]>([])
   const [availableTags, setAvailableTags] = useState<Tag[]>(mockTags)
+  const [tagManagerInvestmentId, setTagManagerInvestmentId] = useState<string | null>(null)
+  const [tagManagerSelection, setTagManagerSelection] = useState<string[]>([])
 
   // Form state for investments
   const [name, setName] = useState("")
@@ -341,6 +366,8 @@ export function InvestmentsPage() {
   const [purchaseDate, setPurchaseDate] = useState("")
   const [notes, setNotes] = useState("")
   const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [newTagName, setNewTagName] = useState("")
+  const [newTagColor, setNewTagColor] = useState("#6366f1")
 
   // Form state for profiles
   const [profileName, setProfileName] = useState("")
@@ -364,6 +391,7 @@ export function InvestmentsPage() {
 
   // Get the selected profile
   const selectedProfile = profiles.find((p) => p.id === selectedProfileId) || profiles[0]
+  const tagManagementInvestment = selectedProfile?.investments.find((inv) => inv.id === tagManagerInvestmentId)
 
   // Reset investment form
   const resetInvestmentForm = () => {
@@ -386,6 +414,186 @@ export function InvestmentsPage() {
     setProfileInstitution("")
     setProfileColor("#4ade80")
     setProfileIsPublic(false)
+  }
+
+  const openTagManager = (investmentId: string) => {
+    const investment = selectedProfile?.investments.find((inv) => inv.id === investmentId)
+    if (!investment) {
+      return
+    }
+    setTagManagerInvestmentId(investmentId)
+    setTagManagerSelection(investment.tags ?? [])
+    setNewTagName("")
+    setNewTagColor("#6366f1")
+  }
+
+  const closeTagManager = () => {
+    setTagManagerInvestmentId(null)
+    setTagManagerSelection([])
+    setNewTagName("")
+    setNewTagColor("#6366f1")
+  }
+
+  const toggleTagSelection = (tagId: string) => {
+    setTagManagerSelection((prev) => (prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId]))
+  }
+
+  const handleAddCustomTag = () => {
+    const trimmedName = newTagName.trim()
+    if (!trimmedName) {
+      toast({
+        variant: "destructive",
+        title: "Tag needs a name",
+        description: "Please enter a name before creating a custom tag.",
+      })
+      return
+    }
+
+    const normalizedId = `${trimmedName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString(36)}`
+    const newTag: Tag = {
+      id: normalizedId,
+      name: trimmedName,
+      color: newTagColor,
+    }
+
+    setAvailableTags((prev) => [...prev, newTag])
+    setTagManagerSelection((prev) => [...prev, normalizedId])
+    setNewTagName("")
+    toast({
+      title: "Tag created",
+      description: `"${trimmedName}" was added to your tag library.`,
+    })
+  }
+
+  const saveTagsForInvestment = () => {
+    if (!tagManagerInvestmentId) {
+      return
+    }
+
+    setProfiles((prevProfiles) =>
+      prevProfiles.map((profile) => {
+        if (profile.id !== selectedProfileId) {
+          return profile
+        }
+
+        const updatedInvestments = profile.investments.map((inv) =>
+          inv.id === tagManagerInvestmentId ? { ...inv, tags: [...tagManagerSelection] } : inv,
+        )
+
+        return {
+          ...profile,
+          investments: updatedInvestments,
+          updatedAt: new Date().toISOString(),
+        }
+      }),
+    )
+
+    toast({
+      title: "Tags updated",
+      description: "Investment tags have been saved.",
+    })
+
+    closeTagManager()
+  }
+
+  const handleDuplicateInvestment = (investmentId: string) => {
+    const profile = profiles.find((p) => p.id === selectedProfileId)
+    if (!profile) return
+
+    const targetInvestment = profile.investments.find((inv) => inv.id === investmentId)
+    if (!targetInvestment) return
+
+    const duplicatedInvestment: Investment = {
+      ...targetInvestment,
+      id: `${targetInvestment.id}-${Date.now().toString(36)}`,
+      name: `${targetInvestment.name} (Copy)`,
+      purchaseDate: targetInvestment.purchaseDate,
+    }
+
+    setProfiles((prevProfiles) =>
+      prevProfiles.map((currentProfile) => {
+        if (currentProfile.id !== profile.id) {
+          return currentProfile
+        }
+
+        const updatedInvestments = [...currentProfile.investments, duplicatedInvestment]
+        const totalCost = updatedInvestments.reduce((sum, inv) => sum + inv.costBasis, 0)
+        const totalValue = updatedInvestments.reduce((sum, inv) => sum + inv.currentValue, 0)
+        const totalGain = totalValue - totalCost
+        const totalGainPercentage = totalCost > 0 ? (totalGain / totalCost) * 100 : 0
+
+        return {
+          ...currentProfile,
+          investments: updatedInvestments,
+          totalCost,
+          totalValue,
+          totalGain,
+          totalGainPercentage,
+          updatedAt: new Date().toISOString(),
+        }
+      }),
+    )
+
+    toast({
+      title: "Investment duplicated",
+      description: `${targetInvestment.name} was duplicated in this profile.`,
+    })
+  }
+
+  const copyTextToClipboard = async (text: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+
+    if (typeof document === "undefined") return false
+
+    const textarea = document.createElement("textarea")
+    textarea.value = text
+    textarea.setAttribute("readonly", "")
+    textarea.style.position = "fixed"
+    textarea.style.top = "-1000px"
+    textarea.style.opacity = "0"
+    document.body.appendChild(textarea)
+
+    textarea.select()
+    const successful = document.execCommand("copy")
+    document.body.removeChild(textarea)
+    return successful
+  }
+
+  const handleShareInvestment = async (investment: Investment) => {
+    const shareText = [
+      `Investment: ${investment.name}`,
+      `Ticker: ${investment.ticker}`,
+      `Shares: ${investment.shares}`,
+      `Cost basis: $${investment.costBasis.toLocaleString()}`,
+      `Current value: $${investment.currentValue.toLocaleString()}`,
+      `Gain/Loss: $${(investment.currentValue - investment.costBasis).toLocaleString()}`,
+      investment.tags && investment.tags.length > 0 ? `Tags: ${investment.tags.join(", ")}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n")
+
+    try {
+      const copied = await copyTextToClipboard(shareText)
+
+      if (!copied) {
+        throw new Error("Clipboard unavailable")
+      }
+
+      toast({
+        title: "Investment copied",
+        description: "Details copied to your clipboard.",
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Clipboard access was blocked"
+      toast({
+        variant: "destructive",
+        title: "Unable to copy",
+        description: `${message}. Please copy manually.`,
+      })
+    }
   }
 
   // Load investment data for editing
@@ -741,16 +949,16 @@ export function InvestmentsPage() {
   const comparisonData = generateComparisonData()
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 text-foreground">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="stocks" className="flex items-center">
-            <BarChart2 className="mr-2 h-4 w-4" />
-            Stocks & ETFs
+        <TabsList className="grid w-full grid-cols-2 gap-2">
+          <TabsTrigger value="stocks" className="flex items-center gap-2 truncate">
+            <BarChart2 className="h-4 w-4 shrink-0" />
+            <span className="truncate">Stocks & ETFs</span>
           </TabsTrigger>
-          <TabsTrigger value="crypto" className="flex items-center">
-            <Bitcoin className="mr-2 h-4 w-4" />
-            Crypto
+          <TabsTrigger value="crypto" className="flex items-center gap-2 truncate">
+            <Bitcoin className="h-4 w-4 shrink-0" />
+            <span className="truncate">Crypto</span>
           </TabsTrigger>
         </TabsList>
 
@@ -844,11 +1052,11 @@ export function InvestmentsPage() {
 
           {selectedProfile?.investments.length === 0 ? (
             <Card>
-              <CardContent className="flex flex-col items-center justify-center py-12">
+              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                 <TrendingUp className="h-12 w-12 text-muted-foreground mb-4" />
                 <h3 className="text-lg font-medium mb-2">No Investments Yet</h3>
-                <p className="text-muted-foreground text-center mb-4">
-                  Start tracking your investments to monitor your portfolio performance.
+                <p className="text-muted-foreground mb-4 max-w-md">
+                  Start tracking your investments to monitor performance, tag categories, and unlock automation.
                 </p>
                 <Button
                   onClick={() => {
@@ -863,14 +1071,14 @@ export function InvestmentsPage() {
             </Card>
           ) : (
             <div className="space-y-4">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg font-semibold">
                     {selectedProfile?.type === "paper" ? "Paper Trading Portfolio" : "Investment Portfolio"}
                   </h2>
                   {selectedProfile?.type === "paper" && <Badge variant="outline">Paper Trading</Badge>}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                   <Button variant="outline" size="sm">
                     <Filter className="mr-2 h-4 w-4" />
                     Filter
@@ -886,47 +1094,92 @@ export function InvestmentsPage() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr className="bg-muted/30">
-                      <th className="text-left py-3 px-4">Name</th>
-                      <th className="text-left py-3 px-4">Type</th>
-                      <th className="text-left py-3 px-4">Ticker</th>
-                      <th className="text-right py-3 px-4">Shares</th>
-                      <th className="text-right py-3 px-4">Cost Basis</th>
-                      <th className="text-right py-3 px-4">Current Value</th>
-                      <th className="text-right py-3 px-4">Gain/Loss</th>
-                      <th className="text-left py-3 px-4">Tags</th>
-                      <th className="text-right py-3 px-4">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <TableContainer
+                component={Paper}
+                elevation={0}
+                sx={{
+                  overflowX: "auto",
+                  bgcolor: "transparent",
+                  backgroundImage: "none",
+                  borderRadius: 2,
+                }}
+              >
+                <Table
+                  size="small"
+                  aria-label="investments table"
+                  sx={(theme) => ({
+                    color: theme.palette.mode === "light" ? "hsl(var(--foreground))" : "#fff",
+                    "& .MuiTableCell-root": {
+                      color: theme.palette.mode === "light" ? "hsl(var(--foreground))" : "#fff",
+                      borderColor: "rgba(148, 163, 184, 0.2)",
+                    },
+                    "& thead .MuiTableCell-root": {
+                      color: theme.palette.mode === "light" ? "hsl(var(--foreground))" : "#fff",
+                    },
+                  })}
+                >
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600, bgcolor: "action.hover" }}>Name</TableCell>
+                      <TableCell sx={{ fontWeight: 600, bgcolor: "action.hover" }}>Type</TableCell>
+                      <TableCell sx={{ fontWeight: 600, bgcolor: "action.hover" }}>Ticker</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600, bgcolor: "action.hover" }}>
+                        Shares
+                      </TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600, bgcolor: "action.hover" }}>
+                        Cost Basis
+                      </TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600, bgcolor: "action.hover" }}>
+                        Current Value
+                      </TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600, bgcolor: "action.hover" }}>
+                        Gain/Loss
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 600, bgcolor: "action.hover" }}>Tags</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600, bgcolor: "action.hover" }}>
+                        Actions
+                      </TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
                     {selectedProfile?.investments.map((investment) => {
                       const gain = investment.currentValue - investment.costBasis
                       const gainPercentage = (gain / investment.costBasis) * 100
 
                       return (
-                        <tr key={investment.id} className="hover:bg-muted/50">
-                          <td className="py-3 px-4">{investment.name}</td>
-                          <td className="py-3 px-4 capitalize">{investment.type.replace("_", " ")}</td>
-                          <td className="py-3 px-4">{investment.ticker}</td>
-                          <td className="py-3 px-4 text-right">{investment.shares.toLocaleString()}</td>
-                          <td className="py-3 px-4 text-right">
+                        <TableRow key={investment.id} hover>
+                          <TableCell>{investment.name}</TableCell>
+                          <TableCell sx={{ textTransform: "capitalize" }}>{investment.type.replace("_", " ")}</TableCell>
+                          <TableCell>{investment.ticker}</TableCell>
+                          <TableCell align="right">{investment.shares.toLocaleString()}</TableCell>
+                          <TableCell align="right">
                             {investment.costBasis.toLocaleString("en-US", {
                               style: "currency",
                               currency: "USD",
                             })}
-                          </td>
-                          <td className={`py-3 px-4 text-right ${gain >= 0 ? "text-green-500" : "text-red-500"}`}>
+                          </TableCell>
+                          <TableCell align="right">
+                            {(investment.currentValue ?? 0).toLocaleString("en-US", {
+                              style: "currency",
+                              currency: "USD",
+                            })}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            sx={{
+                              color: gain >= 0 ? "success.main" : "error.main",
+                              fontWeight: 600,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
                             {gain.toLocaleString("en-US", {
                               style: "currency",
                               currency: "USD",
                               signDisplay: "always",
                             })}
                             <span className="text-xs ml-1">({gainPercentage.toFixed(2)}%)</span>
-                          </td>
-                          <td className="py-3 px-4">
+                          </TableCell>
+                          <TableCell>
                             <div className="flex flex-wrap gap-1">
                               {investment.tags?.map((tagId) => {
                                 const tag = availableTags.find((t) => t.id === tagId)
@@ -945,8 +1198,8 @@ export function InvestmentsPage() {
                                 ) : null
                               })}
                             </div>
-                          </td>
-                          <td className="py-3 px-4 text-right">
+                          </TableCell>
+                          <TableCell align="right">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" size="icon">
@@ -961,11 +1214,15 @@ export function InvestmentsPage() {
                                   <Edit className="mr-2 h-4 w-4" />
                                   Edit Investment
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => openTagManager(investment.id)}>
+                                  <Tag className="mr-2 h-4 w-4" />
+                                  Manage Tags
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleDuplicateInvestment(investment.id)}>
                                   <Copy className="mr-2 h-4 w-4" />
                                   Duplicate
                                 </DropdownMenuItem>
-                                <DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleShareInvestment(investment)}>
                                   <Share2 className="mr-2 h-4 w-4" />
                                   Share
                                 </DropdownMenuItem>
@@ -979,13 +1236,13 @@ export function InvestmentsPage() {
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       )
                     })}
-                  </tbody>
-                </table>
-              </div>
+                  </TableBody>
+                </Table>
+              </TableContainer>
             </div>
           )}
 
@@ -1065,45 +1322,3 @@ export function InvestmentsPage() {
     </div>
   )
 }
-
-// Missing imports
-function MoreHorizontal(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="12" r="1" />
-      <circle cx="19" cy="12" r="1" />
-      <circle cx="5" cy="12" r="1" />
-    </svg>
-  )
-}
-
-function Star(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
-  )
-}
-

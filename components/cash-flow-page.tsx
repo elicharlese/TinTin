@@ -1,13 +1,20 @@
 "use client"
 
+import type React from "react"
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useBudgetStore } from "@/hooks/use-budget-store"
 import { CashFlowChart } from "@/components/cash-flow-chart"
+import { IncomeBreakdownChart } from "@/components/income-breakdown-chart"
+import { CategoryBreakdownChart } from "@/components/category-breakdown-chart"
 import { subMonths, startOfMonth, endOfMonth, startOfYear, endOfYear } from "date-fns"
 
-export function CashFlowPage() {
+type CashFlowPageProps = {
+  viewToggle?: React.ReactNode
+}
+
+export function CashFlowPage({ viewToggle }: CashFlowPageProps) {
   const { transactions } = useBudgetStore()
   const [timeRange, setTimeRange] = useState<"3m" | "6m" | "1y" | "all">("3m")
 
@@ -32,32 +39,26 @@ export function CashFlowPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <div>
-        <h2 className="text-3xl font-bold">Cash Flow</h2>
-        <p className="text-muted-foreground">Track your income and expenses over time</p>
-      </div>
-
-      <div className="flex justify-end">
-        <Tabs>
-          <TabsList>
-            <TabsTrigger value="3m" onClick={() => setTimeRange("3m")} data-state={timeRange === "3m" ? "active" : ""}>
-              3 Months
-            </TabsTrigger>
-            <TabsTrigger value="6m" onClick={() => setTimeRange("6m")} data-state={timeRange === "6m" ? "active" : ""}>
-              6 Months
-            </TabsTrigger>
-            <TabsTrigger value="1y" onClick={() => setTimeRange("1y")} data-state={timeRange === "1y" ? "active" : ""}>
-              1 Year
-            </TabsTrigger>
-            <TabsTrigger
-              value="all"
-              onClick={() => setTimeRange("all")}
-              data-state={timeRange === "all" ? "active" : ""}
-            >
-              All Time
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 className="text-3xl font-bold">Cash Flow</h2>
+          <p className="text-muted-foreground">Track your income and expenses over time</p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
+          {viewToggle && <div className="w-full sm:w-auto">{viewToggle}</div>}
+          <Tabs
+            value={timeRange}
+            onValueChange={(value) => setTimeRange(value as "3m" | "6m" | "1y" | "all")}
+            className="w-full sm:w-auto"
+          >
+            <TabsList className="grid grid-cols-2 sm:grid-cols-4 pt-[5px]">
+              <TabsTrigger value="3m">3 Months</TabsTrigger>
+              <TabsTrigger value="6m">6 Months</TabsTrigger>
+              <TabsTrigger value="1y">1 Year</TabsTrigger>
+              <TabsTrigger value="all">All Time</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
       </div>
 
       <Card>
@@ -76,11 +77,8 @@ export function CashFlowPage() {
             <CardTitle>Income Breakdown</CardTitle>
             <CardDescription>Top income sources</CardDescription>
           </CardHeader>
-          <CardContent className="h-[300px]">
-            {/* Income breakdown chart would go here */}
-            <div className="flex items-center justify-center h-full text-muted-foreground">
-              Income breakdown visualization
-            </div>
+          <CardContent>
+            <IncomeBreakdownChart />
           </CardContent>
         </Card>
 
@@ -89,11 +87,8 @@ export function CashFlowPage() {
             <CardTitle>Expense Breakdown</CardTitle>
             <CardDescription>Top spending categories</CardDescription>
           </CardHeader>
-          <CardContent className="h-[300px]">
-            {/* Expense breakdown chart would go here */}
-            <div className="flex items-center justify-center h-full text-muted-foreground">
-              Expense breakdown visualization
-            </div>
+          <CardContent>
+            <CategoryBreakdownChart showCard={false} />
           </CardContent>
         </Card>
       </div>

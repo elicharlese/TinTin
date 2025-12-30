@@ -4,6 +4,7 @@ import { useMemo } from "react"
 import { format, parseISO } from "date-fns"
 import { useBudgetStore } from "@/hooks/use-budget-store"
 import { ArrowUpRight, ArrowDownRight } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 interface RecentTransactionsProps {
   limit?: number
@@ -18,7 +19,14 @@ export function RecentTransactions({ limit = 5 }: RecentTransactionsProps) {
   }, [transactions, limit])
 
   if (recentTransactions.length === 0) {
-    return <div className="text-center text-muted-foreground py-4">No transactions found</div>
+    return (
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-card/70 py-8">
+        <p className="text-muted-foreground mb-2">No transactions found yet.</p>
+        <Button variant="outline" size="sm" className="rounded-full px-4" onClick={() => (window.location.href = "/transactions")}>
+          + Add Transaction
+        </Button>
+      </div>
+    )
   }
 
   return (
