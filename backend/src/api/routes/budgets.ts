@@ -339,4 +339,89 @@ router.delete('/:id',
   }
 );
 
+// Get monthly budget metrics
+router.get('/monthly',
+  authMiddleware,
+  async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const userId = req.user?.id;
+
+      // Current month dates
+      const now = new Date();
+      const startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      const endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+      // Get all transactions for the month
+      const { data: transactions, error } = await supabase
+        .from('transactions')
+        .select('amount, date')
+        .eq('user_id', userId)
+        .gte('date', startDate.toISOString().split('T')[0])
+        .lte('date', endDate.toISOString().split('T')[0]);
+
+      if (error) {
+        logger.error('Error fetching monthly transactions:', error);
+        return res.status(500).json({ error: 'Failed to fetch monthly data' });
+      }
+
+      // Calculate totals
+      const income = transactions
+        .filter(t => t.amount > 0)
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const expense = Math.abs(transactions
+        .filter(t => t.amount < 0)
+        .reduce((sum, t) => sum + t.amount, 0));
+
+      const margin = {
+        expected: income * 0.8 - expense, // Assuming 80% of income is expected margin
+        actual: income - expense
+      };
+
+      // Calculate trends (compare with previous month)
+      const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const prevMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+      const { data: prevTransactions } = await supabase
+        .from('transactions')
+        .select('amount')
+        .eq('user_id', userId)
+        .gte('date', prevMonthStart.toISOString().split('T')[0])
+        .lte('date', prevMonthEnd.toISOString().split('T')[0]);
+
+      const prevIncome = prevTransactions
+        ?.filter(t => t.amount > 0)
+        .reduce((sum, t) => sum + t.amount, 0) || 0;
+
+      const prevExpense = Math.abs(prevTransactions
+        ?.filter(t => t.amount < 0)
+        .reduce((sum, t) => sum + t.amount, 0) || 0);
+
+      const trend = {
+        income: {
+          value: income - prevIncome,
+          label: income > prevIncome ? 'up' : income < prevIncome ? 'down' : 'neutral'
+        },
+        expense: {
+          value: expense - prevExpense,
+          label: expense > prevExpense ? 'up' : expense < prevExpense ? 'down' : 'neutral'
+        }
+      };
+
+      res.json({
+        success: true,
+        data: {
+          income,
+          expense,
+          margin,
+          trend
+        }
+      });
+    } catch (error) {
+      logger.error('Monthly budget metrics error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+);
+
 export { router as budgetRoutes };

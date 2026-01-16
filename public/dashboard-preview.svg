@@ -1,0 +1,57 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stylized TinTin dashboard preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0C1C14" />
+      <stop offset="100%" stop-color="#13291B" />
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172B1D" />
+      <stop offset="100%" stop-color="#101b13" />
+    </linearGradient>
+    <linearGradient id="chart" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#71D17C" />
+      <stop offset="100%" stop-color="#B6F692" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="720" rx="36" fill="url(#bg)" />
+
+  <g transform="translate(60 60)">
+    <rect width="1080" height="600" rx="28" fill="url(#panel)" stroke="#1F3524" stroke-width="2" />
+
+    <rect x="40" y="40" width="240" height="520" rx="22" fill="#0E1911" stroke="#1F3524" stroke-width="2" />
+    <rect x="60" y="80" width="200" height="32" rx="12" fill="#132D1C" />
+    <rect x="60" y="132" width="200" height="32" rx="12" fill="#132D1C" />
+    <rect x="60" y="184" width="200" height="32" rx="12" fill="#132D1C" />
+    <rect x="60" y="236" width="200" height="32" rx="12" fill="#132D1C" />
+    <rect x="60" y="288" width="200" height="32" rx="12" fill="#132D1C" />
+
+    <rect x="320" y="60" width="760" height="240" rx="24" fill="#0F1F16" />
+    <text x="360" y="120" fill="#CDEBC8" font-family="'Space Grotesk', 'Segoe UI', sans-serif" font-size="32" font-weight="600">
+      Spending Overview
+    </text>
+
+    <path d="M360 220 C 420 120, 520 260, 580 180 C 640 120, 720 260, 780 180 C 820 140, 900 240, 1020 160" fill="none" stroke="url(#chart)" stroke-width="10" stroke-linecap="round" />
+    <circle cx="430" cy="170" r="12" fill="#71D17C" />
+    <circle cx="610" cy="200" r="12" fill="#71D17C" />
+    <circle cx="810" cy="170" r="12" fill="#71D17C" />
+
+    <rect x="320" y="340" width="360" height="220" rx="24" fill="#0F1F16" />
+    <rect x="700" y="340" width="380" height="220" rx="24" fill="#0F1F16" />
+
+    <text x="360" y="380" fill="#CDEBC8" font-family="'Space Grotesk', 'Segoe UI', sans-serif" font-size="24" font-weight="600">
+      Budget vs Actual
+    </text>
+    <g transform="translate(360 400)">
+      <rect x="0" y="40" width="80" height="140" rx="16" fill="#1D3C28" />
+      <rect x="110" y="10" width="80" height="170" rx="16" fill="#71D17C" />
+      <rect x="220" y="60" width="80" height="120" rx="16" fill="#1D3C28" />
+    </g>
+
+    <text x="740" y="380" fill="#CDEBC8" font-family="'Space Grotesk', 'Segoe UI', sans-serif" font-size="24" font-weight="600">
+      Cash Flow
+    </text>
+    <path d="M740 520 Q 820 360, 900 420 T 1040 400" fill="#14281B" stroke="#203C28" stroke-width="2" />
+    <path d="M750 520 Q 840 380, 920 440 T 1060 380" fill="none" stroke="url(#chart)" stroke-width="8" stroke-linecap="round" />
+  </g>
+</svg>

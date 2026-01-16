@@ -7,15 +7,191 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum IntegrationProvider {
+  MONARCH
+  CODA
+  LEGEND
+  MANUAL
+}
+
+enum IntegrationStatus {
+  CONNECTED
+  DISCONNECTED
+  ERROR
+  PENDING
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum BudgetPeriod {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum GoalStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum AutomationTriggerType {
+  BALANCE
+  TRANSACTION
+  SCHEDULE
+}
+
+enum AutomationActionType {
+  NOTIFY
+  TRANSFER
+  INVEST
+}
+
+enum RecurringFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  CUSTOM
+}
+
+enum FamilyRelationship {
+  SPOUSE
+  CHILD
+  PARENT
+  SIBLING
+  GRANDPARENT
+  GRANDCHILD
+  AUNT_UNCLE
+  NIECE_NEPHEW
+  COUSIN
+  IN_LAW
+  OTHER
+}
+
 model User {
   id                        String   @id @default(uuid())
   walletAddress             String   @unique
   email                     String?  @unique
+  supabaseUserId            String?  @unique
   name                      String?
+  phone                     String?
   plan                      String   @default("Free")
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
   lastLogin                 DateTime?
   hasOnboarded              Boolean  @default(false)
   profileCompletePercentage Int      @default(0)
+
+  profile          UserProfile?
+  accounts         FinancialAccount[]
+  transactions     Transaction[]
+  categories       Category[]
+  tags             Tag[]
+  recurringEntries RecurringTransaction[]
+  budgets          Budget[]
+  cashflow         CashflowSnapshot[]
+  goals            Goal[]
+  automationRules  AutomationRule[]
+  portfolios       Portfolio[]
+  eventLogs        EventLog[]
+  webhooks         WebhookSubscription[]
+  integrations     IntegrationConnection[]
+  familyMembers    FamilyMember[]
+  familyGroups     FamilyGroup[]
+}
+
+model Transaction {
+ id                String   @id @default(uuid())
+ description       String
+ amount            Float
+ date              DateTime
+ accountId         String
+ categoryId        String
+ tags              String[]
+ notes             String?
+ isRecurring       Boolean  @default(false)
+ userId            String
+ familyMemberId    String?  @db.Uuid
+ familyMember      FamilyMember? @relation(fields: [familyMemberId], references: [id], onDelete: SetNull)
+ createdAt         DateTime @default(now())
+ updatedAt         DateTime @updatedAt
+}
+
+model Budget {
+ id             String   @id @default(uuid())
+ name           String
+ amount         Float
+ period         String
+ categoryIds    String[]
+ startDate      DateTime
+ endDate        DateTime?
+ isActive       Boolean  @default(true)
+ userId         String
+ familyMemberId String?  @db.Uuid
+ familyMember   FamilyMember? @relation(fields: [familyMemberId], references: [id], onDelete: SetNull)
+ createdAt      DateTime @default(now())
+ updatedAt      DateTime @updatedAt
+}
+
+model Goal {
+ id             String   @id @default(uuid())
+ name           String
+ description    String?
+ targetAmount   Float
+ currentAmount  Float   @default(0)
+ targetDate     DateTime
+ isCompleted    Boolean @default(false)
+ userId         String
+ familyMemberId String?  @db.Uuid
+ familyMember   FamilyMember? @relation(fields: [familyMemberId], references: [id], onDelete: SetNull)
+ createdAt      DateTime @default(now())
+ updatedAt      DateTime @updatedAt
+}
+
+model FamilyMember {
+ id          String   @id @default(uuid())
+ userId      String
+ user        User     @db.Uuid
+
+ name        String
+ dateOfBirth DateTime?
+ relationship FamilyRelationship
+ tags        String[] // Array of tags for filtering
+ profileImage String?
+ groupId     String?  @db.Uuid
+ group       FamilyGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+ createdAt   DateTime @default(now())
+ updatedAt   DateTime @updatedAt
+
+ // Relations to financial data
+ transactions Transaction[]
+ budgets      Budget[]
+ goals        Goal[]
+
+ @@unique([userId, name]) // Prevent duplicate names per user
+}
+
+model FamilyGroup {
+ id          String   @id @default(uuid())
+ userId      String
+ user        User     @db.Uuid
+
+ name        String
+ description String?
+ color       String?  // For UI theming
+ order       Int      @default(0) // For drag-and-drop ordering
+
+ createdAt   DateTime @default(now())
+ updatedAt   DateTime @updatedAt
+
+ members     FamilyMember[]
+
+ @@unique([userId, name]) // Prevent duplicate group names per user
 }

@@ -258,6 +258,126 @@ export interface Database {
           updated_at?: string
         }
       }
+      autopay_rules: {
+        Row: {
+          id: string
+          name: string
+          description?: string
+          amount: number
+          account_id: string
+          category_id: string
+          frequency: string
+          custom_days?: number
+          next_date: string
+          end_date?: string
+          last_processed?: string
+          is_active: boolean
+          user_id: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          description?: string
+          amount: number
+          account_id: string
+          category_id: string
+          frequency: string
+          custom_days?: number
+          next_date: string
+          end_date?: string
+          last_processed?: string
+          is_active?: boolean
+          user_id: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          description?: string
+          amount?: number
+          account_id?: string
+          category_id?: string
+          frequency?: string
+          custom_days?: number
+          next_date?: string
+          end_date?: string
+          last_processed?: string
+          is_active?: boolean
+          user_id?: string
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      recurring_transactions: {
+        Row: {
+          id: string
+          template_transaction_id: string
+          next_occurrence: string
+          end_date?: string
+          is_active: boolean
+          user_id: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          template_transaction_id: string
+          next_occurrence: string
+          end_date?: string
+          is_active?: boolean
+          user_id: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          template_transaction_id?: string
+          next_occurrence?: string
+          end_date?: string
+          is_active?: boolean
+          user_id?: string
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      user_preferences: {
+        Row: {
+          id: string
+          user_id: string
+          theme: string
+          currency: string
+          locale: string
+          notifications: any
+          privacy: any
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          theme?: string
+          currency?: string
+          locale?: string
+          notifications?: any
+          privacy?: any
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          theme?: string
+          currency?: string
+          locale?: string
+          notifications?: any
+          privacy?: any
+          created_at?: string
+          updated_at?: string
+        }
+      }
       goals: {
         Row: {
           id: string

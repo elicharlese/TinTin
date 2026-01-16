@@ -72,9 +72,17 @@ Deploy to any hosting provider with Node.js support.
 - `NEXT_PUBLIC_SUPABASE_URL`: Your Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Your Supabase anonymous key
 
+### Payment Configuration (Cryptocurrency)
+- `PRO_TREASURY_WALLET`: Solana wallet address for receiving Pro subscription payments
+- `PRO_PRICE_LAMPORTS`: Price in lamports for Pro subscription (e.g., 99000000 for ~$9.99)
+- `SOLANA_RPC_URL`: Solana RPC endpoint URL (defaults to mainnet-beta)
+
 ### Optional Variables
 - `NEXT_PUBLIC_SITE_URL`: Your production domain
 - `NEXT_PUBLIC_ENVIRONMENT`: Set to "production"
+- `NEXT_PUBLIC_PRO_TREASURY_WALLET`: Public version of treasury wallet (for client-side display)
+- `NEXT_PUBLIC_PRO_PRICE_LAMPORTS`: Public version of Pro price (for client-side display)
+- `NEXT_PUBLIC_SOLANA_RPC_URL`: Public version of Solana RPC URL
 
 ## Post-Deployment Checklist
 

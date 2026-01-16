@@ -1,6 +1,6 @@
 import { CronJob } from 'cron';
 import { logger } from '../utils/logger';
-import { supabase } from '../utils/supabase';
+import { supabaseAdmin as supabase } from '../utils/supabase';
 import { solanaService } from '../services/solana.service';
 import { budgetService } from '../services/budget.service';
 import { goalService } from '../services/goal.service';
@@ -36,6 +36,98 @@ export class JobProcessor {
       logger.info(`Job processor initialized with ${this.jobs.size} active jobs`);
     } catch (error) {
       logger.error('Failed to initialize job processor:', error);
+      throw error;
+    }
+  }
+
+  private async processAutopayRules(): Promise<void> {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+
+      const { data: rules, error } = await supabase
+        .from('autopay_rules')
+        .select('*')
+        .eq('is_active', true)
+        .lte('next_date', today);
+
+      if (error) {
+        throw new Error(`Failed to fetch autopay rules: ${error.message}`);
+      }
+
+      if (!rules || rules.length === 0) {
+        logger.info('No autopay rules to process');
+        return;
+      }
+
+      logger.info(`Processing ${rules.length} autopay rules`);
+
+      for (const rule of rules) {
+        try {
+          if (rule.end_date && rule.end_date < today) {
+            const { error: deactivateError } = await supabase
+              .from('autopay_rules')
+              .update({
+                is_active: false,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', rule.id);
+
+            if (deactivateError) {
+              logger.error(`Failed to deactivate autopay rule ${rule.id}:`, deactivateError);
+            }
+            continue;
+          }
+
+          const transactionAmount = -Math.abs(Number(rule.amount));
+
+          const { error: createError } = await supabase
+            .from('transactions')
+            .insert({
+              user_id: rule.user_id,
+              account_id: rule.account_id,
+              category_id: rule.category_id,
+              amount: transactionAmount,
+              description: rule.name,
+              date: today,
+              notes: `Auto-generated from autopay rule: ${rule.name}`,
+              is_recurring: true,
+              recurrence_type: rule.frequency,
+              recurrence_custom_days: rule.custom_days ?? null,
+              created_at: new Date().toISOString(),
+            });
+
+          if (createError) {
+            logger.error(`Failed to create transaction for autopay rule ${rule.id}:`, createError);
+            continue;
+          }
+
+          const nextDate = this.calculateNextDate(rule.next_date, rule.frequency, rule.custom_days ?? undefined);
+
+          const shouldDeactivate = rule.end_date ? nextDate > rule.end_date : false;
+
+          const { error: updateError } = await supabase
+            .from('autopay_rules')
+            .update({
+              next_date: nextDate,
+              last_processed: today,
+              is_active: shouldDeactivate ? false : true,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', rule.id);
+
+          if (updateError) {
+            logger.error(`Failed to update autopay rule ${rule.id}:`, updateError);
+          }
+
+          logger.info(`Processed autopay rule: ${rule.name}`);
+        } catch (err) {
+          logger.error(`Error processing autopay rule ${rule.id}:`, err);
+        }
+      }
+
+      logger.info('Autopay rule processing completed');
+    } catch (error) {
+      logger.error('Error in processAutopayRules:', error);
       throw error;
     }
   }
@@ -120,6 +212,12 @@ export class JobProcessor {
         schedule: '0 */5 * * * *', // Every 5 minutes
         enabled: true,
         handler: this.syncCryptoPrices.bind(this)
+      },
+      {
+        name: 'process-autopay-rules',
+        schedule: '0 5 6 * * *',
+        enabled: true,
+        handler: this.processAutopayRules.bind(this)
       },
       {
         name: 'process-recurring-transactions',
@@ -466,7 +564,7 @@ export class JobProcessor {
   }
 
   // Helper methods
-  private calculateNextDate(currentDate: string, frequency: string): string {
+  private calculateNextDate(currentDate: string, frequency: string, customDays?: number): string {
     const date = new Date(currentDate);
     
     switch (frequency) {
@@ -487,6 +585,14 @@ export class JobProcessor {
         break;
       case 'yearly':
         date.setFullYear(date.getFullYear() + 1);
+        break;
+      case 'custom':
+        if (typeof customDays === 'number' && Number.isFinite(customDays) && customDays > 0) {
+          date.setDate(date.getDate() + customDays);
+        } else {
+          logger.warn('Custom frequency provided without valid customDays; defaulting to monthly');
+          date.setMonth(date.getMonth() + 1);
+        }
         break;
       default:
         logger.warn(`Unknown frequency: ${frequency}, defaulting to monthly`);

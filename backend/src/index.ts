@@ -1,4 +1,5 @@
 import express from 'express'
+import type { Request, Response } from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import compression from 'compression'
@@ -7,6 +8,7 @@ import { logger } from '@/utils/logger'
 import { errorHandler } from '@/middleware/errorHandler'
 import { rateLimiter } from '@/middleware/rateLimiter'
 import { authMiddleware } from '@/middleware/auth'
+import { jobProcessor } from './jobs/processor'
 
 // Import route handlers - using placeholders for now
 import {
@@ -61,7 +63,7 @@ function createApp(): express.Application {
   app.use(rateLimiter)
 
   // Health check endpoint
-  app.get('/health', (req, res) => {
+  app.get('/health', (req: Request, res: Response) => {
     res.json({
       status: 'OK',
       timestamp: new Date().toISOString(),
@@ -71,7 +73,7 @@ function createApp(): express.Application {
   })
 
   // API documentation endpoint
-  app.get('/api/docs', (req, res) => {
+  app.get('/api/docs', (req: Request, res: Response) => {
     res.json({
       message: 'TinTin API Documentation',
       version: 'v1',
@@ -108,7 +110,7 @@ function createApp(): express.Application {
   if (reportRoutes) app.use('/api/reports', reportRoutes)
 
   // 404 handler for unknown routes
-  app.use('*', (req, res) => {
+  app.use('*', (req: Request, res: Response) => {
     res.status(404).json({
       success: false,
       error: 'Not Found',
@@ -134,6 +136,8 @@ async function startServer() {
 
     // Create Express app
     const app = createApp()
+
+    await jobProcessor.initialize()
 
     // Start server
     const server = app.listen(config.PORT, () => {
