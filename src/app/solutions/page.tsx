@@ -69,7 +69,7 @@ export default function SolutionsPage() {
                 </div>
               </div>
               <Button className="w-full" asChild>
-                <Link href="/app">Get Started Free</Link>
+                <Link href="/dashboard">Get Started Free</Link>
               </Button>
             </CardContent>
           </Card>
@@ -126,7 +126,7 @@ export default function SolutionsPage() {
                 </div>
               </div>
               <Button className="w-full" asChild>
-                <Link href="/app">Start Family Plan</Link>
+                <Link href="/dashboard">Start Family Plan</Link>
               </Button>
             </CardContent>
           </Card>
@@ -180,7 +180,7 @@ export default function SolutionsPage() {
                 </div>
               </div>
               <Button className="w-full" variant="outline" asChild>
-                <Link href="/app">Contact Sales</Link>
+                <Link href="/dashboard">Contact Sales</Link>
               </Button>
             </CardContent>
           </Card>
@@ -275,7 +275,7 @@ export default function SolutionsPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg">
-              <Link href="/app">Try Free Plan</Link>
+              <Link href="/dashboard">Try Free Plan</Link>
             </Button>
             <Button variant="outline" size="lg" asChild>
               <Link href="/overview">Explore Features</Link>

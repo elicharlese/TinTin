@@ -101,9 +101,10 @@ function FeatureCard({
 
   return (
     <div
-      className="group relative overflow-hidden rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-primary/20"
+      className="feature-card group relative overflow-hidden rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-primary/20"
       style={{ animationDelay: `${index * 80}ms`, animationFillMode: "both" }}
     >
+      <CoinsOverlay />
 
       <div className="flex items-start justify-between mb-4">
         <div className="rounded-xl bg-primary/5 p-3 text-primary transition-colors group-hover:bg-primary/10">
@@ -124,7 +125,37 @@ function FeatureCard({
 
       <h3 className="text-lg font-semibold tracking-tight mb-2 transition-colors group-hover:text-primary">{title}</h3>
       <p className="text-muted-foreground leading-relaxed text-sm">{description}</p>
-      <div className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{background:"radial-gradient(circle at top, hsl(var(--primary)/0.15), transparent 55%)"}} />
+      <div
+        className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: "radial-gradient(circle at top, hsl(var(--primary)/0.12), transparent 55%)" }}
+      />
+    </div>
+  )
+}
+
+function CoinsOverlay() {
+  const coins = [
+    { left: "18%", top: "68%", delay: "0s", duration: "2.4s", scale: 1 },
+    { left: "70%", top: "58%", delay: "0.25s", duration: "2.8s", scale: 0.85 },
+    { left: "40%", top: "35%", delay: "0.4s", duration: "2.2s", scale: 0.75 },
+    { left: "60%", top: "25%", delay: "0.55s", duration: "2.6s", scale: 0.9 },
+  ]
+
+  return (
+    <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+      {coins.map((coin, index) => (
+        <div
+          key={index}
+          className="pixel-coin"
+          style={{
+            left: coin.left,
+            top: coin.top,
+            animationDelay: coin.delay,
+            animationDuration: coin.duration,
+            transform: `scale(${coin.scale})`,
+          }}
+        />
+      ))}
     </div>
   )
 }

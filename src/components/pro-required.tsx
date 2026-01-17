@@ -75,14 +75,14 @@ export function ProRequired({
             <Button
               className="w-full"
               onClick={() => {
-                router.push("/app")
+                router.push("/dashboard")
                 setVisible(true)
               }}
             >
               Upgrade to Pro - $9.99/month
             </Button>
 
-            <Button variant="outline" className="w-full" onClick={() => router.push("/app")}>
+            <Button variant="outline" className="w-full" onClick={() => router.push("/dashboard")}>
               Return to Dashboard
             </Button>
           </div>

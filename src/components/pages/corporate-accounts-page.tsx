@@ -155,6 +155,17 @@ export function CorporateAccountsPage() {
     return matchesSearch && matchesStatus
   })
 
+  const statusCounts = useMemo(() => {
+    return accounts.reduce(
+      (acc, account) => {
+        acc.total += 1
+        acc[account.status] = (acc[account.status] ?? 0) + 1
+        return acc
+      },
+      { total: 0, Pending: 0, Active: 0, Inactive: 0, Closed: 0 } as Record<string, number>,
+    )
+  }, [accounts])
+
   const handleCreateAccount = async () => {
     if (!supabaseClient) {
       const now = new Date().toISOString()
@@ -326,16 +337,18 @@ export function CorporateAccountsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-8">
+      <div className="flex flex-col gap-4 rounded-3xl border border-border/50 bg-card/60 p-6 shadow-lg md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Corporate Accounts</h1>
-          <p className="text-muted-foreground">Manage business accounts and relationships</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary/80">Relationship desk</p>
+          <h1 className="text-3xl font-bold leading-tight">Corporate Accounts</h1>
+          <p className="text-muted-foreground">Monitor onboarding, risk, and wallet activity in one surface.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 md:ml-auto md:mr-4">
           <Button
             variant={viewMode === 'kanban' ? 'default' : 'outline'}
             size="sm"
+            className="rounded-full"
             onClick={() => setViewMode('kanban')}
           >
             <Grid3X3 className="h-4 w-4 mr-2" />
@@ -344,6 +357,7 @@ export function CorporateAccountsPage() {
           <Button
             variant={viewMode === 'table' ? 'default' : 'outline'}
             size="sm"
+            className="rounded-full"
             onClick={() => setViewMode('table')}
           >
             <List className="h-4 w-4 mr-2" />
@@ -352,8 +366,38 @@ export function CorporateAccountsPage() {
         </div>
       </div>
 
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        {[{
+          label: 'Total relationships',
+          value: statusCounts.total,
+          description: 'Accounts across every stage',
+        }, {
+          label: 'Active enterprises',
+          value: statusCounts.Active,
+          description: 'Billing and transacting',
+        }, {
+          label: 'Pending onboarding',
+          value: statusCounts.Pending,
+          description: 'Need contract/KYC',
+        }, {
+          label: 'Closed / inactive',
+          value: (statusCounts.Inactive ?? 0) + (statusCounts.Closed ?? 0),
+          description: 'Review win-back plan',
+        }].map((stat) => (
+          <Card key={stat.label} className="border-border/60 bg-card/80 shadow-sm">
+            <CardHeader className="px-4 pt-4 pb-1 space-y-1">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground/80">{stat.label}</p>
+              <CardTitle className="text-2xl font-semibold leading-tight">{stat.value ?? 0}</CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4 pt-0">
+              <p className="text-[11px] text-muted-foreground/80">{stat.description}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
       {/* Search and Filters */}
-      <Card>
+      <Card className="border-border/60 bg-card/70">
         <CardContent className="pt-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
             <div className="relative flex-1">
@@ -482,12 +526,16 @@ export function CorporateAccountsPage() {
 
       {/* Content */}
       {viewMode === 'kanban' ? (
-        <CorporateAccountsKanbanBoard
-          accounts={filteredAccounts}
-          onUpdateAccount={handleUpdateAccount}
-          onDeleteAccount={(id) => setDeleteAccountId(id)}
-          toast={toast}
-        />
+        <Card className="border-border/50 bg-card/70">
+          <CardContent className="pt-6">
+            <CorporateAccountsKanbanBoard
+              accounts={filteredAccounts}
+              onUpdateAccount={handleUpdateAccount}
+              onDeleteAccount={(id) => setDeleteAccountId(id)}
+              toast={toast}
+            />
+          </CardContent>
+        </Card>
       ) : (
         <DataTable
           data={filteredAccounts}

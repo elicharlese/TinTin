@@ -31,7 +31,7 @@ export default function InvestmentsPage() {
               size="lg"
               className="rounded-full px-10 py-6 text-base shadow-lg shadow-primary/30 transition-all hover:-translate-y-0.5"
             >
-              <Link href="/app/investments">Track Investments</Link>
+              <Link href="/dashboard/investments">Track Investments</Link>
             </Button>
             <Button
               variant="outline"
@@ -339,7 +339,7 @@ export default function InvestmentsPage() {
             Make informed decisions and watch your wealth grow.
           </p>
           <Button asChild size="lg">
-            <Link href="/app/investments">Track Your Portfolio</Link>
+            <Link href="/dashboard/investments">Track Your Portfolio</Link>
           </Button>
         </div>
       </main>

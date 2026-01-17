@@ -369,8 +369,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(userData)
       localStorage.setItem("tintin_user", JSON.stringify(userData))
 
-      // Redirect to the app
-      router.push("/app")
+      // Redirect to the dashboard
+      router.push("/dashboard")
     } finally {
       setIsLoading(false)
     }
@@ -393,8 +393,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(userData)
       localStorage.setItem("tintin_user", JSON.stringify(userData))
 
-      // Redirect to the app
-      router.push("/app")
+      // Redirect to the dashboard
+      router.push("/dashboard")
     } finally {
       setIsLoading(false)
     }

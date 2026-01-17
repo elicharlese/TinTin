@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useMemo } from "react"
-import { format } from "date-fns"
+import { useState, useMemo, useCallback } from "react"
+import { format, parseISO } from "date-fns"
 import { useBudgetStore } from "@/hooks/use-budget-store"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -18,21 +18,32 @@ export function CategoryTransactionsList({ categoryId }: CategoryTransactionsLis
   // Get the selected category
   const category = categories.find((c) => c.id === categoryId)
 
-  // Get all subcategories recursively
-  const getAllSubcategoryIds = (parentId: string): string[] => {
-    const directSubcategories = categories.filter((c) => c.parentId === parentId)
-    const directIds = directSubcategories.map((c) => c.id)
-
-    const nestedIds = directSubcategories.flatMap((c) => getAllSubcategoryIds(c.id))
-
-    return [parentId, ...directIds, ...nestedIds]
+  // Helper to safely parse dates
+  const parseDate = (value?: string | null) => {
+    if (!value) return null
+    const parsed = new Date(value)
+    return Number.isNaN(parsed.getTime()) ? null : parsed
   }
+
+  // Get all subcategories recursively
+  const getAllSubcategoryIds = useCallback(
+    (parentId?: string | null): string[] => {
+      if (!parentId) return []
+      const directSubcategories = categories.filter((c) => c.parentId === parentId)
+      const directIds = directSubcategories.map((c) => c.id)
+
+      const nestedIds = directSubcategories.flatMap((c) => getAllSubcategoryIds(c.id))
+
+      return [parentId, ...directIds, ...nestedIds]
+    },
+    [categories],
+  )
 
   // Get all transactions for this category and its subcategories
   const categoryTransactions = useMemo(() => {
     if (!categoryId) return []
 
-    const relevantCategoryIds = getAllSubcategoryIds(categoryId)
+    const relevantCategoryIds = useMemo(() => getAllSubcategoryIds(categoryId), [categoryId, getAllSubcategoryIds])
 
     let filteredTransactions = transactions.filter((t) => relevantCategoryIds.includes(t.categoryId))
 
@@ -56,11 +67,20 @@ export function CategoryTransactionsList({ categoryId }: CategoryTransactionsLis
           break
       }
 
-      filteredTransactions = filteredTransactions.filter((t) => new Date(t.date) >= startDate)
+      filteredTransactions = filteredTransactions.filter((t) => {
+        const transactionDate = parseDate(t.date)
+        return transactionDate && transactionDate >= startDate
+      })
     }
 
     // Sort by date (newest first)
-    return filteredTransactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    return filteredTransactions.sort((a, b) => {
+      const aDate = parseDate(a.date)
+      const bDate = parseDate(b.date)
+      const aTime = aDate ? aDate.getTime() : 0
+      const bTime = bDate ? bDate.getTime() : 0
+      return bTime - aTime
+    })
   }, [categoryId, transactions, timeframe, getAllSubcategoryIds])
 
   // Calculate totals
@@ -146,9 +166,11 @@ export function CategoryTransactionsList({ categoryId }: CategoryTransactionsLis
               <TableBody>
                 {categoryTransactions.map((transaction) => {
                   const account = accounts.find((a) => a.id === transaction.accountId)
+                  const transactionDate = transaction.date ? new Date(transaction.date) : null
+                  const isValidDate = transactionDate && !Number.isNaN(transactionDate.getTime())
                   return (
                     <TableRow key={transaction.id}>
-                      <TableCell>{format(new Date(transaction.date), "MMM d, yyyy")}</TableCell>
+                      <TableCell>{isValidDate ? format(transactionDate, "MMM d, yyyy") : "No date"}</TableCell>
                       <TableCell>{transaction.description}</TableCell>
                       <TableCell>{account?.name || "Unknown Account"}</TableCell>
                       <TableCell

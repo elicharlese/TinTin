@@ -27,7 +27,7 @@ export default function OverviewPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg">
-              <Link href="/app">Get Started</Link>
+              <Link href="/dashboard">Get Started</Link>
             </Button>
             <Button variant="outline" size="lg" asChild>
               <Link href="/solutions">View Solutions</Link>
@@ -201,7 +201,7 @@ export default function OverviewPage() {
             Join thousands of users who have transformed their financial lives with TinTin.
           </p>
           <Button asChild size="lg">
-            <Link href="/app">Start Your Journey</Link>
+            <Link href="/dashboard">Start Your Journey</Link>
           </Button>
         </div>
       </main>

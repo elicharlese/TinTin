@@ -50,7 +50,16 @@ interface TransactionDialogProps {
 }
 
 export function TransactionDialog({ open, onOpenChange, transaction }: TransactionDialogProps) {
-  const { categories, accounts, tags, addTransaction, updateTransaction, deleteTransaction, duplicateTransaction } =
+  const {
+    categories,
+    accounts,
+    tags,
+    addTransaction,
+    updateTransaction,
+    deleteTransaction,
+    duplicateTransaction,
+    addTag,
+  } =
     useBudgetStore()
   const { toast } = useToast()
 
@@ -684,7 +693,7 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-[600px] bg-background border-border/40 p-0 overflow-hidden flex flex-col"
+        className="max-w-[600px] border border-border/40 bg-transparent p-0 overflow-hidden flex flex-col shadow-none backdrop-blur-none"
         style={{ height: "min(90vh, 700px)" }}
       >
         <DialogHeader className="sr-only">
@@ -692,12 +701,12 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
           <DialogDescription>Manage the transaction details below.</DialogDescription>
         </DialogHeader>
         {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-6 pb-2 bg-background sticky top-0 z-10 border-b border-border/10">
+        <div className="flex items-center justify-between px-6 pt-6 pb-2 sticky top-0 z-10 border-b border-border/10 bg-transparent">
           <h2 className="text-xl font-semibold">{transaction ? "Edit Transaction" : "Add Transaction"}</h2>
         </div>
 
         {/* Custom Tab Navigation */}
-        <div className="px-6 bg-background pb-2 sticky top-[60px] z-10">
+        <div className="px-6 pb-2 sticky top-[60px] z-10 bg-transparent">
           <div className="grid grid-cols-3 gap-2 mb-2">
             <Button
               type="button"
@@ -743,12 +752,12 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
 
         {/* Form Content */}
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
-          <ScrollArea className="flex-1 overflow-y-auto">
+          <ScrollArea className="flex-1 overflow-y-auto bg-transparent">
             <div className="px-6 py-4 space-y-6">{renderTabContent()}</div>
           </ScrollArea>
 
           {/* Transaction Summary / Footer */}
-          <div className="bg-muted/30 p-4 border-t border-border/40 sticky bottom-0 z-10">
+          <div className="p-4 border-t border-border/40 sticky bottom-0 z-10 bg-transparent">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center">
                 <div className="mr-3">

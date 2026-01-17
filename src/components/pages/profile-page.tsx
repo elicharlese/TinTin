@@ -158,14 +158,30 @@ function ProfileContent() {
   const [privacyLog, setPrivacyLog] = useState<PrivacyLogItem[]>([])
   const [isPurchasingPro, setIsPurchasingPro] = useState(false)
 
+  const PLAN_TIERS = ["Free", "Family", "Corporate", "TinTin"] as const
   const planName = authUser?.plan ?? "Free"
   const planLower = planName.toLowerCase()
-  const isProPlan = planLower.includes("pro")
-  const isTinTinPlan = planLower.includes("tintin") || planLower.includes("corporate")
-  const isPaidPlan = isProPlan || isTinTinPlan
-  const planSubtitle = isPaidPlan
-    ? "You're on TinTin Pro with premium automations, reporting, and concierge support."
-    : "You are currently on the free plan with limited features."
+  const resolvedTierIndex = planLower.includes("tintin") || planLower.includes("pro")
+    ? 3
+    : planLower.includes("corporate")
+      ? 2
+      : planLower.includes("family")
+        ? 1
+        : 0
+  const currentTierLabel = PLAN_TIERS[resolvedTierIndex]
+  const nextTierLabel = PLAN_TIERS[resolvedTierIndex + 1]
+  const planSubtitleMap: Record<(typeof PLAN_TIERS)[number], string> = {
+    Free: "You are currently on the free plan with limited features.",
+    Family: "Family plan unlocked for shared budgets, members, and smart household workflows.",
+    Corporate: "Corporate automation active with team collaboration and analytics.",
+    TinTin: "TinTin concierge tier with premium automations, reporting, and dedicated support.",
+  }
+  const planSubtitle = planSubtitleMap[currentTierLabel]
+  const tierBadgeText = nextTierLabel
+    ? `${currentTierLabel} → Upgrade to ${nextTierLabel}`
+    : `${currentTierLabel} • Top tier`
+  const isTopTier = resolvedTierIndex === PLAN_TIERS.length - 1
+  const isProPlan = planLower.includes("pro") || currentTierLabel === "TinTin"
 
   const handleUpgradeToPro = async () => {
     if (isPurchasingPro) return
@@ -265,6 +281,20 @@ function ProfileContent() {
     } finally {
       setIsPurchasingPro(false)
     }
+  }
+
+  const handleUpgradeClick = () => {
+    if (!nextTierLabel) {
+      handleUpgradeToPro()
+      return
+    }
+
+    if (nextTierLabel === "TinTin") {
+      void handleUpgradeToPro()
+      return
+    }
+
+    router.push(`/pricing?plan=${nextTierLabel.toLowerCase()}`)
   }
 
   useEffect(() => {
@@ -1313,22 +1343,23 @@ function ProfileContent() {
                           <p className="text-xs text-muted-foreground">{planSubtitle}</p>
                         </div>
                         <Badge
-                          variant={isProPlan ? "default" : "secondary"}
-                          className={cn(
-                            "w-fit uppercase tracking-wide",
-                            isProPlan ? "bg-emerald-600 text-emerald-50" : undefined,
-                          )}
+                          variant="secondary"
+                          className="w-fit rounded-full bg-background/60 px-4 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
                         >
-                          {isProPlan ? "Pro" : "Active"}
+                          {tierBadgeText}
                         </Badge>
                       </div>
                       <Button
                         className="mt-4 rounded-full w-full sm:w-auto"
-                        variant={isProPlan ? "outline" : "default"}
-                        onClick={handleUpgradeToPro}
+                        variant={resolvedTierIndex >= 2 ? "outline" : "default"}
+                        onClick={handleUpgradeClick}
                         disabled={isPurchasingPro}
                       >
-                        {isPurchasingPro ? "Upgrading…" : isProPlan ? "Manage membership" : "Upgrade to Pro"}
+                        {isPurchasingPro
+                          ? "Upgrading…"
+                          : nextTierLabel
+                            ? `Upgrade to ${nextTierLabel}`
+                            : "Manage membership"}
                       </Button>
                     </div>
 

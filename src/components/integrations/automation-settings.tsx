@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,8 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import MonarchDashboard from '@/components/integrations/monarch-dashboard';
+import { ThemeEditor } from '@/components/theme-editor';
+import { ThemeConfig, predefinedThemes, applyThemeToCSS, loadCustomTheme, saveCustomTheme, loadSelectedTheme, saveSelectedTheme } from '@/lib/themes';
 import {
   Bot,
   DollarSign,
@@ -27,7 +29,8 @@ import {
   Target,
   Link,
   Upload,
-  FileText
+  FileText,
+  Palette
 } from 'lucide-react';
 
 interface AutoBudgetRule {
@@ -128,6 +131,37 @@ export default function AutomationSettings() {
   });
   const [automationStatusOpen, setAutomationStatusOpen] = useState(false);
   const [globalSettingsOpen, setGlobalSettingsOpen] = useState(false);
+  const [themeEditorOpen, setThemeEditorOpen] = useState(false);
+  const [selectedThemeName, setSelectedThemeName] = useState<string>(() => (typeof window !== 'undefined' ? loadSelectedTheme() : 'light'));
+  const [customTheme, setCustomTheme] = useState<ThemeConfig | null>(() => (typeof window !== 'undefined' ? loadCustomTheme() : null));
+
+  useEffect(() => {
+    setSelectedThemeName(typeof window !== 'undefined' ? loadSelectedTheme() : 'light');
+    setCustomTheme(typeof window !== 'undefined' ? loadCustomTheme() : null);
+  }, []);
+
+  const getCurrentTheme = useMemo(() => {
+    if (selectedThemeName === 'custom' && customTheme) {
+      return customTheme;
+    }
+    return predefinedThemes[selectedThemeName] || predefinedThemes.light;
+  }, [selectedThemeName, customTheme]);
+
+  const handleCustomThemeSave = (theme: ThemeConfig) => {
+    const normalized: ThemeConfig = {
+      ...theme,
+      name: 'custom',
+      label: theme.label || 'Custom Theme',
+      description: theme.description || 'Your personalized theme',
+    };
+
+    setCustomTheme(normalized);
+    saveCustomTheme(normalized);
+    applyThemeToCSS(normalized);
+    setSelectedThemeName('custom');
+    saveSelectedTheme('custom');
+    setThemeEditorOpen(false);
+  };
 
   const toggleBudgetRule = (id: string) => {
     setBudgetRules(rules => 
@@ -368,23 +402,39 @@ export default function AutomationSettings() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={themeEditorOpen} onOpenChange={setThemeEditorOpen}>
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Theme</DialogTitle>
+            <DialogDescription>Fine-tune colors, typography, and spacing for your workspace.</DialogDescription>
+          </DialogHeader>
+          <ThemeEditor
+            currentTheme={getCurrentTheme}
+            onThemeChange={(theme) => {
+              applyThemeToCSS(theme)
+            }}
+            onSave={handleCustomThemeSave}
+          />
+        </DialogContent>
+      </Dialog>
       </div>
 
       <Tabs defaultValue="budgeting" className="space-y-4">
-        <TabsList className="flex flex-wrap gap-2 rounded-full border border-border/50 bg-card/60 p-1">
-          <TabsTrigger value="budgeting" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+        <TabsList className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-border/50 bg-card/60 p-1">
+          <TabsTrigger value="budgeting" className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <DollarSign className="h-4 w-4" />
             Auto Budgeting
           </TabsTrigger>
-          <TabsTrigger value="portfolio" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger value="portfolio" className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <PieChart className="h-4 w-4" />
             Portfolio Preferences
           </TabsTrigger>
-          <TabsTrigger value="investing" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger value="investing" className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <TrendingUp className="h-4 w-4" />
             Auto Investing
           </TabsTrigger>
-          <TabsTrigger value="integrations" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger value="integrations" className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <Link className="h-4 w-4" />
             Integrations
           </TabsTrigger>

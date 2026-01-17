@@ -12,7 +12,7 @@ export default function LandingHero() {
 
   const handleDemoAccess = () => {
     enableDemoMode()
-    router.push("/app")
+    router.push("/dashboard")
   }
 
   return (
@@ -41,7 +41,7 @@ export default function LandingHero() {
           size="lg"
           className="text-lg px-8 py-6 rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all"
         >
-          <Link href="/app">
+          <Link href="/dashboard">
             <span className="inline-flex items-center gap-2">
               Get Started
               <ArrowRight className="h-5 w-5" />

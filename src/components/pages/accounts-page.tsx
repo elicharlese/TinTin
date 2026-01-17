@@ -43,7 +43,7 @@ import {
 import { toast } from "@/components/ui/use-toast"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Progress } from "@/components/ui/progress"
-import { LoadingSpinner, SkeletonCard, SkeletonTable } from "@/components/ui/loading-spinner"
+import { LoadingSpinner } from "@/components/ui/loading-spinner"
 import { LineChart } from "@mui/x-charts/LineChart"
 import { cn } from "@/lib/utils"
 import { animations } from "@/lib/animations"
@@ -305,6 +305,8 @@ export function AccountsPage() {
 
   const netWorth = totalAssets - totalLiabilities
 
+  const chartColor = "#ffffff"
+
   const balanceTrendData = useMemo(() => {
     if (accounts.length === 0) {
       return [{ label: "No accounts", value: 0 }]
@@ -363,39 +365,32 @@ export function AccountsPage() {
   const cashPercentage = getPercentage(cashBalance, totalAssets)
   const investmentsPercentage = getPercentage(investmentsBalance, totalAssets)
 
-  const liabilityShare = (balance: number) => getPercentage(Math.abs(balance), totalLiabilities)
-
   return (
     <>
-      <div className="p-6 space-y-6">
-        <div className="flex justify-between items-center gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">Accounts</h1>
-          </div>
-
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleRefreshAll} disabled={isRefreshing}>
-              {isRefreshing ? (
-                <LoadingSpinner className="mr-2 h-4 w-4" />
-              ) : (
-                <RefreshCw className="mr-2 h-4 w-4 text-emerald-600" />
-              )}
-              {isRefreshing ? "Refreshing..." : "Refresh all"}
-            </Button>
-            <Button
-              onClick={() => {
-                resetForm()
-                setIsAddingAccount(true)
-              }}
-              size="sm"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Add account
-            </Button>
-          </div>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold">Accounts</h1>
+          <p className="text-muted-foreground">Manage your financial accounts</p>
         </div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={handleRefreshAll} disabled={isRefreshing}>
+            {isRefreshing ? <LoadingSpinner className="mr-2 h-4 w-4" /> : <RefreshCw className="mr-2 h-4 w-4 text-primary" />}
+            {isRefreshing ? "Refreshing..." : "Refresh all"}
+          </Button>
+          <Button
+            onClick={() => {
+              resetForm()
+              setIsAddingAccount(true)
+            }}
+            size="sm"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Add account
+          </Button>
+        </div>
+      </div>
 
-        <div className="flex gap-6">
+      <div className="flex gap-6">
           <div className="w-3/4 space-y-6">
             <Card>
               <CardContent className="p-6">
@@ -422,60 +417,14 @@ export function AccountsPage() {
                   </div>
                 </div>
 
-                <div ref={chartContainerRef} className="mt-4 rounded-2xl border border-muted/40 bg-muted/10 p-4 shadow-inner">
-                  {hasAccountData ? (
-                    chartWidth > 0 ? (
-                      <LineChart
-                        width={chartWidth}
-                        height={chartHeight}
-                        series={[
-                          {
-                            id: "net-worth",
-                            label: "Net worth",
-                            data: chartValues,
-                            area: true,
-                            curve: "catmullRom",
-                            valueFormatter: formatCurrency,
-                          },
-                        ]}
-                        xAxis={[
-                          {
-                            data: chartLabels,
-                            scaleType: "point",
-                            tickLabelStyle: {
-                              fontSize: 12,
-                            },
-                          },
-                        ]}
-                        yAxis={[
-                          {
-                            ...normalizedChartDomain,
-                            tickLabelStyle: {
-                              fontSize: 12,
-                            },
-                            valueFormatter: (value: number) => formatCurrency(value),
-                          },
-                        ]}
-                        margin={{ left: 36, right: 16, top: 8, bottom: 32 }}
-                        colors={["hsl(var(--primary))"]}
-                        sx={{
-                          ".MuiLineElement-root": { strokeWidth: 2.5 },
-                          ".MuiAreaElement-root": { fillOpacity: 0.12 },
-                          ".MuiChartsAxis-line": { stroke: "hsl(var(--border))" },
-                          ".MuiChartsAxis-tickLabel": { fill: "hsl(var(--muted-foreground))" },
-                          ".MuiChartsAxis-label": { fill: "hsl(var(--muted-foreground))" },
-                        }}
-                      />
-                    ) : (
-                      <div className="h-[260px] rounded-xl border border-dashed border-muted flex flex-col items-center justify-center text-muted-foreground text-sm">
-                        Preparing chart...
-                      </div>
-                    )
-                  ) : (
-                    <div className="h-[260px] rounded-xl border border-dashed border-muted flex flex-col items-center justify-center text-muted-foreground text-sm">
-                      Add accounts to populate your net worth trend.
-                    </div>
-                  )}
+                <div
+                  ref={chartContainerRef}
+                  className="mt-4 rounded-2xl border border-muted/40 bg-muted/10 p-3 shadow-inner"
+                  style={{ minHeight: chartHeight + 24 }}
+                >
+                  <div className="h-[260px] rounded-xl border border-dashed border-muted flex flex-col items-center justify-center text-muted-foreground text-sm">
+                    Chart placeholder
+                  </div>
                   {!hasAccountData && (
                     <p className="mt-2 text-xs text-muted-foreground">
                       Add your first account to see your cumulative net worth progress here.
@@ -558,7 +507,11 @@ export function AccountsPage() {
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" size="icon" className="h-8 w-8">
-                                  <MoreHorizontal className="h-4 w-4" />
+                                  {isRefreshing ? (
+                                    <LoadingSpinner className="mr-2 h-4 w-4" />
+                                  ) : (
+                                    <RefreshCw className="mr-2 h-4 w-4 text-primary" />
+                                  )}
                                   <span className="sr-only">Actions</span>
                                 </Button>
                               </DropdownMenuTrigger>
@@ -726,7 +679,7 @@ export function AccountsPage() {
                                   <div className="w-3 h-3 rounded-full bg-red-500"></div>
                                   <span>{group.title}</span>
                                 </div>
-                                <span>{liabilityShare(group.totalBalance).toFixed(1)}%</span>
+                                <span>{getPercentage(Math.abs(group.totalBalance), totalLiabilities).toFixed(1)}%</span>
                               </div>
                             ))}
                         </div>
@@ -745,120 +698,6 @@ export function AccountsPage() {
           </div>
         </div>
       </div>
-
-      {/* Add/Edit Account Dialog */}
-      <Dialog
-        open={isAddingAccount || editingAccount !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setIsAddingAccount(false)
-            setEditingAccount(null)
-            resetForm()
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{editingAccount ? "Edit Account" : "Add Account"}</DialogTitle>
-            <DialogDescription>
-              {editingAccount ? "Update your account details" : "Add a new account to track your finances"}
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleSubmit}>
-            <div className="space-y-4 py-2">
-              <div className="space-y-2">
-                <Label htmlFor="name">Account Name</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Chase Checking"
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="type">Account Type</Label>
-                <Select value={type} onValueChange={(value: AccountType) => setType(value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select account type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="checking">Checking</SelectItem>
-                    <SelectItem value="savings">Savings</SelectItem>
-                    <SelectItem value="credit">Credit Card</SelectItem>
-                    <SelectItem value="investment">Investment</SelectItem>
-                    <SelectItem value="loan">Loan</SelectItem>
-                    <SelectItem value="cash">Cash</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="balance">Current Balance</Label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                    <span className="text-muted-foreground">$</span>
-                  </div>
-                  <Input
-                    id="balance"
-                    value={balance}
-                    onChange={(e) => setBalance(e.target.value)}
-                    className="pl-7"
-                    placeholder="0.00"
-                    required
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  For credit cards and loans, enter a negative balance if you owe money
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="institution">Financial Institution (Optional)</Label>
-                <Input
-                  id="institution"
-                  value={institution}
-                  onChange={(e) => setInstitution(e.target.value)}
-                  placeholder="e.g. Chase Bank"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="color">Account Color</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="color"
-                    type="color"
-                    value={color}
-                    onChange={(e) => setColor(e.target.value)}
-                    className="w-12 h-8 p-1"
-                  />
-                  <div className="w-8 h-8 rounded-full" style={{ backgroundColor: color }} />
-                  <Input type="text" value={color} onChange={(e) => setColor(e.target.value)} className="w-24" />
-                </div>
-              </div>
-            </div>
-
-            <DialogFooter className="mt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setIsAddingAccount(false)
-                  setEditingAccount(null)
-                  resetForm()
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit">{editingAccount ? "Save Changes" : "Add Account"}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </>
   )
 }

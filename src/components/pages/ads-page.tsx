@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { supabase } from "@/lib/supabase"
+import { useState, useEffect, useMemo, useCallback } from "react"
+import { isSupabaseConfigured, supabase } from "@/lib/supabase"
 import { useAuth } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -57,12 +57,82 @@ export function AdsPage() {
     targeting_categories: [] as string[]
   })
 
+  const supabaseClient = useMemo(() => (isSupabaseConfigured ? supabase() : null), [])
+
+  const generateMockAds = useCallback((): Ad[] => {
+    return [
+      {
+        id: "mock-ad-1",
+        ad_id: "AD-001",
+        title: "Pilot campaign",
+        description: "Awareness push for TinTin",
+        campaign_name: "Launch",
+        budget: 2500,
+        currency: "USD",
+        status: "Active",
+        targeting_categories: ["Finance", "Crypto"],
+        owner_id: "mock-user",
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+      {
+        id: "mock-ad-2",
+        ad_id: "AD-002",
+        title: "Remarketing drip",
+        description: "Nurture campaign",
+        campaign_name: "Retention",
+        budget: 1200,
+        currency: "USD",
+        status: "Draft",
+        targeting_categories: ["Fintech"],
+        owner_id: "mock-user",
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+    ]
+  }, [])
+
+  const fetchAds = useCallback(async () => {
+    try {
+      setLoading(true)
+      if (!supabaseClient || !isSupabaseConfigured) {
+        setAds(generateMockAds())
+        return
+      }
+
+      let query = supabaseClient
+        .from('ads')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      // Apply role-based filtering
+      if (user?.plan !== 'Admin' && user?.id) {
+        query = query.eq('owner_id', user.id)
+      }
+
+      const { data, error } = await query
+
+      if (error) throw error
+      const adsData = (data ?? []) as Ad[]
+      setAds(adsData)
+    } catch (error) {
+      console.error('Error fetching ads:', error)
+      toast({
+        title: "Error",
+        description: "Failed to load ads",
+        variant: "destructive"
+      })
+    } finally {
+      setLoading(false)
+    }
+  }, [generateMockAds, supabaseClient, toast, user])
+
   useEffect(() => {
-    if (user) {
+    if (user && supabaseClient && isSupabaseConfigured) {
       fetchAds()
 
       // Set up real-time subscription
-      const subscription = supabase
+      const subscription = supabaseClient
         .channel('ads_changes')
         .on('postgres_changes', {
           event: '*',
@@ -78,37 +148,12 @@ export function AdsPage() {
       return () => {
         subscription.unsubscribe()
       }
-    }
-  }, [user])
-
-  const fetchAds = async () => {
-    try {
-      setLoading(true)
-      let query = supabase
-        .from('ads')
-        .select('*')
-        .order('created_at', { ascending: false })
-
-      // Apply role-based filtering
-      if (user?.plan !== 'Admin') {
-        query = query.eq('owner_id', user?.id)
-      }
-
-      const { data, error } = await query
-
-      if (error) throw error
-      setAds(data || [])
-    } catch (error) {
-      console.error('Error fetching ads:', error)
-      toast({
-        title: "Error",
-        description: "Failed to load ads",
-        variant: "destructive"
-      })
-    } finally {
+    } else if (!supabaseClient || !isSupabaseConfigured) {
+      // No Supabase configuration; populate mock data once
+      setAds(generateMockAds())
       setLoading(false)
     }
-  }
+  }, [fetchAds, generateMockAds, supabaseClient, user])
 
   const filteredAds = ads.filter(ad => {
     const matchesSearch = ad.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -119,8 +164,12 @@ export function AdsPage() {
   })
 
   const handleCreateAd = async () => {
+    if (!supabaseClient || !isSupabaseConfigured) {
+      toast({ title: "Unavailable", description: "Supabase is not configured", variant: "destructive" })
+      return
+    }
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('ads')
         .insert({
           ...formData,
@@ -132,7 +181,8 @@ export function AdsPage() {
 
       if (error) throw error
 
-      setAds(prev => [data, ...prev])
+      const created = data as Ad
+      setAds(prev => [created, ...prev])
       setIsCreateDialogOpen(false)
       resetForm()
       toast({
@@ -178,8 +228,12 @@ export function AdsPage() {
   const handleDeleteAd = async () => {
     if (!deleteAdId) return
 
+    if (!supabaseClient || !isSupabaseConfigured) {
+      toast({ title: "Unavailable", description: "Supabase is not configured", variant: "destructive" })
+      return
+    }
     try {
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .from('ads')
         .delete()
         .eq('id', deleteAdId)

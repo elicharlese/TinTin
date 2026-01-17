@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { supabase } from "@/lib/supabase"
+import { useState, useEffect, useMemo, useCallback } from "react"
+import { isSupabaseConfigured, supabase } from "@/lib/supabase"
 import { useAuth } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -57,12 +57,83 @@ export function CustomersPage() {
     associated_family_id: ''
   })
 
+  const supabaseClient = useMemo(() => (isSupabaseConfigured ? supabase() : null), [])
+
+  const generateMockCustomers = useCallback((): Customer[] => {
+    return [
+      {
+        id: "mock-1",
+        customer_id: "CUST-001",
+        name: "Ava Martinez",
+        email: "ava@pilotwave.co",
+        phone: "+1 (415) 555-1034",
+        status: "Prospect",
+        signup_date: new Date().toISOString(),
+        last_activity: new Date().toISOString(),
+        wallet_address: "0x9fB3...E21b",
+        associated_family_id: "FAM-001",
+        user_id: "mock-user",
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+      {
+        id: "mock-2",
+        customer_id: "CUST-002",
+        name: "Noah Sinclair",
+        email: "noah@digitalnest.ai",
+        status: "Active",
+        signup_date: new Date().toISOString(),
+        last_activity: new Date().toISOString(),
+        user_id: "mock-user",
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+    ]
+  }, [])
+
+  const fetchCustomers = useCallback(async () => {
+    if (!user) return
+
+    if (!isSupabaseConfigured || !supabaseClient) {
+      setCustomers(generateMockCustomers())
+      setLoading(false)
+      return
+    }
+    try {
+      setLoading(true)
+      let query = supabaseClient
+        .from('customers')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      // Apply role-based filtering
+      if (user?.plan !== 'Admin' && user?.id) {
+        query = query.eq('user_id', user.id)
+      }
+
+      const { data, error } = await query
+
+      if (error) throw error
+      const customersData = (data ?? []) as unknown as Customer[]
+      setCustomers(customersData)
+    } catch (error) {
+      console.error('Error fetching customers:', error)
+      toast({
+        title: "Error",
+        description: "Failed to load customers",
+        variant: "destructive"
+      })
+    } finally {
+      setLoading(false)
+    }
+  }, [generateMockCustomers, supabaseClient, toast, user])
+
   useEffect(() => {
-    if (user) {
+    if (user && supabaseClient && isSupabaseConfigured) {
       fetchCustomers()
 
       // Set up real-time subscription
-      const subscription = supabase
+      const subscription = supabaseClient
         .channel('customers_changes')
         .on('postgres_changes', {
           event: '*',
@@ -79,36 +150,18 @@ export function CustomersPage() {
         subscription.unsubscribe()
       }
     }
-  }, [user])
+  }, [user, supabaseClient, fetchCustomers])
 
-  const fetchCustomers = async () => {
-    try {
-      setLoading(true)
-      let query = supabase
-        .from('customers')
-        .select('*')
-        .order('created_at', { ascending: false })
-
-      // Apply role-based filtering
-      if (user?.plan !== 'Admin') {
-        query = query.eq('user_id', user?.id)
-      }
-
-      const { data, error } = await query
-
-      if (error) throw error
-      setCustomers(data || [])
-    } catch (error) {
-      console.error('Error fetching customers:', error)
-      toast({
-        title: "Error",
-        description: "Failed to load customers",
-        variant: "destructive"
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
+  const statusCounts = useMemo(() => {
+    return customers.reduce(
+      (acc, customer) => {
+        acc.total += 1
+        acc[customer.status] = (acc[customer.status] ?? 0) + 1
+        return acc
+      },
+      { total: 0, Prospect: 0, Active: 0, Inactive: 0, Churned: 0 } as Record<string, number>,
+    )
+  }, [customers])
 
   const filteredCustomers = customers.filter(customer => {
     const matchesSearch = customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -119,8 +172,12 @@ export function CustomersPage() {
   })
 
   const handleCreateCustomer = async () => {
+    if (!supabaseClient || !isSupabaseConfigured) {
+      toast({ title: "Unavailable", description: "Supabase is not configured", variant: "destructive" })
+      return
+    }
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('customers')
         .insert({
           ...formData,
@@ -132,7 +189,8 @@ export function CustomersPage() {
 
       if (error) throw error
 
-      setCustomers(prev => [data, ...prev])
+      const created = data as unknown as Customer
+      setCustomers(prev => [created, ...prev])
       setIsCreateDialogOpen(false)
       resetForm()
       toast({
@@ -150,8 +208,12 @@ export function CustomersPage() {
   }
 
   const handleUpdateCustomer = async (id: string, updates: Partial<Customer>) => {
+    if (!supabaseClient || !isSupabaseConfigured) {
+      toast({ title: "Unavailable", description: "Supabase is not configured", variant: "destructive" })
+      return
+    }
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('customers')
         .update(updates)
         .eq('id', id)
@@ -160,7 +222,8 @@ export function CustomersPage() {
 
       if (error) throw error
 
-      setCustomers(prev => prev.map(customer => customer.id === id ? data : customer))
+      const updated = data as unknown as Customer
+      setCustomers(prev => prev.map(customer => customer.id === id ? updated : customer))
       toast({
         title: "Success",
         description: "Customer updated successfully"
@@ -177,9 +240,13 @@ export function CustomersPage() {
 
   const handleDeleteCustomer = async () => {
     if (!deleteCustomerId) return
+    if (!supabaseClient || !isSupabaseConfigured) {
+      toast({ title: "Unavailable", description: "Supabase is not configured", variant: "destructive" })
+      return
+    }
 
     try {
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .from('customers')
         .delete()
         .eq('id', deleteCustomerId)
@@ -244,16 +311,18 @@ export function CustomersPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-8">
+      <div className="flex flex-col gap-4 rounded-3xl border border-border/50 bg-card/60 p-6 shadow-lg md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Customer Management</h1>
-          <p className="text-muted-foreground">Manage your customer relationships</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary/80">CRM cockpit</p>
+          <h1 className="text-3xl font-bold leading-tight">Customer Management</h1>
+          <p className="text-muted-foreground">Search, tag, and triage relationships from a single dashboard.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 md:ml-auto md:mr-4">
           <Button
             variant={viewMode === 'kanban' ? 'default' : 'outline'}
             size="sm"
+            className="rounded-full"
             onClick={() => setViewMode('kanban')}
           >
             <Grid3X3 className="h-4 w-4 mr-2" />
@@ -262,12 +331,43 @@ export function CustomersPage() {
           <Button
             variant={viewMode === 'table' ? 'default' : 'outline'}
             size="sm"
+            className="rounded-full"
             onClick={() => setViewMode('table')}
           >
             <List className="h-4 w-4 mr-2" />
             Table
           </Button>
         </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {[{
+          label: 'Total customers',
+          value: statusCounts.total,
+          description: 'Across every pipeline',
+        }, {
+          label: 'Active accounts',
+          value: statusCounts.Active,
+          description: 'Paying or engaged',
+        }, {
+          label: 'Prospects in flight',
+          value: statusCounts.Prospect,
+          description: 'Need nurturing',
+        }, {
+          label: 'Churn risk',
+          value: statusCounts.Churned,
+          description: 'Follow up today',
+        }].map((stat) => (
+          <Card key={stat.label} className="border-border/60 bg-card/70">
+            <CardHeader className="pb-2">
+              <p className="text-sm text-muted-foreground">{stat.label}</p>
+              <CardTitle className="text-3xl font-semibold">{stat.value ?? 0}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-muted-foreground">{stat.description}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Search and Filters */}
@@ -391,11 +491,15 @@ export function CustomersPage() {
 
       {/* Content */}
       {viewMode === 'kanban' ? (
-        <CustomersKanbanBoard
-          customers={filteredCustomers}
-          onUpdateCustomer={handleUpdateCustomer}
-          onDeleteCustomer={(id) => setDeleteCustomerId(id)}
-        />
+        <Card className="border-border/50 bg-card/70">
+          <CardContent className="pt-6">
+            <CustomersKanbanBoard
+              customers={filteredCustomers}
+              onUpdateCustomer={handleUpdateCustomer}
+              onDeleteCustomer={(id) => setDeleteCustomerId(id)}
+            />
+          </CardContent>
+        </Card>
       ) : (
         <Card>
           <CardHeader>

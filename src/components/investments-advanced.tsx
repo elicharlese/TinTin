@@ -53,6 +53,26 @@ interface InvestmentsAdvancedPageProps {
   showLandingNav?: boolean
 }
 
+type StrategyStat = {
+  label: string
+  value: string
+  accent?: string
+}
+
+type StrategyCard = {
+  title: string
+  meta: string
+  badge: { label: string; className: string }
+  stats: ReadonlyArray<StrategyStat>
+}
+
+type RiskAlert = {
+  title: string
+  description: string
+  icon: React.ReactNode
+  actions: ReadonlyArray<{ label: string; variant: "outline" | "ghost" }>
+}
+
 const generateMockData = () => {
   const data: any[] = []
   const basePrice = 50000
@@ -181,21 +201,78 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
     return totalCost > 0 ? (totalPnL / totalCost) * 100 : 0
   }, [totalPortfolioValue, totalPnL])
 
+  const shellClassName = showLandingNav ? "min-h-screen bg-background" : "min-h-full bg-transparent"
+  const contentClassName = showLandingNav
+    ? "container mx-auto w-full max-w-[1500px] px-4 py-6 space-y-8"
+    : "mx-auto flex w-full max-w-[1700px] flex-col gap-10 px-4 pb-16 pt-6 sm:px-6 xl:px-10 2xl:px-14"
+
+  const strategyCards = [
+    {
+      title: "Momentum Pulse v4",
+      meta: "CeFi • Live • Updated 2 mins ago",
+      badge: { label: "Running", className: "bg-emerald-600/15 text-emerald-500" },
+      stats: [
+        { label: "Capital Deployed", value: "$120,000" },
+        { label: "Annualized Return", value: "+18.5%", accent: "text-emerald-500" },
+        { label: "Signals", value: "6 Active" },
+      ],
+    },
+    {
+      title: "DeFi Yield Balancer",
+      meta: "DeFi • Live • Updated 8 mins ago",
+      badge: { label: "Attention", className: "bg-amber-500/15 text-amber-500" },
+      stats: [
+        { label: "Capital Deployed", value: "$48,000" },
+        { label: "Annualized Return", value: "+9.4%", accent: "text-emerald-500" },
+        { label: "Signals", value: "4 Active" },
+      ],
+    },
+  ] satisfies ReadonlyArray<StrategyCard>
+
+  const riskAlerts = [
+    {
+      title: "Volatility Watch",
+      description: "BTC/USD volatility exceeded 3σ over the last 4 hours",
+      icon: <AlertTriangle className="h-5 w-5 text-amber-500" />,
+      actions: [
+        { label: "Adjust alerts", variant: "outline" as const },
+        { label: "Acknowledge", variant: "ghost" as const },
+      ],
+    },
+    {
+      title: "Compliance Passed",
+      description: "All connected exchanges passed KYC/AML checks today",
+      icon: <CheckCircle className="h-5 w-5 text-emerald-500" />,
+      actions: [
+        { label: "Review policies", variant: "outline" as const },
+        { label: "Share summary", variant: "ghost" as const },
+      ],
+    },
+    {
+      title: "Script failure",
+      description: "CeFi momentum bot paused after failed auth token refresh",
+      icon: <XCircle className="h-5 w-5 text-destructive" />,
+      actions: [
+        { label: "Restart script", variant: "outline" as const },
+        { label: "View logs", variant: "ghost" as const },
+      ],
+    },
+  ] satisfies ReadonlyArray<RiskAlert>
+
   return (
-    <div className={showLandingNav ? "min-h-screen bg-background" : "space-y-6"}>
+    <div className={shellClassName}>
       {showLandingNav && (
         <LandingNav className="sticky top-0 z-40 border-b border-white/10 bg-background/80 backdrop-blur-xl" />
       )}
 
-      <div className={showLandingNav ? "container mx-auto px-4 py-6" : "px-1 sm:px-0"}>
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-3xl font-bold">Advanced Investment Analysis</h1>
-            <p className="text-muted-foreground">Professional-grade financial charts with technical indicators</p>
+      <div className={contentClassName}>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-bold leading-tight lg:text-4xl">Investments</h1>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/40 bg-card/40 p-3 backdrop-blur">
             <Select value={selectedTimeframe} onValueChange={setSelectedTimeframe}>
-              <SelectTrigger className="w-24">
+              <SelectTrigger className="w-28">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -206,21 +283,24 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                 ))}
               </SelectContent>
             </Select>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" className="min-w-[140px]">
               <Upload className="mr-2 h-4 w-4" />
               Upload Script
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" className="min-w-[140px]">
               <Settings className="mr-2 h-4 w-4" />
               Indicators
             </Button>
           </div>
         </div>
 
-        <ResizablePanelGroup direction="horizontal" className="min-h-[600px] rounded-lg border">
+        <ResizablePanelGroup
+          direction="horizontal"
+          className="min-h-[640px] w-full overflow-hidden rounded-3xl border border-border/50 bg-card/30 shadow-[0_25px_80px_-35px_rgba(0,0,0,0.65)]"
+        >
           <ResizablePanel defaultSize={75} minSize={50}>
-            <div className="h-full p-4">
-              <Card className="h-full">
+            <div className="h-full p-4 sm:p-6 lg:p-8">
+              <Card className="h-full border-none bg-background/70 shadow-none">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <div>
@@ -349,7 +429,7 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
           <ResizableHandle withHandle />
 
           <ResizablePanel defaultSize={25} minSize={20} collapsible collapsedSize={8}>
-            <div className="flex h-full flex-col border-l bg-muted/30">
+            <div className="flex h-full flex-col border-l border-border/60 bg-background/60">
               <div className="flex items-center justify-between border-b px-4 py-3">
                 <div>
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Portfolio</p>
@@ -441,294 +521,223 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
           </ResizablePanel>
         </ResizablePanelGroup>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[2fr_1fr]">
-          <Card>
-            <CardHeader className="flex items-center justify-between">
-              <div>
-                <CardTitle>Strategy Scripts</CardTitle>
-                <CardDescription>Manage live strategies and automation</CardDescription>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline">
-                  <Play className="mr-2 h-4 w-4" />
-                  Start All
-                </Button>
-                <Button size="sm" variant="ghost">
-                  <Pause className="mr-2 h-4 w-4" />
-                  Pause All
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="rounded-xl border border-border/50 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold">Momentum Pulse v4</p>
-                    <p className="text-xs text-muted-foreground">CeFi • Live • Updated 2 mins ago</p>
-                  </div>
-                  <Badge variant="secondary" className="bg-emerald-600/15 text-emerald-500">
-                    Running
-                  </Badge>
+        <div className="grid gap-6 xl:grid-cols-12">
+          <div className="xl:col-span-8">
+            <Card className="h-full">
+              <CardHeader className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Strategy Scripts</CardTitle>
+                  <CardDescription>Manage live strategies and automation</CardDescription>
                 </div>
-                <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Capital Deployed</p>
-                    <p className="text-base font-semibold">$120,000</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Annualized Return</p>
-                    <p className="text-base font-semibold text-emerald-500">+18.5%</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Signals</p>
-                    <p className="text-base font-semibold">6 Active</p>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center gap-2">
+                <div className="flex items-center gap-2">
                   <Button size="sm" variant="outline">
-                    <Upload className="mr-2 h-4 w-4" />
-                    Deploy Update
+                    <Play className="mr-2 h-4 w-4" />
+                    Start All
                   </Button>
                   <Button size="sm" variant="ghost">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Configure
+                    <Pause className="mr-2 h-4 w-4" />
+                    Pause All
                   </Button>
                 </div>
-              </div>
+              </CardHeader>
+              <CardContent className="grid gap-4 md:grid-cols-2">
+                {strategyCards.map((strategy) => (
+                  <div key={strategy.title} className="rounded-2xl border border-border/40 bg-background/70 p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-semibold">{strategy.title}</p>
+                        <p className="text-xs text-muted-foreground">{strategy.meta}</p>
+                      </div>
+                      <Badge variant="secondary" className={strategy.badge.className}>
+                        {strategy.badge.label}
+                      </Badge>
+                    </div>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                      {strategy.stats.map((stat) => (
+                        <div key={stat.label}>
+                          <p className="text-xs text-muted-foreground">{stat.label}</p>
+                          <p className={`text-base font-semibold ${stat.accent ?? ""}`}>{stat.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4 flex items-center gap-2">
+                      <Button size="sm" variant="outline">
+                        <Upload className="mr-2 h-4 w-4" />
+                        Deploy Update
+                      </Button>
+                      <Button size="sm" variant="ghost">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Configure
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
 
-              <div className="rounded-xl border border-border/50 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold">DeFi Yield Balancer</p>
-                    <p className="text-xs text-muted-foreground">DeFi • Live • Updated 8 mins ago</p>
+          <div className="xl:col-span-4">
+            <Card className="h-full">
+              <CardHeader>
+                <CardTitle>Risk Center</CardTitle>
+                <CardDescription>Monitor alerts and compliance checks</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {riskAlerts.map((alert) => (
+                  <div key={alert.title} className="rounded-2xl border border-border/40 bg-background/70 p-4">
+                    <div className="flex items-center gap-3">
+                      {alert.icon}
+                      <div>
+                        <p className="text-sm font-semibold">{alert.title}</p>
+                        <p className="text-xs text-muted-foreground">{alert.description}</p>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      {alert.actions.map((action) => (
+                        <Button key={action.label} size="sm" variant={action.variant}>
+                          {action.label}
+                        </Button>
+                      ))}
+                    </div>
                   </div>
-                  <Badge variant="secondary" className="bg-amber-500/15 text-amber-500">
-                    Attention
-                  </Badge>
-                </div>
-                <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Capital Deployed</p>
-                    <p className="text-base font-semibold">$48,000</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Annualized Return</p>
-                    <p className="text-base font-semibold text-emerald-500">+9.4%</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Signals</p>
-                    <p className="text-base font-semibold">4 Active</p>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-center gap-2">
-                  <Button size="sm" variant="outline">
-                    <Upload className="mr-2 h-4 w-4" />
-                    Deploy Update
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Configure
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Risk Center</CardTitle>
-              <CardDescription>Monitor alerts and compliance checks</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="rounded-2xl border border-border/40 bg-background/70 p-4">
-                <div className="flex items-center gap-3">
-                  <AlertTriangle className="h-5 w-5 text-amber-500" />
-                  <div>
-                    <p className="text-sm font-semibold">Volatility Watch</p>
-                    <p className="text-xs text-muted-foreground">
-                      BTC/USD volatility exceeded 3σ over the last 4 hours
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" variant="outline">
-                    Adjust alerts
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    Acknowledge
-                  </Button>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-border/40 bg-background/70 p-4">
-                <div className="flex items-center gap-3">
-                  <CheckCircle className="h-5 w-5 text-emerald-500" />
-                  <div>
-                    <p className="text-sm font-semibold">Compliance Passed</p>
-                    <p className="text-xs text-muted-foreground">
-                      All connected exchanges passed KYC/AML checks today
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" variant="outline">
-                    Review policies
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    Share summary
-                  </Button>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-border/40 bg-background/70 p-4">
-                <div className="flex items-center gap-3">
-                  <XCircle className="h-5 w-5 text-destructive" />
-                  <div>
-                    <p className="text-sm font-semibold">Script failure</p>
-                    <p className="text-xs text-muted-foreground">CeFi momentum bot paused after failed auth token refresh</p>
-                  </div>
-                </div>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" variant="outline">
-                    Restart script
-                  </Button>
-                  <Button size="sm" variant="ghost">
-                    View logs
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Order Builder</CardTitle>
-              <CardDescription>Stage multi-leg trades with risk controls</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="symbol">Symbol</Label>
-                  <Input id="symbol" defaultValue="BTCUSD" />
+        <div className="grid gap-6 xl:grid-cols-12">
+          <div className="xl:col-span-6">
+            <Card className="h-full">
+              <CardHeader>
+                <CardTitle>Order Builder</CardTitle>
+                <CardDescription>Stage multi-leg trades with risk controls</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="symbol">Symbol</Label>
+                    <Input id="symbol" defaultValue="BTCUSD" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="order-type">Order type</Label>
+                    <Select defaultValue="limit">
+                      <SelectTrigger id="order-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="market">Market</SelectItem>
+                        <SelectItem value="limit">Limit</SelectItem>
+                        <SelectItem value="stop">Stop</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="quantity">Quantity</Label>
+                    <Input id="quantity" type="number" defaultValue={1} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="price">Price</Label>
+                    <Input id="price" type="number" defaultValue={47000} />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="order-type">Order type</Label>
-                  <Select defaultValue="limit">
-                    <SelectTrigger id="order-type">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="market">Market</SelectItem>
-                      <SelectItem value="limit">Limit</SelectItem>
-                      <SelectItem value="stop">Stop</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="quantity">Quantity</Label>
-                  <Input id="quantity" type="number" defaultValue={1} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="price">Price</Label>
-                  <Input id="price" type="number" defaultValue={47000} />
-                </div>
-              </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label>Risk controls</Label>
-                  <div className="space-y-2 rounded-xl border border-border/60 bg-background/70 p-4 text-sm">
-                    <div className="flex items-center gap-2">
-                      <Checkbox id="stop-loss" defaultChecked />
-                      <Label htmlFor="stop-loss" className="text-sm">
-                        Stop-loss at 8%
-                      </Label>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>Risk controls</Label>
+                    <div className="space-y-2 rounded-xl border border-border/60 bg-background/70 p-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Checkbox id="stop-loss" defaultChecked />
+                        <Label htmlFor="stop-loss" className="text-sm">
+                          Stop-loss at 8%
+                        </Label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox id="take-profit" defaultChecked />
+                        <Label htmlFor="take-profit" className="text-sm">
+                          Take-profit at 12%
+                        </Label>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Checkbox id="take-profit" defaultChecked />
-                      <Label htmlFor="take-profit" className="text-sm">
-                        Take-profit at 12%
-                      </Label>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Tags</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {["Momentum", "BTC", "Automation"].map((tag) => (
+                        <Badge key={tag} variant="outline">
+                          {tag}
+                        </Badge>
+                      ))}
                     </div>
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>Tags</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {["Momentum", "BTC", "Automation"].map((tag) => (
-                      <Badge key={tag} variant="outline">
-                        {tag}
+
+                <div className="flex flex-wrap gap-2">
+                  <Button>
+                    Submit order
+                  </Button>
+                  <Button variant="outline">
+                    Simulate
+                  </Button>
+                  <Button variant="ghost">
+                    Clear
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="xl:col-span-6">
+            <Card className="h-full">
+              <CardHeader>
+                <CardTitle>Workflow Automations</CardTitle>
+                <CardDescription>Scripts with on/off ramps</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {[
+                  {
+                    title: "Weekly rebalance",
+                    description: "Run every Friday 10am UTC",
+                    status: "Active",
+                    chains: "CeFi",
+                  },
+                  {
+                    title: "Staking redistribution",
+                    description: "Auto-compound ETH staking rewards",
+                    status: "Paused",
+                    chains: "DeFi",
+                  },
+                ].map((automation) => (
+                  <div key={automation.title} className="rounded-2xl border border-border/50 bg-background/80 p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-semibold">{automation.title}</p>
+                        <p className="text-xs text-muted-foreground">{automation.description}</p>
+                        <p className="mt-2 text-xs text-muted-foreground">{automation.chains}</p>
+                      </div>
+                      <Badge variant={automation.status === "Active" ? "default" : "secondary"}>
+                        {automation.status}
                       </Badge>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                <Button>
-                  Submit order
-                </Button>
-                <Button variant="outline">
-                  Simulate
-                </Button>
-                <Button variant="ghost">
-                  Clear
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Workflow Automations</CardTitle>
-              <CardDescription>Scripts with on/off ramps</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {[
-                {
-                  title: "Weekly rebalance",
-                  description: "Run every Friday 10am UTC",
-                  status: "Active",
-                  chains: "CeFi",
-                },
-                {
-                  title: "Staking redistribution",
-                  description: "Auto-compound ETH staking rewards",
-                  status: "Paused",
-                  chains: "DeFi",
-                },
-              ].map((automation) => (
-                <div key={automation.title} className="rounded-2xl border border-border/50 bg-background/80 p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-semibold">{automation.title}</p>
-                      <p className="text-xs text-muted-foreground">{automation.description}</p>
-                      <p className="mt-2 text-xs text-muted-foreground">{automation.chains}</p>
                     </div>
-                    <Badge variant={automation.status === "Active" ? "default" : "secondary"}>
-                      {automation.status}
-                    </Badge>
+                    <div className="mt-3 flex items-center gap-2">
+                      <Button size="sm" variant="outline">
+                        <Edit className="mr-2 h-4 w-4" />
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="ghost">
+                        <Copy className="mr-2 h-4 w-4" />
+                        Duplicate
+                      </Button>
+                      <Button size="sm" variant="ghost" className="text-destructive">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Remove
+                      </Button>
+                    </div>
                   </div>
-                  <div className="mt-3 flex items-center gap-2">
-                    <Button size="sm" variant="outline">
-                      <Edit className="mr-2 h-4 w-4" />
-                      Edit
-                    </Button>
-                    <Button size="sm" variant="ghost">
-                      <Copy className="mr-2 h-4 w-4" />
-                      Duplicate
-                    </Button>
-                    <Button size="sm" variant="ghost" className="text-destructive">
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Remove
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </div>

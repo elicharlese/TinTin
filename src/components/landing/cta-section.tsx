@@ -22,7 +22,7 @@ export default function CTASection() {
         size="lg"
         className="text-lg px-8 py-6 rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all"
         onClick={() => {
-          router.push("/app")
+          router.push("/dashboard")
           setVisible(true)
         }}
       >

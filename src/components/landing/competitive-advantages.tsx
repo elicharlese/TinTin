@@ -1,5 +1,6 @@
 import React from "react"
-import { CheckCircle, Zap, Shield, Users, BarChart3, Bitcoin, TrendingUp, Lock } from "lucide-react"
+import { CheckCircle, Zap, Shield, Users, BarChart3, Bitcoin, TrendingUp, Lock, Coffee } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 export default function CompetitiveAdvantages() {
   const advantages = [
@@ -53,20 +54,20 @@ export default function CompetitiveAdvantages() {
       feature: "Advanced Cash Flow Forecasting",
       tintin: true,
       ynab: true,
-      monarch: false,
+      monarch: true,
       mint: false,
     },
     {
       feature: "Multi-Account Sync",
       tintin: true,
-      ynab: false,
+      ynab: true,
       monarch: true,
       mint: true,
     },
     {
       feature: "API / Webhooks",
       tintin: true,
-      ynab: false,
+      ynab: true,
       monarch: false,
       mint: false,
     },
@@ -88,8 +89,12 @@ export default function CompetitiveAdvantages() {
 
   return (
     <section id="advantages" className="container mx-auto px-4 py-20 md:py-24 bg-muted/30">
-      <div className="text-center mb-16">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4">
+      <div className="text-center mb-16 space-y-4">
+        <div className="inline-flex items-center gap-3 rounded-full border border-primary/20 bg-primary/10 px-5 py-2">
+          <Coffee className="h-4 w-4 text-primary" />
+          <span className="text-sm font-semibold tracking-wide text-primary">Brewed for serious operators</span>
+        </div>
+        <h2 className="text-3xl md:text-4xl font-bold">
           Why Choose <span className="text-primary">TinTin</span>?
         </h2>
         <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
@@ -103,20 +108,49 @@ export default function CompetitiveAdvantages() {
         {advantages.map((advantage, index) => (
           <div
             key={advantage.title}
-            className="bg-card border rounded-xl p-6 shadow-sm hover:shadow-md transition-all duration-300 animate-in fade-in-0 slide-in-from-bottom-3"
+            className={cn(
+              "advantage-card group relative overflow-hidden rounded-xl border bg-card p-6 shadow-sm transition-all duration-300",
+              "hover:shadow-lg"
+            )}
             style={{ animationDelay: `${index * 100}ms`, animationFillMode: "both" }}
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-lg" style={{ backgroundColor: "color-mix(in srgb, hsl(var(--primary)) 12%, transparent)" }}>
-                {advantage.icon}
+            <div className="pixel-wave-layer" />
+            {[
+              { top: "10%", left: "14%", variant: "up", delay: "0ms" },
+              { top: "22%", right: "12%", variant: "down", delay: "80ms" },
+              { bottom: "18%", left: "26%", variant: "up", delay: "150ms" },
+            ].map((coin, coinIndex) => (
+              <span
+                key={`${advantage.title}-coin-${coinIndex}`}
+                className={cn(
+                  "pixel-coin",
+                  coin.variant === "up" ? "pixel-coin-up" : "pixel-coin-down"
+                )}
+                style={{
+                  top: coin.top,
+                  bottom: coin.bottom,
+                  left: coin.left,
+                  right: coin.right,
+                  animationDelay: coin.delay,
+                }}
+              />
+            ))}
+            <div className="relative z-10 flex h-full flex-col">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="p-2 rounded-lg" style={{ backgroundColor: "color-mix(in srgb, hsl(var(--primary)) 12%, transparent)" }}>
+                  {advantage.icon}
+                </div>
+                <h3 className="text-xl font-semibold">{advantage.title}</h3>
               </div>
-              <h3 className="text-xl font-semibold">{advantage.title}</h3>
-            </div>
-            <p className="text-muted-foreground mb-3 leading-relaxed">
-              {advantage.description}
-            </p>
-            <div className="text-sm font-medium text-[#d0f2c0]">
-              {advantage.vsCompetitors}
+              <p className="text-muted-foreground mb-3 leading-relaxed">
+                {advantage.description}
+              </p>
+              <div className="mt-auto pt-4">
+                <div className="vs-competitor text-sm font-medium text-[#d0f2c0]">
+                  <span className="advantage-dots" aria-hidden />
+                  <span>{advantage.vsCompetitors}</span>
+                </div>
+              </div>
             </div>
           </div>
         ))}

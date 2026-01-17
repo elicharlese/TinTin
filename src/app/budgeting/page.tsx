@@ -27,7 +27,7 @@ export default function BudgetingPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg">
-              <Link href="/app">Start Budgeting</Link>
+              <Link href="/dashboard">Start Budgeting</Link>
             </Button>
             <Button variant="outline" size="lg" asChild>
               <Link href="/overview">View All Features</Link>
@@ -302,7 +302,7 @@ export default function BudgetingPage() {
             Set budgets, track expenses, and achieve your financial goals.
           </p>
           <Button asChild size="lg">
-            <Link href="/app">Create Your Budget</Link>
+            <Link href="/dashboard">Create Your Budget</Link>
           </Button>
         </div>
       </main>

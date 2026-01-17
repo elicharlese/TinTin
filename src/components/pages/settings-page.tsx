@@ -55,31 +55,31 @@ export function SettingsPage() {
       <div className="mx-auto w-full max-w-7xl">
         <Tabs defaultValue="general" className="w-full">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start xl:gap-10">
-            <div className="lg:w-[280px] xl:w-[320px] lg:sticky lg:top-28 lg:self-start">
-              <div className="space-y-4 rounded-3xl border border-border/40 bg-card/40 p-4 md:p-5">
-                <div className="space-y-2">
+            <div className="lg:w-[320px] xl:w-[360px] lg:sticky lg:top-24 lg:self-start">
+              <div className="space-y-8 rounded-[34px] border border-border/40 bg-card/40 p-7 md:p-8">
+                <div className="space-y-3.5">
                   <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Workspace</p>
                   <h2 className="text-2xl font-semibold">Settings</h2>
                   <p className="text-sm text-muted-foreground">Choose a section to customize your TinTin experience.</p>
                 </div>
 
-                <TabsList className="flex flex-col gap-2 rounded-2xl bg-transparent p-0 text-sm font-medium">
+                <TabsList className="flex flex-col gap-5 rounded-[32px] bg-transparent p-0 text-sm font-medium">
                   <TabsTrigger
-                    className="w-full justify-start rounded-2xl border border-transparent px-4 py-2.5 text-left transition-colors data-[state=active]:border-border data-[state=active]:bg-background"
+                    className="w-full justify-start rounded-[32px] border border-transparent px-7 py-4 text-left transition-colors data-[state=active]:border-border data-[state=active]:bg-background"
                     value="general"
                   >
                     <Gauge className="mr-3 h-4 w-4" />
                     General
                   </TabsTrigger>
                   <TabsTrigger
-                    className="w-full justify-start rounded-2xl border border-transparent px-4 py-2.5 text-left data-[state=active]:border-border data-[state=active]:bg-background"
+                    className="w-full justify-start rounded-[32px] border border-transparent px-7 py-4 text-left data-[state=active]:border-border data-[state=active]:bg-background"
                     value="display"
                   >
                     <Layout className="mr-3 h-4 w-4" />
                     Display
                   </TabsTrigger>
                   <TabsTrigger
-                    className="w-full justify-start rounded-2xl border border-transparent px-4 py-2.5 text-left data-[state=active]:border-border data-[state=active]:bg-background"
+                    className="w-full justify-start rounded-[32px] border border-transparent px-7 py-4 text-left data-[state=active]:border-border data-[state=active]:bg-background"
                     value="data"
                   >
                     <Database className="mr-3 h-4 w-4" />
@@ -89,22 +89,22 @@ export function SettingsPage() {
 
                 <Separator className="border-border/40" />
 
-                <div className="rounded-3xl border border-border/40 bg-background/50 p-3 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-2 text-foreground">
+                <div className="rounded-[32px] border border-border/40 bg-background/50 p-6 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-3.5 text-foreground">
                     <Database className="h-4 w-4" />
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quick menu</p>
                       <p className="text-xs text-muted-foreground/80">Data Management</p>
                     </div>
                   </div>
-                  <div className="mt-2 space-y-1.5">
-                    <button className="flex w-full items-center justify-between gap-3 rounded-2xl border border-transparent px-3 py-2 text-left transition-colors hover:border-border hover:bg-background">
+                  <div className="mt-5 space-y-3.5">
+                    <button className="flex w-full items-center justify-between gap-4 rounded-[30px] border border-transparent px-6 py-3.5 text-left transition-colors hover:border-border hover:bg-background">
                       <span className="flex items-center gap-2">
                         <CreditCard className="h-4 w-4" /> Billing & Plan
                       </span>
                       <span className="text-xs text-muted-foreground whitespace-nowrap">Soon</span>
                     </button>
-                    <button className="flex w-full items-center justify-between gap-3 rounded-2xl border border-transparent px-3 py-2 text-left transition-colors hover:border-border hover:bg-background">
+                    <button className="flex w-full items-center justify-between gap-4 rounded-[30px] border border-transparent px-6 py-3.5 text-left transition-colors hover:border-border hover:bg-background">
                       <span className="flex items-center gap-2">
                         <Shield className="h-4 w-4" /> Security & Access
                       </span>

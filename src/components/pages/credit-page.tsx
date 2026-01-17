@@ -74,12 +74,6 @@ export function CreditPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-8">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Credit Building</h1>
-          <p className="text-muted-foreground mt-1">Monitor and improve your credit score</p>
-        </div>
-      </div>
 
       <div className="grid gap-4 md:gap-5 md:grid-cols-7">
         <div className="md:col-span-4 space-y-6 md:max-h-[calc(100vh-180px)] md:overflow-y-auto md:pr-3 md:pb-2">

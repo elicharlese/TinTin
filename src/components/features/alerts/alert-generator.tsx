@@ -105,7 +105,7 @@ export function AlertGenerator() {
           message: "Try our new investment tracking tools",
           priority: "low",
           type: "system",
-          actionUrl: "/app/investments",
+          actionUrl: "/dashboard/investments",
           actionText: "Explore",
         })
         break

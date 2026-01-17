@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useState, useMemo } from "react"
-import { format, subDays, subMonths, subYears, startOfMonth, endOfMonth, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, parseISO, isSameMonth, isSameWeek, isSameDay } from "date-fns"
+import { format, subDays, subMonths, subYears, startOfMonth, endOfMonth, eachDayOfInterval, eachWeekOfInterval, eachMonthOfInterval, parseISO, isSameMonth, isSameWeek, isSameDay, isValid } from "date-fns"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -75,7 +75,20 @@ export function AdvancedCashFlowChart({ transactions, dateRange, height = 400 }:
 
     return intervals.map((intervalDate) => {
       const intervalTransactions = filteredTransactions.filter((transaction) => {
-        const transactionDate = parseISO(transaction.date)
+        if (!transaction?.date || typeof transaction.date !== "string") {
+          return false
+        }
+
+        let transactionDate: Date
+        try {
+          transactionDate = parseISO(transaction.date)
+        } catch {
+          return false
+        }
+
+        if (!isValid(transactionDate)) {
+          return false
+        }
 
         if (diffInDays <= 31) {
           return isSameDay(transactionDate, intervalDate)

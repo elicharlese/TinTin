@@ -119,7 +119,7 @@ export default function DownloadsPage() {
                   <span>Ready to use</span>
                 </div>
                 <Button asChild className="w-full">
-                  <Link href="/app">
+                  <Link href="/dashboard">
                     <ArrowRight className="mr-2 h-4 w-4" />
                     Launch Web App
                   </Link>

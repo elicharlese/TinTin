@@ -23,6 +23,7 @@ export function Header() {
   const router = useRouter()
   const isMobile = useIsMobile()
   const { user, walletAuthHeaders, ensureWalletAuth } = useAuth()
+  const [isMounted, setIsMounted] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
   const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null)
   const { query, results, isSearching: isSearchingResults, setQuery, clearSearch, search } = useSearchStore()
@@ -54,6 +55,10 @@ export function Header() {
       const next = [term.trim(), ...prev.filter((entry) => entry.trim() !== term.trim())]
       return next.slice(0, 6)
     })
+  }, [])
+
+  useEffect(() => {
+    setIsMounted(true)
   }, [])
 
   useEffect(() => {
@@ -215,10 +220,14 @@ export function Header() {
     { label: "Goals", value: "goal" },
   ]
 
+  if (!isMounted) {
+    return null
+  }
+
   return (
     <header
       className={cn(
-        "sticky top-0 z-[9999] flex h-12 w-full items-center justify-between bg-sidebar text-sidebar-foreground px-3 pt-[3px] md:px-5 transition-colors",
+        "sticky top-0 z-30 flex h-12 w-full items-center justify-between bg-sidebar text-sidebar-foreground px-3 pt-[3px] md:px-5 transition-colors",
         !isSearching && "backdrop-blur-xl",
       )}
     >

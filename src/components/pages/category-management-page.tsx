@@ -137,7 +137,7 @@ export function CategoryManagementPage() {
                       {topLevelCategories.map((category) => (
                         <div
                           key={category.id}
-                          className="p-4 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                          className="p-[5px] border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
                           onClick={() => setSelectedCategory(category.id)}
                         >
                           <div className="flex items-center gap-2 mb-2">
@@ -177,7 +177,7 @@ export function CategoryManagementPage() {
                         .map((category) => (
                           <div
                             key={category.id}
-                            className="p-4 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                            className="p-[5px] border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
                             onClick={() => setSelectedCategory(category.id)}
                           >
                             <div className="flex items-center gap-2 mb-2">
@@ -207,7 +207,7 @@ export function CategoryManagementPage() {
                         .map((category) => (
                           <div
                             key={category.id}
-                            className="p-4 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                            className="p-[5px] border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
                             onClick={() => setSelectedCategory(category.id)}
                           >
                             <div className="flex items-center gap-2 mb-2">

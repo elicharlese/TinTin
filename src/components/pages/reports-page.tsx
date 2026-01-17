@@ -20,14 +20,13 @@ import {
 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { DataFlowProgress } from "@/components/ui/progress"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { CashFlowPage } from "@/components/pages/cash-flow-page"
 
 const getTableSx = () => ({
@@ -65,11 +64,17 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
 const formatCurrency = (value: number) => currencyFormatter.format(value)
 
 function ReportsContent() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const view = searchParams.get("view") || "reports"
 
-  const [activeTab, setActiveTab] = useState("data-gathering")
+  const featureSections = [
+    { id: "data-gathering", label: "Data Gathering", icon: Database },
+    { id: "processing", label: "Processing", icon: Settings },
+    { id: "templates", label: "Templates", icon: FileText },
+    { id: "filters", label: "Filters", icon: Filter },
+    { id: "automation", label: "Automation", icon: Clock },
+    { id: "delivery", label: "Delivery", icon: Send },
+  ]
 
   // Data gathering state
   const [dataSource, setDataSource] = useState<string>("")
@@ -95,10 +100,6 @@ function ReportsContent() {
   const [importProgress, setImportProgress] = useState({ progress: 0, dataProcessed: 0, status: 'idle' as 'idle' | 'active' | 'completed' | 'error', message: '' })
   const [processingProgress, setProcessingProgress] = useState({ progress: 0, dataProcessed: 0, status: 'idle' as 'idle' | 'active' | 'completed' | 'error', message: '' })
   const [exportProgress, setExportProgress] = useState({ progress: 0, dataProcessed: 0, status: 'idle' as 'idle' | 'active' | 'completed' | 'error', message: '' })
-
-  const handleViewChange = (value: string) => {
-    router.push(`/reports?view=${value}`, { scroll: false })
-  }
 
   // API handlers for data gathering
   const handleDataImport = async () => {
@@ -313,66 +314,27 @@ function ReportsContent() {
   if (view === "cash-flow") {
     return (
       <div className="space-y-4">
-        <CashFlowPage
-          viewToggle={
-            <Tabs value={view} onValueChange={handleViewChange} className="w-full sm:w-auto">
-              <TabsList className="grid w-full grid-cols-2 sm:w-[300px]">
-                <TabsTrigger value="cash-flow">Cash Flow</TabsTrigger>
-                <TabsTrigger value="reports">Reports</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          }
-        />
+        <CashFlowPage />
       </div>
     )
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-6 text-foreground">
-      <div className="space-y-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">PDF Reports Generator</h1>
-            <p className="text-muted-foreground">Streamlined data-centric interface for professional PDF report generation</p>
-          </div>
-          <Tabs value={view} onValueChange={handleViewChange} className="w-full md:w-auto">
-            <TabsList className="grid w-full grid-cols-2 md:w-[320px]">
-              <TabsTrigger value="cash-flow">Cash Flow</TabsTrigger>
-              <TabsTrigger value="reports">PDF Reports</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+    <div className="p-4 sm:p-6 space-y-10 text-foreground">
+      <div className="space-y-2">
+        <h1 className="text-2xl font-bold">PDF Reports Generator</h1>
+        <p className="text-muted-foreground">Streamlined data-centric interface for professional PDF report generation</p>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 gap-2 sm:grid-cols-6 sm:w-auto">
-          <TabsTrigger value="data-gathering" className="gap-2">
-            <Database className="h-4 w-4" />
-            Data Gathering
-          </TabsTrigger>
-          <TabsTrigger value="processing" className="gap-2">
-            <Settings className="h-4 w-4" />
-            Processing
-          </TabsTrigger>
-          <TabsTrigger value="templates" className="gap-2">
-            <FileText className="h-4 w-4" />
-            Templates
-          </TabsTrigger>
-          <TabsTrigger value="filters" className="gap-2">
-            <Filter className="h-4 w-4" />
-            Filters
-          </TabsTrigger>
-          <TabsTrigger value="automation" className="gap-2">
-            <Clock className="h-4 w-4" />
-            Automation
-          </TabsTrigger>
-          <TabsTrigger value="delivery" className="gap-2">
-            <Send className="h-4 w-4" />
-            Delivery
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="data-gathering" className="pt-4">
+      <div className="space-y-12">
+        <section id="data-gathering" className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Database className="h-5 w-5 text-primary" />
+            <div>
+              <h2 className="text-xl font-semibold">Data Gathering</h2>
+              <p className="text-sm text-muted-foreground">Import from databases, APIs, CSV/Excel, or manual JSON.</p>
+            </div>
+          </div>
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
@@ -522,9 +484,16 @@ function ReportsContent() {
               </CardContent>
             </Card>
           </div>
-        </TabsContent>
+        </section>
 
-        <TabsContent value="processing" className="pt-4">
+        <section id="processing" className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Settings className="h-5 w-5 text-primary" />
+            <div>
+              <h2 className="text-xl font-semibold">Processing</h2>
+              <p className="text-sm text-muted-foreground">Transform, clean, and preview processed datasets.</p>
+            </div>
+          </div>
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
@@ -639,9 +608,16 @@ function ReportsContent() {
               </CardContent>
             </Card>
           </div>
-        </TabsContent>
+        </section>
 
-        <TabsContent value="templates" className="pt-4">
+        <section id="templates" className="space-y-4">
+          <div className="flex items-center gap-3">
+            <FileText className="h-5 w-5 text-primary" />
+            <div>
+              <h2 className="text-xl font-semibold">Templates</h2>
+              <p className="text-sm text-muted-foreground">Select curated layouts or craft bespoke templates.</p>
+            </div>
+          </div>
           <div className="grid gap-6 md:grid-cols-3">
             <Card className="md:col-span-2">
               <CardHeader>
@@ -760,9 +736,16 @@ function ReportsContent() {
               </CardContent>
             </Card>
           </div>
-        </TabsContent>
+        </section>
 
-        <TabsContent value="filters" className="pt-4">
+        <section id="filters" className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Filter className="h-5 w-5 text-primary" />
+            <div>
+              <h2 className="text-xl font-semibold">Filters</h2>
+              <p className="text-sm text-muted-foreground">Refine source data with advanced conditions.</p>
+            </div>
+          </div>
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
@@ -884,9 +867,16 @@ function ReportsContent() {
               </CardContent>
             </Card>
           </div>
-        </TabsContent>
+        </section>
 
-        <TabsContent value="automation" className="pt-4">
+        <section id="automation" className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Clock className="h-5 w-5 text-primary" />
+            <div>
+              <h2 className="text-xl font-semibold">Automation</h2>
+              <p className="text-sm text-muted-foreground">Schedule recurring reports and trigger-based deliveries.</p>
+            </div>
+          </div>
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
@@ -984,9 +974,16 @@ function ReportsContent() {
               </CardContent>
             </Card>
           </div>
-        </TabsContent>
+        </section>
 
-        <TabsContent value="delivery" className="pt-4">
+        <section id="delivery" className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Send className="h-5 w-5 text-primary" />
+            <div>
+              <h2 className="text-xl font-semibold">Delivery</h2>
+              <p className="text-sm text-muted-foreground">Generate branded PDFs and distribute across channels.</p>
+            </div>
+          </div>
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
@@ -1109,8 +1106,8 @@ function ReportsContent() {
               </CardContent>
             </Card>
           </div>
-        </TabsContent>
-      </Tabs>
+        </section>
+      </div>
     </div>
   )
 }

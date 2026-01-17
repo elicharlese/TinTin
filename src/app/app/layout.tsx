@@ -1,17 +1,7 @@
-import type React from "react"
-import type { Metadata } from "next"
-import ClientAppLayout from "./ClientAppLayout"
+import type { ReactNode } from "react"
 
-export const metadata: Metadata = {
-  title: "Dashboard",
-  description: "Your TinTin dashboard for tracking balances, spending, investments, and recent activity at a glance.",
+import AppLayout from "@/components/app-layout"
+
+export default function AnalysisAppLayout({ children }: { children: ReactNode }) {
+  return <AppLayout>{children}</AppLayout>
 }
-
-export default function AppLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  return <ClientAppLayout>{children}</ClientAppLayout>
-}
-

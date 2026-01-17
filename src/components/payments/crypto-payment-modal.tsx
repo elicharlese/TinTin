@@ -37,6 +37,24 @@ export function CryptoPaymentModal({
   const [transactionSignature, setTransactionSignature] = useState<string | null>(null)
   const [balance, setBalance] = useState<number | null>(null)
 
+  const walletVendors = [
+    {
+      name: "Solflare",
+      description: "Buy SOL with the Solflare wallet",
+      url: "https://solflare.com/download"
+    },
+    {
+      name: "Phantom",
+      description: "Purchase through Phantom in a few taps",
+      url: "https://phantom.app/download"
+    },
+    {
+      name: "MetaMask",
+      description: "Use MetaMask + Solana bridge",
+      url: "https://portfolio.metamask.io/buy"
+    }
+  ]
+
   useEffect(() => {
     if (publicKey && isOpen) {
       connection.getBalance(publicKey).then(balance => {
@@ -175,6 +193,31 @@ export function CryptoPaymentModal({
                 >
                   <Copy className="h-3 w-3" />
                 </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Wallet Purchase Prompts */}
+          <Card>
+            <CardContent className="px-5 py-5 space-y-3">
+              <div>
+                <div className="text-sm font-medium">Purchase via wallet</div>
+                <p className="text-xs text-muted-foreground">
+                  Prefer a guided buy flow? Choose a wallet to finish your SOL purchase directly.
+                </p>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {walletVendors.map((vendor) => (
+                  <Button
+                    key={vendor.name}
+                    variant="outline"
+                    className="w-full flex-col items-start h-auto"
+                    onClick={() => window.open(vendor.url, "_blank", "noopener,noreferrer")}
+                  >
+                    <span className="text-sm font-semibold">{vendor.name}</span>
+                    <span className="text-xs text-muted-foreground leading-tight">{vendor.description}</span>
+                  </Button>
+                ))}
               </div>
             </CardContent>
           </Card>

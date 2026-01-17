@@ -23,12 +23,16 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Search, Filter, Plus, Edit, Trash2 } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 export interface KanbanColumn<T = any> {
   id: string
   title: string
   color?: string
   icon?: React.ComponentType<any>
+  description?: string
+  accent?: string
+  badgeClass?: string
   items: T[]
 }
 
@@ -70,14 +74,35 @@ function DroppableColumn<T extends KanbanItem>({
   const { setNodeRef } = useDroppable({ id: column.id })
 
   return (
-    <div className={`rounded-2xl border-2 p-4 min-h-[500px] ${column.color || 'bg-muted/20 border-border'}`}>
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          {column.icon && <column.icon className="h-5 w-5" />}
-          <h3 className="font-semibold">{column.title}</h3>
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-3xl border border-border/30 bg-card/70 p-5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02)] backdrop-blur",
+        column.color || "bg-gradient-to-b from-background/70 to-background/40"
+      )}
+    >
+      {column.accent && (
+        <div className={cn("pointer-events-none absolute inset-2 rounded-2xl opacity-60 blur-3xl", column.accent)} />
+      )}
+      <div className="relative z-10 mb-4 flex items-center justify-between">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            {column.icon && <column.icon className="h-5 w-5 text-primary" />}
+            <span>{column.title}</span>
+          </div>
+          {column.description && (
+            <p className="text-xs text-muted-foreground/80">{column.description}</p>
+          )}
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="secondary">{column.items.length}</Badge>
+          <Badge
+            variant="secondary"
+            className={cn(
+              "rounded-full border border-border/40 bg-background/80 px-3 py-1 text-[11px] font-semibold tracking-wide uppercase",
+              column.badgeClass
+            )}
+          >
+            {column.items.length}
+          </Badge>
           {onAddItem && (
             <Button
               variant="ghost"
@@ -90,7 +115,7 @@ function DroppableColumn<T extends KanbanItem>({
           )}
         </div>
       </div>
-      <div ref={setNodeRef} className="space-y-3">
+      <div ref={setNodeRef} className="relative z-10 space-y-3">
         {children}
       </div>
     </div>

@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -184,15 +184,20 @@ export function PropertiesPage() {
     }
   }
 
-  const getStatusColor = (status: PropertyHealthStatus) => {
-    switch (status) {
-      case "healthy":
-        return "bg-green-100 text-green-800 hover:bg-green-200"
-      case "needs-attention":
-        return "bg-yellow-100 text-yellow-800 hover:bg-yellow-200"
-      case "critical":
-        return "bg-red-100 text-red-800 hover:bg-red-200"
-    }
+  const statusTokens: Record<PropertyHealthStatus, { label: string; className: string }> = {
+    healthy: { label: "healthy", className: "status-pill status-pill--healthy" },
+    "needs-attention": { label: "needs attention", className: "status-pill status-pill--warning" },
+    critical: { label: "critical", className: "status-pill status-pill--critical" },
+  }
+
+  const renderStatusTag = (status: PropertyHealthStatus) => {
+    const token = statusTokens[status]
+    return (
+      <span className={token.className}>
+        <span className="status-pill__dot" aria-hidden />
+        {token.label}
+      </span>
+    )
   }
 
   const moveProperty = (propertyId: string, newStatus: PropertyHealthStatus) => {
@@ -276,36 +281,44 @@ export function PropertiesPage() {
     setIsFormOpen(false)
   }
 
+  const columns = useMemo<{ key: PropertyHealthStatus; title: string; description: string }[]>(
+    () => [
+      { key: "healthy", title: "Healthy", description: "Properties in good condition" },
+      { key: "needs-attention", title: "Needs Attention", description: "Properties requiring maintenance" },
+      { key: "critical", title: "Critical", description: "Properties needing immediate action" },
+    ],
+    [],
+  )
+
   const columnProperties = useMemo(
     () =>
       columns.map((column) => ({
         ...column,
         items: properties.filter((property) => property.status === column.key),
       })),
-    [properties],
+    [properties, columns],
   )
-
-  const columns: { key: PropertyHealthStatus; title: string; description: string }[] = [
-    { key: "healthy", title: "Healthy", description: "Properties in good condition" },
-    { key: "needs-attention", title: "Needs Attention", description: "Properties requiring maintenance" },
-    { key: "critical", title: "Critical", description: "Properties needing immediate action" },
-  ]
 
   return (
     <div className="flex-1 space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h2 className="text-3xl font-bold tracking-tight">Properties</h2>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>Condensed view</span>
-            <Switch checked={condensedView} onCheckedChange={setCondensedView} />
+      <header className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight">Properties</h2>
+            <p className="text-sm text-muted-foreground">Track health, contacts, and legal docs for every asset.</p>
+          </div>
+          <div className="flex flex-col items-end gap-3">
+            <Button className="gap-2" onClick={openAddProperty}>
+              <Plus className="h-4 w-4" />
+              Add Property
+            </Button>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span>Condensed view</span>
+              <Switch checked={condensedView} onCheckedChange={setCondensedView} />
+            </div>
           </div>
         </div>
-        <Button className="gap-2" onClick={openAddProperty}>
-          <Plus className="h-4 w-4" />
-          Add Property
-        </Button>
-      </div>
+      </header>
 
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList>
@@ -325,7 +338,7 @@ export function PropertiesPage() {
                   <CardDescription>{column.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ScrollArea className="h-96">
+                  <ScrollArea className="h-96 scrollarea-hide-scrollbar">
                     <div className="space-y-3">
                       {column.items.map((property) => (
                         <Card key={property.id} className="border border-border/40">
@@ -335,10 +348,8 @@ export function PropertiesPage() {
                                 <CardTitle className="text-sm font-medium">{property.name}</CardTitle>
                                 <CardDescription className="text-xs">{property.address}</CardDescription>
                               </div>
-                              <div className="flex items-center gap-1">
-                                <Badge className={getStatusColor(property.status)}>
-                                  {property.status.replace("-", " ")}
-                                </Badge>
+                              <div className="flex items-center gap-2">
+                                {renderStatusTag(property.status)}
                                 <Button variant="ghost" size="icon" onClick={() => openEditProperty(property)}>
                                   <Pencil className="h-4 w-4" />
                                 </Button>

@@ -134,7 +134,7 @@ export default function HeroSection() {
           size="lg"
           className="pixel-button pixel-crisp text-lg px-8 py-6 rounded-lg font-mono tracking-wide shadow-lg shadow-primary/20 transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 text-white"
           onClick={() => {
-            router.push("/app")
+            router.push("/dashboard")
             setVisible(true)
           }}
         >
