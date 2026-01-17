@@ -146,8 +146,8 @@ export default function AppDashboard() {
   const monthlySpending = useMemo(() => {
     return transactions.reduce((sum, transaction) => {
       const date = new Date(transaction.date)
-      if (transaction.amount < 0 && date >= monthRange.start && date <= monthRange.end) {
-        return sum + Math.abs(transaction.amount)
+      if (date >= monthRange.start && date <= monthRange.end) {
+        return sum + transaction.amount
       }
       return sum
     }, 0)

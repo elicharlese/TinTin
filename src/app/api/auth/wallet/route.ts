@@ -20,7 +20,9 @@ export async function POST(request: NextRequest) {
   try {
     const { walletAddress, message, signature } = await request.json()
 
-    if (!walletAddress || !message || !signature) {
+    const normalizedWalletAddress = String(walletAddress ?? "").replace(/[\s\u200B-\u200D\uFEFF]/g, "")
+
+    if (!normalizedWalletAddress || !message || !signature) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
@@ -28,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Verify the signature
-    const publicKey = new PublicKey(walletAddress)
+    const publicKey = new PublicKey(normalizedWalletAddress)
     const messageBytes = new TextEncoder().encode(message)
     const signatureBytes = new Uint8Array(signature)
 
@@ -45,30 +47,33 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check for free Pro wallets
-    const freeProWallets = ['CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7']
-    const isFreePro = freeProWallets.includes(walletAddress)
+    // Check for wallets that should automatically receive TinTin plan access
+    const tinTinPlanWallets = [
+      "CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7",
+      "CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7i",
+    ]
+    const hasTinTinAccess = tinTinPlanWallets.includes(normalizedWalletAddress)
 
     if (!isSupabaseConfigured) {
       const now = new Date().toISOString()
-      const existing = fallbackUsers.get(walletAddress)
+      const existing = fallbackUsers.get(normalizedWalletAddress)
       if (existing) {
         existing.last_login = now
-        fallbackUsers.set(walletAddress, existing)
+        fallbackUsers.set(normalizedWalletAddress, existing)
         return NextResponse.json(existing, { status: 200 })
       }
 
       const user: WalletUser = {
         id: crypto.randomUUID(),
-        email: `${walletAddress.slice(0, 8)}@tintin.app`,
-        wallet_address: walletAddress,
-        name: `User ${walletAddress.slice(0, 4)}...${walletAddress.slice(-4)}`,
-        plan: isFreePro ? "Pro" : "Free",
+        email: `${normalizedWalletAddress.slice(0, 8)}@tintin.app`,
+        wallet_address: normalizedWalletAddress,
+        name: `User ${normalizedWalletAddress.slice(0, 4)}...${normalizedWalletAddress.slice(-4)}`,
+        plan: hasTinTinAccess ? "TinTin" : "Free",
         last_login: now,
         has_onboarded: false,
         profile_complete_percentage: 0,
       }
-      fallbackUsers.set(walletAddress, user)
+      fallbackUsers.set(normalizedWalletAddress, user)
       return NextResponse.json(user, { status: 200 })
     }
 
@@ -76,7 +81,7 @@ export async function POST(request: NextRequest) {
     let { data: existingUser, error: fetchError } = await supabaseAdmin()
       .from('users')
       .select('*')
-      .eq('wallet_address', walletAddress)
+      .eq('wallet_address', normalizedWalletAddress)
       .single()
 
     if (fetchError && fetchError.code !== 'PGRST116') { // PGRST116 is "not found"
@@ -90,10 +95,10 @@ export async function POST(request: NextRequest) {
     let user
 
     if (existingUser) {
-      // Update last login and plan if eligible for free Pro
+      // Update last login and plan if eligible for TinTin access
       const updateData: any = { last_login: new Date().toISOString() }
-      if (isFreePro && existingUser.plan !== 'Pro') {
-        updateData.plan = 'Pro'
+      if (hasTinTinAccess && existingUser.plan !== "TinTin") {
+        updateData.plan = "TinTin"
       }
 
       const { data: updatedUser, error: updateError } = await supabaseAdmin()
@@ -115,17 +120,17 @@ export async function POST(request: NextRequest) {
     } else {
       // Create new user with wallet address
       const userId = crypto.randomUUID()
-      const userEmail = `${walletAddress.slice(0, 8)}@tintin.app`
-      const userName = `User ${walletAddress.slice(0, 4)}...${walletAddress.slice(-4)}`
+      const userEmail = `${normalizedWalletAddress.slice(0, 8)}@tintin.app`
+      const userName = `User ${normalizedWalletAddress.slice(0, 4)}...${normalizedWalletAddress.slice(-4)}`
 
       const { data: newUser, error: createError } = await supabaseAdmin()
         .from('users')
         .insert({
           id: userId,
           email: userEmail,
-          wallet_address: walletAddress,
+          wallet_address: normalizedWalletAddress,
           name: userName,
-          plan: isFreePro ? 'Pro' : 'Free',
+          plan: hasTinTinAccess ? "TinTin" : "Free",
           last_login: new Date().toISOString(),
           has_onboarded: false,
           profile_complete_percentage: 0

@@ -1,15 +1,108 @@
 "use client"
 
-import React from "react"
+import React, { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Check } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useWalletModal } from "@solana/wallet-adapter-react-ui"
+import { useAuth } from "@/hooks/use-auth"
+import { CryptoPaymentModal } from "@/components/payments/crypto-payment-modal"
+import { useToast } from "@/hooks/use-toast"
 
 export default function PricingSection() {
   const router = useRouter()
   const { setVisible } = useWalletModal()
+  const { user, updateUser } = useAuth()
+  const { toast } = useToast()
+
+  const [paymentModal, setPaymentModal] = useState<{
+    isOpen: boolean
+    plan: 'family' | 'corporate' | 'tintin' | null
+    config: any
+  }>({
+    isOpen: false,
+    plan: null,
+    config: null
+  })
+
+  const handlePlanPurchase = async (plan: 'family' | 'corporate' | 'tintin') => {
+    if (!user) {
+      setVisible(true)
+      return
+    }
+
+    try {
+      // Fetch plan configuration
+      const endpoint = plan === 'family' ? '/api/billing/family/config' :
+                      plan === 'corporate' ? '/api/billing/corporate/config' :
+                      '/api/billing/tintin/config'
+
+      const response = await fetch(endpoint)
+      const config = await response.json()
+
+      if (!config.success) {
+        toast({
+          title: "Configuration Error",
+          description: config.error || "Unable to load payment configuration",
+          variant: "destructive"
+        })
+        return
+      }
+
+      setPaymentModal({
+        isOpen: true,
+        plan,
+        config: config.data
+      })
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to load payment configuration",
+        variant: "destructive"
+      })
+    }
+  }
+
+  const handlePaymentSuccess = async (signature: string) => {
+    if (!user || !paymentModal.plan) return
+
+    try {
+      // Confirm payment with backend
+      const endpoint = paymentModal.plan === 'family' ? '/api/billing/family/confirm' :
+                      paymentModal.plan === 'corporate' ? '/api/billing/corporate/confirm' :
+                      '/api/billing/tintin/confirm'
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          signature,
+          userId: user.id
+        })
+      })
+
+      const result = await response.json()
+
+      if (result.success) {
+        // Update user plan locally
+        updateUser({ plan: result.plan })
+        setPaymentModal({ isOpen: false, plan: null, config: null })
+      } else {
+        toast({
+          title: "Payment Verification Failed",
+          description: result.error || "Unable to verify payment",
+          variant: "destructive"
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to confirm payment",
+        variant: "destructive"
+      })
+    }
+  }
 
   return (
     <div className="container mx-auto px-4 py-20 md:py-24">
@@ -53,10 +146,7 @@ export default function PricingSection() {
           <Button
             variant="outline"
             className="w-full mt-auto"
-            onClick={() => {
-              router.push("/app")
-              setVisible(true)
-            }}
+            onClick={() => handlePlanPurchase('family')}
           >
             Start Family Plan
           </Button>
@@ -95,10 +185,7 @@ export default function PricingSection() {
 
           <Button
             className="w-full mt-auto"
-            onClick={() => {
-              router.push("/app")
-              setVisible(true)
-            }}
+            onClick={() => handlePlanPurchase('corporate')}
           >
             Start Corporate Plan
           </Button>
@@ -143,15 +230,25 @@ export default function PricingSection() {
 
           <Button
             className="w-full mt-auto"
-            onClick={() => {
-              router.push("/app")
-              setVisible(true)
-            }}
+            onClick={() => handlePlanPurchase('tintin')}
           >
             Start TinTin Plan
           </Button>
         </div>
       </div>
+
+      {/* Crypto Payment Modal */}
+      {paymentModal.config && (
+        <CryptoPaymentModal
+          isOpen={paymentModal.isOpen}
+          onClose={() => setPaymentModal({ isOpen: false, plan: null, config: null })}
+          planName={paymentModal.config.planName}
+          planPrice={paymentModal.config.priceUSD}
+          treasuryAddress={paymentModal.config.treasuryAddress}
+          requiredLamports={paymentModal.config.priceLamports}
+          onPaymentSuccess={handlePaymentSuccess}
+        />
+      )}
     </div>
   )
 }

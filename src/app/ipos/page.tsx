@@ -1,7 +1,7 @@
 "use client"
 
 import AppLayout from "@/components/app-layout"
-import { IposPage } from "@/components/ipos-page"
+import { IposPage } from "@/components/pages/ipos-page"
 import { ProRequired } from "@/components/pro-required"
 
 export default function Ipos() {

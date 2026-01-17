@@ -140,48 +140,7 @@ const sampleFactors: CreditFactor[] = [
   },
 ]
 
-const sampleAccounts: CreditAccount[] = [
-  {
-    id: "1",
-    name: "Chase Freedom",
-    type: "credit_card",
-    balance: 2500,
-    creditLimit: 5000,
-    utilization: 50,
-    openDate: "2018-05-01",
-    paymentStatus: "current",
-    lastReported: "2023-03-10",
-  },
-  {
-    id: "2",
-    name: "Bank of America Cash Rewards",
-    type: "credit_card",
-    balance: 1200,
-    creditLimit: 4000,
-    utilization: 30,
-    openDate: "2020-02-15",
-    paymentStatus: "current",
-    lastReported: "2023-03-05",
-  },
-  {
-    id: "3",
-    name: "Student Loan",
-    type: "student_loan",
-    balance: 15000,
-    openDate: "2015-09-01",
-    paymentStatus: "current",
-    lastReported: "2023-03-01",
-  },
-  {
-    id: "4",
-    name: "Auto Loan",
-    type: "auto_loan",
-    balance: 8500,
-    openDate: "2021-11-01",
-    paymentStatus: "current",
-    lastReported: "2023-03-08",
-  },
-]
+const sampleAccounts: CreditAccount[] = []
 
 const sampleActivities: CreditActivity[] = [
   {

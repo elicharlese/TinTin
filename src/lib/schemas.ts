@@ -5,7 +5,7 @@ export const TransactionSchema = z.object({
   id: z.string().uuid().optional(),
   description: z.string().min(1).max(255),
   amount: z.number(),
-  date: z.string().datetime(),
+  date: z.string().datetime().optional(),
   accountId: z.string().uuid(),
   categoryId: z.string().uuid(),
   tags: z.array(z.string().uuid()).optional(),
@@ -186,7 +186,12 @@ export const FamilyMemberSchema = z.object({
   updatedAt: z.string().datetime().optional(),
 })
 
-export const CreateFamilyMemberSchema = FamilyMemberSchema.omit({ id: true, createdAt: true, updatedAt: true })
+export const CreateFamilyMemberSchema = FamilyMemberSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  userId: true,
+})
 export const UpdateFamilyMemberSchema = FamilyMemberSchema.partial().omit({ id: true, userId: true })
 
 // Family Group schemas

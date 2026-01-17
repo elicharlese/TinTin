@@ -1,6 +1,6 @@
 "use client"
 
-import { HelpPage } from "@/components/help-page"
+import { HelpPage } from "@/components/pages/help-page"
 
 export default function Help() {
   return (

@@ -10,10 +10,13 @@ import {
   BarChart as BarChartIcon,
   Business as BusinessIcon,
   CalendarMonth as CalendarIcon,
+  Autorenew as AutorenewIcon,
+  Campaign as CampaignIcon,
   Close as CloseIcon,
   CloudUpload as CloudUploadIcon,
   ContentCopy as ContentCopyIcon,
   CreditCard as CreditCardIcon,
+  CreditScore as CreditScoreIcon,
   CurrencyBitcoin as CurrencyBitcoinIcon,
   MenuBook as MenuBookIcon,
   Dashboard as DashboardIcon,
@@ -24,14 +27,19 @@ import {
   FilterAlt as FilterAltIcon,
   Folder as FolderIcon,
   Groups as GroupsIcon,
+  People as PeopleIcon,
   HelpOutline as HelpOutlineIcon,
+  HomeWork as HomeWorkIcon,
   InsertDriveFile as InsertDriveFileIcon,
   LocalOffer as LocalOfferIcon,
+  Label as LabelIcon,
   MoreHoriz as MoreHorizIcon,
   Notifications as NotificationsIcon,
   OpenInNew as OpenInNewIcon,
   Person as PersonIcon,
   PieChart as PieChartIcon,
+  ReceiptLong as ReceiptLongIcon,
+  Wallet as WalletSimpleIcon,
   Public as PublicIcon,
   Search as SearchIcon,
   Settings as SettingsIcon,
@@ -45,60 +53,22 @@ import {
   Visibility as VisibilityIcon,
 } from "@mui/icons-material"
 
-export type IconName =
-  | "Add"
-  | "AccountBalanceWallet"
-  | "AttachMoney"
-  | "BarChart"
-  | "Business"
-  | "Calendar"
-  | "Close"
-  | "CloudUpload"
-  | "Description"
-  | "Folder"
-  | "Groups"
-  | "InsertDriveFile"
-  | "MoreHoriz"
-  | "Notifications"
-  | "OpenInNew"
-  | "Person"
-  | "PieChart"
-  | "Public"
-  | "Search"
-  | "Settings"
-  | "Share"
-  | "ShowChart"
-  | "Slideshow"
-  | "SwapVert"
-  | "Target"
-  | "TrendingDown"
-  | "TrendingUp"
-  | "Visibility"
-  | "ContentCopy"
-  | "CreditCard"
-  | "CurrencyBitcoin"
-  | "MenuBook"
-  | "Dashboard"
-  | "Delete"
-  | "Download"
-  | "Edit"
-  | "FilterAlt"
-  | "HelpOutline"
-  | "LocalOffer"
-
 type IconComponent = ComponentType<{ className?: string; sx?: SxProps<Theme> }>
 
-const ICONS: Record<IconName, IconComponent> = {
+const ICONS = {
   Add: AddIcon,
   AccountBalanceWallet: WalletIcon,
   AttachMoney: AttachMoneyIcon,
   BarChart: BarChartIcon,
   Business: BusinessIcon,
+  Campaign: CampaignIcon,
   Calendar: CalendarIcon,
+  Autorenew: AutorenewIcon,
   CloudUpload: CloudUploadIcon,
   Close: CloseIcon,
   ContentCopy: ContentCopyIcon,
   CreditCard: CreditCardIcon,
+  CreditScore: CreditScoreIcon,
   CurrencyBitcoin: CurrencyBitcoinIcon,
   MenuBook: MenuBookIcon,
   Dashboard: DashboardIcon,
@@ -110,13 +80,18 @@ const ICONS: Record<IconName, IconComponent> = {
   Folder: FolderIcon,
   Groups: GroupsIcon,
   HelpOutline: HelpOutlineIcon,
+  HomeWork: HomeWorkIcon,
   InsertDriveFile: InsertDriveFileIcon,
   LocalOffer: LocalOfferIcon,
+  Label: LabelIcon,
   MoreHoriz: MoreHorizIcon,
   Notifications: NotificationsIcon,
   OpenInNew: OpenInNewIcon,
+  People: PeopleIcon,
   Person: PersonIcon,
   PieChart: PieChartIcon,
+  ReceiptLong: ReceiptLongIcon,
+  Wallet: WalletSimpleIcon,
   Public: PublicIcon,
   Search: SearchIcon,
   Settings: SettingsIcon,
@@ -128,7 +103,9 @@ const ICONS: Record<IconName, IconComponent> = {
   TrendingDown: TrendingDownIcon,
   TrendingUp: TrendingUpIcon,
   Visibility: VisibilityIcon,
-}
+} satisfies Record<string, IconComponent>
+
+export type IconName = keyof typeof ICONS
 
 type IconProps = {
   name: IconName
@@ -139,6 +116,13 @@ type IconProps = {
 
 export function Icon({ name, className, size = 16, sx }: IconProps) {
   const Component = ICONS[name]
+
+  if (!Component) {
+    if (process.env.NODE_ENV !== "production") {
+      console.error(`Icon "${name}" is not registered in ICONS map.`)
+    }
+    return null
+  }
 
   return <Component className={className} sx={{ fontSize: size, ...sx }} />
 }

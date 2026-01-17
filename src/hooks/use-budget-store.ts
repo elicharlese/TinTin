@@ -33,7 +33,7 @@ export interface Account {
 
 export interface Transaction {
   id: string
-  date: string
+  date?: string
   description: string
   amount: number
   categoryId: string
@@ -76,13 +76,122 @@ export interface Budget {
 }
 
 export interface UserSettings {
+  // General
   currency: string
   dateFormat: string
-  theme: "light" | "dark" | "system"
+  timezone: string
+  language: string
   defaultAccount: string | null
   defaultView: "transactions" | "dashboard" | "reports"
+
+  // Display
+  theme: "light" | "dark" | "system"
+  fontSize: "small" | "medium" | "large"
+  compactMode: boolean
+  sidebarCollapsed: boolean
+  animationsEnabled: boolean
   hideZeroTransactions: boolean
   showRunningBalance: boolean
+
+  // Accessibility
+  highContrast: boolean
+  reducedMotion: boolean
+  screenReaderOptimized: boolean
+  keyboardNavigation: boolean
+
+  // Notifications
+  emailNotifications: boolean
+  pushNotifications: boolean
+  budgetAlerts: boolean
+  transactionAlerts: boolean
+  alertThresholds: {
+    budgetWarning: number // percentage
+    budgetCritical: number // percentage
+    lowBalance: number // amount
+  }
+
+  // Privacy
+  analyticsEnabled: boolean
+  dataSharing: boolean
+  cookieConsent: boolean
+
+  // Security
+  sessionTimeout: number // minutes
+  twoFactorEnabled: boolean
+
+  // Integrations
+  integrations: {
+    monarch: {
+      enabled: boolean
+      autoSync: boolean
+      syncFrequency: "manual" | "hourly" | "daily" | "weekly"
+    }
+    automation: {
+      enabled: boolean
+      rules: boolean
+    }
+  }
+
+  // Budget
+  budgetSettings: {
+    defaultPeriod: "monthly" | "quarterly" | "yearly"
+    autoCarryover: boolean
+    showProgressBars: boolean
+    alertOnOverspend: boolean
+  }
+
+  // Transactions
+  transactionSettings: {
+    defaultCategory: string | null
+    autoCategorization: boolean
+    duplicateDetection: boolean
+    requireNotes: boolean
+    defaultTags: string[]
+  }
+
+  // Reports
+  reportSettings: {
+    defaultDateRange: "last7days" | "last30days" | "last3months" | "last6months" | "lastyear" | "custom"
+    chartType: "bar" | "line" | "pie" | "area"
+    showTrends: boolean
+    exportFormat: "pdf" | "csv" | "xlsx"
+  }
+
+  // Charts
+  chartSettings: {
+    defaultColors: string[]
+    animations: boolean
+    gridLines: boolean
+    legend: boolean
+    tooltips: boolean
+  }
+
+  // Performance
+  performanceSettings: {
+    autoSave: boolean
+    autoSaveInterval: number // seconds
+    cacheEnabled: boolean
+    dataRetention: number // days
+  }
+
+  // Backup
+  backupSettings: {
+    autoBackup: boolean
+    backupFrequency: "daily" | "weekly" | "monthly"
+    retentionPeriod: number // days
+    cloudBackup: boolean
+  }
+
+  // Family/Corporate
+  multiUserSettings: {
+    role: "admin" | "member" | "viewer"
+    permissions: {
+      canEditTransactions: boolean
+      canEditBudgets: boolean
+      canViewReports: boolean
+      canManageUsers: boolean
+    }
+  }
 }
 
 export interface TransactionFiltersState {

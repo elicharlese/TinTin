@@ -182,12 +182,15 @@ export function BottomQuickNav() {
   return (
     <TooltipProvider delayDuration={80}>
       <Sheet open={activePanel !== null} onOpenChange={(open) => (!open ? setActivePanel(null) : undefined)}>
-        <div className="fixed inset-x-0 bottom-0 z-[60]">
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background/80 to-transparent" />
-          <div className="pointer-events-auto w-full pb-[env(safe-area-inset-bottom)]">
+        <div className="fixed inset-x-0 bottom-0 z-[6]" style={{ pointerEvents: activePanel ? "auto" : "none" }}>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-background/80 to-transparent" />
+          <div
+            className="pointer-events-auto w-full"
+            style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+          >
             <div
               className={cn(
-                "flex h-8 items-center justify-between bg-background/85 backdrop-blur",
+                "flex h-8 items-center justify-between rounded-xl bg-background/90 backdrop-blur",
                 "shadow-[0_-6px_20px_-16px_rgba(0,0,0,0.35)]",
                 "px-1.5",
               )}
@@ -235,7 +238,7 @@ export function BottomQuickNav() {
                         >
                           <Icon className="h-4 w-4" />
                           {key === "alerts" && unreadCount > 0 && (
-                            <span className="absolute -right-0.5 -top-0.5 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+                            <span className="absolute -right-1 -top-1 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
                               {unreadCount > 99 ? "99+" : unreadCount}
                             </span>
                           )}
@@ -255,8 +258,13 @@ export function BottomQuickNav() {
           hideOverlay
           className={cn(
             "rounded-3xl border-border/70 p-0",
-            "h-[min(70vh,720px)]",
+            "h-[min(60vh,560px)]",
           )}
+          style={{
+            inset: "auto 1.25rem 3.5rem auto",
+            width: "min(clamp(320px, 38vw, 640px), calc(100% - 2.5rem))",
+            transform: "none",
+          }}
         >
           <div className="flex h-full flex-col">
             <div className="px-5 pt-4">
@@ -265,7 +273,7 @@ export function BottomQuickNav() {
               </SheetHeader>
             </div>
 
-            <div className="flex-1 overflow-auto px-4 pb-6 pt-4">
+            <div className="flex-1 overflow-auto px-4 pb-2.5 pt-4">
               {activePanel === "assistant" && (
                 <div className="mx-auto w-full max-w-3xl">
                   <FinancialAssistantPanel onRequestClose={() => setActivePanel(null)} />

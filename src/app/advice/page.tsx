@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { RetirementMetricsDashboard } from "@/components/retirement-metrics-dashboard"
 import { PersonalizedAdviceSection } from "@/components/personalized-advice-section"
 import { RetirementCalculator } from "@/components/retirement-calculator"
-import { AdvicePage } from "@/components/advice-page"
+import { AdvicePage } from "@/components/pages/advice-page"
 import { Target, BookOpen, TrendingUp, Calculator } from "lucide-react"
 
 export default function AdviceRoute() {

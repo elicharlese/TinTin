@@ -1,6 +1,6 @@
 "use client"
 
-import { ContactPage } from "@/components/contact-page"
+import { ContactPage } from "@/components/pages/contact-page"
 import { LandingNav } from "@/components/landing/landing-nav"
 import LandingFooter from "@/components/landing/landing-footer"
 

@@ -68,7 +68,7 @@ export function AlertsDropdown() {
           <span className="sr-only">Notifications</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 p-0">
+      <DropdownMenuContent align="end" sideOffset={5} className="w-80 p-0">
         <div className="flex items-center justify-between p-3">
           <h3 className="font-medium">Notifications</h3>
           {hasAlerts && (

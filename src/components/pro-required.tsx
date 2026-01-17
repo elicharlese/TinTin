@@ -28,8 +28,14 @@ export function ProRequired({
     )
   }
 
-  // If user is Pro, show the protected content
-  if (user?.plan === "Pro") {
+  const normalizedPlan = user?.plan?.toLowerCase() ?? ""
+  const hasPremiumAccess =
+    normalizedPlan.includes("pro") ||
+    normalizedPlan.includes("tintin") ||
+    normalizedPlan.includes("corporate")
+
+  // If user already has Pro/TinTin access, show the protected content
+  if (hasPremiumAccess) {
     return <>{children}</>
   }
 

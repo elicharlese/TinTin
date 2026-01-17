@@ -107,6 +107,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return btoa(binary)
   }, [])
 
+  const fromBase64 = useCallback((value: string) => {
+    const binary = atob(value)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i)
+    }
+    return bytes
+  }, [])
+
   const enableDemoMode = useCallback(() => {
     setIsDemoMode(true)
     if (typeof window !== "undefined") {
@@ -237,7 +246,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Authenticate user with connected wallet
   const authenticateWithWallet = useCallback(async () => {
-    if (!publicKey || !signMessage) {
+    if (!publicKey) {
       toast({
         variant: "destructive",
         title: "Wallet not connected",
@@ -249,23 +258,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       setIsLoading(true)
 
-      // Create message to sign
-      const message = `Sign this message to authenticate with TinTin.\n\nWallet: ${publicKey.toBase58()}\nTimestamp: ${new Date().toISOString()}`
-      const encodedMessage = new TextEncoder().encode(message)
-      
-      // Sign message with wallet
-      const signature = await signMessage(encodedMessage)
-
-      setWalletAuthHeaders({
-        "x-wallet-address": publicKey.toBase58(),
-        "x-wallet-message-b64": textToBase64(message),
-        "x-wallet-signature": toBase64(signature),
-      })
-      writeCachedWalletAuth(publicKey.toBase58(), {
-        "x-wallet-address": publicKey.toBase58(),
-        "x-wallet-message-b64": textToBase64(message),
-        "x-wallet-signature": toBase64(signature),
-      })
+      await ensureWalletAuth()
+      const headers = await getWalletAuthHeaders()
+      const messageB64 = headers["x-wallet-message-b64"]
+      const signatureB64 = headers["x-wallet-signature"]
+      const message = atob(messageB64)
+      const signature = Array.from(fromBase64(signatureB64))
 
       // Call API to verify signature and create/get user session
       const response = await fetch("/api/auth/wallet", {
@@ -274,7 +272,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({
           walletAddress: publicKey.toBase58(),
           message,
-          signature: Array.from(signature),
+          signature,
         }),
       })
 
@@ -314,7 +312,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }, [normalizeUserData, publicKey, signMessage, textToBase64, toBase64, writeCachedWalletAuth])
+  }, [ensureWalletAuth, fromBase64, getWalletAuthHeaders, normalizeUserData, publicKey])
 
   // Handle wallet connection for authentication
   useEffect(() => {
@@ -339,6 +337,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (connected && publicKey && userData.walletAddress !== publicKey.toBase58()) {
           // Wallet changed, need to re-authenticate
           console.log("Wallet address changed, re-authenticating...")
+          await authenticateWithWallet()
+        } else if (connected && publicKey && (userData.plan ?? "").toLowerCase().includes("free")) {
           await authenticateWithWallet()
         }
       } else if (connected && publicKey) {

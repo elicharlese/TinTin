@@ -5,7 +5,7 @@ import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { RecurringTransactionDialog } from "@/components/recurring-transaction-dialog"
+import { RecurringTransactionDialog } from "@/components/forms/recurring-transaction-dialog"
 import { useRecurringStore } from "@/hooks/use-recurring-store"
 
 export function ManageRecurring() {

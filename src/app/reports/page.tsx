@@ -1,7 +1,7 @@
 "use client"
 
 import AppLayout from "@/components/app-layout"
-import { ReportsPage } from "@/components/reports-page"
+import { ReportsPage } from "@/components/pages/reports-page"
 
 export default function Reports() {
   return (

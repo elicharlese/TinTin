@@ -1,7 +1,7 @@
 "use client"
 
 import AppLayout from "@/components/app-layout"
-import { ProposalsPage } from "@/components/proposals-page"
+import { ProposalsPage } from "@/components/pages/proposals-page"
 import { ProRequired } from "@/components/pro-required"
 
 export default function Proposals() {

@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { parseISO } from "date-fns"
+import { parseISO, format } from "date-fns"
 import { ChevronRight, RepeatIcon, AlertCircle } from "lucide-react"
 import { useBudgetStore, type Transaction, type RecurrenceType } from "@/hooks/use-budget-store"
-import { TransactionDialog } from "@/components/transaction-dialog"
+import { TransactionDialog } from "@/components/forms/transaction-dialog"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -61,6 +61,7 @@ export function TransactionsList({
 
       // Date range filter
       if (dateRange && dateRange[0] && dateRange[1]) {
+        if (!transaction.date) return false
         const transactionDate = parseISO(transaction.date)
         if (transactionDate < dateRange[0] || transactionDate > dateRange[1]) {
           return false
@@ -148,9 +149,9 @@ export function TransactionsList({
       }
 
       if (sortField === "date") {
-        return sortDirection === "asc"
-          ? new Date(a.date).getTime() - new Date(b.date).getTime()
-          : new Date(b.date).getTime() - new Date(a.date).getTime()
+        const aDate = a.date ? new Date(a.date).getTime() : (sortDirection === "asc" ? Infinity : -Infinity)
+        const bDate = b.date ? new Date(b.date).getTime() : (sortDirection === "asc" ? Infinity : -Infinity)
+        return sortDirection === "asc" ? aDate - bDate : bDate - aDate
       }
 
       if (typeof a[sortField] === "string" && typeof b[sortField] === "string") {
@@ -417,6 +418,10 @@ export function TransactionsList({
             {transaction.description}
             {transaction.isRecurring && <RepeatIcon className="ml-1 h-3 w-3 text-muted-foreground" />}
             {transaction.isReviewed === false && <AlertCircle className="ml-1 h-3 w-3 text-orange-500" />}
+          </div>
+
+          <div className="text-xs text-muted-foreground truncate mt-0.5">
+            {transaction.date ? format(parseISO(transaction.date), "MMM d, yyyy") : "No date"}
           </div>
 
           {transaction.notes && (

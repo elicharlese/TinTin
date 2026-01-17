@@ -1,7 +1,7 @@
 "use client"
 
 import AppLayout from "@/components/app-layout"
-import { AlertsPage } from "@/components/alerts-page"
+import { AlertsPage } from "@/components/pages/alerts-page"
 
 export default function Alerts() {
   return (

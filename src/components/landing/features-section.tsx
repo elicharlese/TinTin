@@ -101,12 +101,12 @@ function FeatureCard({
 
   return (
     <div
-      className="relative bg-card border rounded-xl p-6 shadow-sm transition-shadow duration-200 hover:shadow-md hover:border-primary/40"
+      className="group relative overflow-hidden rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-primary/20"
       style={{ animationDelay: `${index * 80}ms`, animationFillMode: "both" }}
     >
 
-      <div className="flex items-start justify-between mb-3">
-        <div className="p-2 bg-primary/5 rounded-lg group-hover:bg-primary/10 transition-colors">
+      <div className="flex items-start justify-between mb-4">
+        <div className="rounded-xl bg-primary/5 p-3 text-primary transition-colors group-hover:bg-primary/10">
           {icon}
         </div>
         {badge && (
@@ -122,8 +122,9 @@ function FeatureCard({
         </div>
       )}
 
-      <h3 className="text-xl font-semibold mb-3 group-hover:text-primary transition-colors">{title}</h3>
-      <p className="text-muted-foreground leading-relaxed">{description}</p>
+      <h3 className="text-lg font-semibold tracking-tight mb-2 transition-colors group-hover:text-primary">{title}</h3>
+      <p className="text-muted-foreground leading-relaxed text-sm">{description}</p>
+      <div className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{background:"radial-gradient(circle at top, hsl(var(--primary)/0.15), transparent 55%)"}} />
     </div>
   )
 }

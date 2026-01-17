@@ -33,8 +33,6 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon-light.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
-      { url: "/favicon-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
       { url: "/favicon.svg", type: "image/svg+xml" },
     ],
     apple: [

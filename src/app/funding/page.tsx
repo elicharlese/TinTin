@@ -1,7 +1,7 @@
 "use client"
 
 import AppLayout from "@/components/app-layout"
-import { FundingPage } from "@/components/funding-page"
+import { FundingPage } from "@/components/pages/funding-page"
 import { ProRequired } from "@/components/pro-required"
 
 export const dynamic = 'force-dynamic'

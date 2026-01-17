@@ -2,7 +2,7 @@
 
 import { useMemo } from "react"
 import { format, parseISO } from "date-fns"
-import { useBudgetStore } from "@/hooks/use-budget-store"
+import { useBudgetData } from "@/hooks/use-budget-data"
 import { ArrowUpRight, ArrowDownRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -11,7 +11,7 @@ interface RecentTransactionsProps {
 }
 
 export function RecentTransactions({ limit = 5 }: RecentTransactionsProps) {
-  const { transactions, categories, accounts } = useBudgetStore()
+  const { transactions, categories, accounts } = useBudgetData()
 
   // Get recent transactions
   const recentTransactions = useMemo(() => {
@@ -39,6 +39,7 @@ export function RecentTransactions({ limit = 5 }: RecentTransactionsProps) {
       {recentTransactions.map((transaction) => {
         const category = categories.find((c) => c.id === transaction.categoryId)
         const account = accounts.find((a) => a.id === transaction.accountId)
+        const parsedDate = transaction.date ? parseISO(transaction.date) : null
 
         return (
           <div key={transaction.id} className="flex items-center">
@@ -55,7 +56,7 @@ export function RecentTransactions({ limit = 5 }: RecentTransactionsProps) {
             <div className="flex-1 min-w-0">
               <div className="font-medium truncate">{transaction.description}</div>
               <div className="text-xs text-muted-foreground flex items-center">
-                <span>{format(parseISO(transaction.date), "MMM d, yyyy")}</span>
+                <span>{parsedDate ? format(parsedDate, "MMM d, yyyy") : "Pending date"}</span>
                 <span className="mx-1">•</span>
                 <span>{category?.name || "Uncategorized"}</span>
                 <span className="mx-1">•</span>

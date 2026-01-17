@@ -84,10 +84,12 @@ export function validateQuery<T>(schema: z.ZodSchema<T>, searchParams: URLSearch
 }
 
 export async function validateBody<T>(schema: z.ZodSchema<T>, req: NextRequest): Promise<T> {
+  let body: unknown
   try {
-    const body = await req.json()
-    return validateRequest(schema, body)
+    body = await req.json()
   } catch (error) {
     throw new ApiError('Invalid JSON body', 400, 'INVALID_JSON')
   }
+
+  return validateRequest(schema, body)
 }

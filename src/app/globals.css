@@ -163,6 +163,9 @@
     --sidebar-primary: 150 40% 50%;
     --sidebar-accent: 150 15% 20%;
     --sidebar-border: 150 12% 24%;
+
+    /* Headings */
+    --heading-color: 0 0% 100%;
   }
 }
 
@@ -179,6 +182,14 @@
     font-family: var(--font-quicksand), sans-serif;
     background: var(--background);
     color: var(--foreground);
+  }
+
+  :root {
+    --heading-color: var(--foreground);
+  }
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    color: hsl(var(--heading-color));
   }
 
   *::-webkit-scrollbar {

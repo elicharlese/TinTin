@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { useBudgetStore, type Category } from "@/hooks/use-budget-store"
-import { CategoryForm } from "@/components/category-form"
+import { CategoryForm } from "@/components/forms/category-form"
 
 interface CategoryBreakdownProps {
   rootCategoryId?: string

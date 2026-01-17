@@ -5,7 +5,7 @@ import type React from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, BarChart3, CreditCard, DollarSign, LineChart, PiggyBank, Shield, Sparkles } from "lucide-react"
-import AuthModal from "@/components/auth-modal"
+import AuthModal from "@/components/forms/auth-modal"
 import { useAuth } from "@/hooks/use-auth"
 import { useRouter } from "next/navigation"
 

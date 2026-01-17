@@ -1,3 +1,5 @@
+"use client"
+
 import AppLayout from "@/components/app-layout"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"

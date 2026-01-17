@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import MonarchDashboard from '@/components/integrations/monarch-dashboard';
 import {
   Bot,
   DollarSign,
@@ -100,24 +102,7 @@ export default function AutomationSettings() {
     }
   ]);
 
-  const [investmentRules, setInvestmentRules] = useState<AutoInvestmentRule[]>([
-    {
-      id: '1',
-      name: 'Weekly S&P 500 DCA',
-      type: 'DOLLAR_COST_AVERAGE',
-      isActive: true,
-      amount: 500,
-      schedule: { frequency: 'WEEKLY', nextRun: '2025-07-19T00:00:00Z' }
-    },
-    {
-      id: '2',
-      name: 'Excess Cash Investment',
-      type: 'THRESHOLD_BASED',
-      isActive: true,
-      amount: 1000,
-      schedule: { frequency: 'DAILY' }
-    }
-  ]);
+  const [investmentRules, setInvestmentRules] = useState<AutoInvestmentRule[]>([]);
 
   const [newBudgetRule, setNewBudgetRule] = useState({
     name: '',
@@ -141,6 +126,8 @@ export default function AutomationSettings() {
     amount: 500,
     frequency: 'WEEKLY' as const
   });
+  const [automationStatusOpen, setAutomationStatusOpen] = useState(false);
+  const [globalSettingsOpen, setGlobalSettingsOpen] = useState(false);
 
   const toggleBudgetRule = (id: string) => {
     setBudgetRules(rules => 
@@ -261,38 +248,143 @@ export default function AutomationSettings() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold gradient-text-primary">Automation Settings</h1>
+          <h1 className="text-3xl font-bold text-primary">Automation Settings</h1>
           <p className="text-muted-foreground">
             Configure automated budgeting, portfolio management, and investments
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="gradient-hover border-0 text-white">
+          <Button
+            className="rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary/90"
+            onClick={() => setAutomationStatusOpen(true)}
+          >
             <Bot className="h-4 w-4 mr-2" />
             Automation Status
           </Button>
-          <Button variant="outline" className="gradient-border">
+          <Button
+            variant="outline"
+            className="rounded-2xl border border-primary/60 text-primary hover:bg-primary/10"
+            onClick={() => setGlobalSettingsOpen(true)}
+          >
             <Settings className="h-4 w-4 mr-2" />
             Global Settings
           </Button>
         </div>
+
+      <Dialog open={automationStatusOpen} onOpenChange={setAutomationStatusOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Automation Status</DialogTitle>
+            <DialogDescription>Overview of active automation across budgets, portfolios, and investments.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Card className="border border-primary/30 bg-card/80">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Budget Rules</CardTitle>
+                <CardDescription>Currently configured automation for allocations.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex items-center justify-between text-sm">
+                <span>{budgetRules.filter((rule) => rule.isActive).length} active of {budgetRules.length}</span>
+                <Badge variant="secondary">Next run {budgetRules[0]?.schedule.nextRun ? new Date(budgetRules[0].schedule.nextRun!).toLocaleDateString() : "TBD"}</Badge>
+              </CardContent>
+            </Card>
+            <Card className="border border-primary/30 bg-card/80">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Portfolio Preferences</CardTitle>
+                <CardDescription>Risk templates available for rebalance automation.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex items-center justify-between text-sm">
+                <span>{portfolioPreferences.filter((pref) => pref.isActive).length} active of {portfolioPreferences.length}</span>
+                <Badge variant="secondary">Rebalance checks scheduled</Badge>
+              </CardContent>
+            </Card>
+            <Card className="border border-primary/30 bg-card/80">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Investment Rules</CardTitle>
+                <CardDescription>Automated buying strategies.</CardDescription>
+              </CardHeader>
+              <CardContent className="flex items-center justify-between text-sm">
+                <span>{investmentRules.filter((rule) => rule.isActive).length} active of {investmentRules.length}</span>
+                <Badge variant="secondary">{investmentRules.length === 0 ? "No rules yet" : "Monitoring"}</Badge>
+              </CardContent>
+            </Card>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAutomationStatusOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={globalSettingsOpen} onOpenChange={setGlobalSettingsOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Global Automation Settings</DialogTitle>
+            <DialogDescription>Configure guardrails that apply across all automations.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-sm font-medium text-muted-foreground">Notifications</Label>
+              <p className="text-sm text-muted-foreground">
+                Receive alerts when automation pauses, fails, or completes large actions.
+              </p>
+              <div className="mt-3 flex items-center gap-3">
+                <Switch id="automation-alerts" defaultChecked />
+                <Label htmlFor="automation-alerts">Enable status alerts</Label>
+              </div>
+            </div>
+            <div>
+              <Label className="text-sm font-medium text-muted-foreground">Execution window</Label>
+              <p className="text-sm text-muted-foreground">
+                Temporarily pause automation outside of trading hours.
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <Label htmlFor="automation-window-start" className="text-xs text-muted-foreground">Start (local)</Label>
+                  <Input id="automation-window-start" type="time" defaultValue="09:00" />
+                </div>
+                <div>
+                  <Label htmlFor="automation-window-end" className="text-xs text-muted-foreground">End (local)</Label>
+                  <Input id="automation-window-end" type="time" defaultValue="17:00" />
+                </div>
+              </div>
+            </div>
+            <div>
+              <Label className="text-sm font-medium text-muted-foreground">Fail-safe limit</Label>
+              <p className="text-sm text-muted-foreground">
+                Cap daily automation spend to prevent runaway execution.
+              </p>
+              <Input type="number" min="0" step="100" defaultValue={2500} className="mt-2" />
+            </div>
+          </div>
+          <DialogFooter className="flex flex-col sm:flex-row sm:justify-end gap-2">
+            <Button variant="outline" onClick={() => setGlobalSettingsOpen(false)}>
+              Cancel
+            </Button>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => setGlobalSettingsOpen(false)}>
+              Save changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       </div>
 
       <Tabs defaultValue="budgeting" className="space-y-4">
-        <TabsList className="gradient-card border-0">
-          <TabsTrigger value="budgeting" className="flex items-center gap-2 data-[state=active]:gradient-primary data-[state=active]:text-white">
+        <TabsList className="flex flex-wrap gap-2 rounded-full border border-border/50 bg-card/60 p-1">
+          <TabsTrigger value="budgeting" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <DollarSign className="h-4 w-4" />
             Auto Budgeting
           </TabsTrigger>
-          <TabsTrigger value="portfolio" className="flex items-center gap-2 data-[state=active]:gradient-primary data-[state=active]:text-white">
+          <TabsTrigger value="portfolio" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <PieChart className="h-4 w-4" />
             Portfolio Preferences
           </TabsTrigger>
-          <TabsTrigger value="investing" className="flex items-center gap-2 data-[state=active]:gradient-primary data-[state=active]:text-white">
+          <TabsTrigger value="investing" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <TrendingUp className="h-4 w-4" />
             Auto Investing
           </TabsTrigger>
-          <TabsTrigger value="integrations" className="flex items-center gap-2 data-[state=active]:gradient-primary data-[state=active]:text-white">
+          <TabsTrigger value="integrations" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <Link className="h-4 w-4" />
             Integrations
           </TabsTrigger>
@@ -302,7 +394,7 @@ export default function AutomationSettings() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Existing Budget Rules */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold gradient-text-primary">Active Budget Rules</h3>
+              <h3 className="text-lg font-semibold text-primary">Active Budget Rules</h3>
               {budgetRules.map((rule) => (
                 <Card key={rule.id} className="glass border-0 hover:shadow-xl transition-all duration-300">
                   <CardHeader className="pb-3">
@@ -341,9 +433,9 @@ export default function AutomationSettings() {
 
             {/* Create New Budget Rule */}
             <div className="lg:pt-2.5">
-              <Card className="glass border-0">
+              <Card className="glass border border-border/40">
                 <CardHeader>
-                  <CardTitle className="gradient-text-primary">Create Budget Rule</CardTitle>
+                  <CardTitle className="text-primary">Create Budget Rule</CardTitle>
                   <CardDescription>
                     Set up automated budget allocation based on your income
                   </CardDescription>
@@ -392,7 +484,7 @@ export default function AutomationSettings() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <Button onClick={createBudgetRule} className="w-full gradient-primary text-white hover:opacity-90">
+                  <Button onClick={createBudgetRule} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                     Create Budget Rule
                   </Button>
                 </CardContent>
@@ -405,7 +497,7 @@ export default function AutomationSettings() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Existing Portfolio Preferences */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold gradient-text-primary">Portfolio Preferences</h3>
+              <h3 className="text-lg font-semibold text-primary">Portfolio Preferences</h3>
               {portfolioPreferences.map((preference) => (
                 <Card key={preference.id} className="glass border-0 hover:shadow-xl transition-all duration-300">
                   <CardHeader className="pb-3">
@@ -441,9 +533,9 @@ export default function AutomationSettings() {
             </div>
 
             {/* Create New Portfolio Preference */}
-            <Card className="glass border-0">
+            <Card className="glass border border-border/40">
               <CardHeader>
-                <CardTitle className="gradient-text-primary">Create Portfolio Preference</CardTitle>
+                <CardTitle className="text-primary">Create Portfolio Preference</CardTitle>
                 <CardDescription>
                   Define your target asset allocation and risk tolerance
                 </CardDescription>
@@ -504,7 +596,7 @@ export default function AutomationSettings() {
                   </div>
                 </div>
                 
-                <Button onClick={createPortfolioPreference} className="w-full gradient-primary text-white hover:opacity-90">
+                <Button onClick={createPortfolioPreference} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                   Create Portfolio Preference
                 </Button>
               </CardContent>
@@ -516,47 +608,56 @@ export default function AutomationSettings() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Existing Investment Rules */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold gradient-text-primary">Auto Investment Rules</h3>
-              {investmentRules.map((rule) => (
-                <Card key={rule.id} className="glass border-0 hover:shadow-xl transition-all duration-300">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-base">{rule.name}</CardTitle>
-                      <Switch
-                        checked={rule.isActive}
-                        onCheckedChange={() => toggleInvestmentRule(rule.id)}
-                      />
-                    </div>
-                    <CardDescription>
-                      {rule.type.replace('_', ' ')} • {formatCurrency(rule.amount)} • {rule.schedule.frequency}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center justify-between text-sm">
-                      <div className="flex items-center gap-2">
-                        {rule.isActive ? (
-                          <Play className="h-4 w-4 text-green-500" />
-                        ) : (
-                          <Pause className="h-4 w-4 text-gray-500" />
-                        )}
-                        {rule.isActive ? 'Active' : 'Paused'}
-                      </div>
-                      {rule.schedule.nextRun && (
-                        <div className="flex items-center gap-1 text-muted-foreground">
-                          <Calendar className="h-4 w-4" />
-                          Next: {new Date(rule.schedule.nextRun).toLocaleDateString()}
-                        </div>
-                      )}
-                    </div>
+              <h3 className="text-lg font-semibold text-primary">Auto Investment Rules</h3>
+              {investmentRules.length === 0 ? (
+                <Card className="glass border-0">
+                  <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                    <p>No automated investment rules yet.</p>
+                    <p className="mt-1">Use the form on the right to create your first rule.</p>
                   </CardContent>
                 </Card>
-              ))}
+              ) : (
+                investmentRules.map((rule) => (
+                  <Card key={rule.id} className="glass border-0 hover:shadow-xl transition-all duration-300">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-base">{rule.name}</CardTitle>
+                        <Switch
+                          checked={rule.isActive}
+                          onCheckedChange={() => toggleInvestmentRule(rule.id)}
+                        />
+                      </div>
+                      <CardDescription>
+                        {rule.type.replace('_', ' ')} • {formatCurrency(rule.amount)} • {rule.schedule.frequency}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="flex items-center gap-2">
+                          {rule.isActive ? (
+                            <Play className="h-4 w-4 text-green-500" />
+                          ) : (
+                            <Pause className="h-4 w-4 text-gray-500" />
+                          )}
+                          {rule.isActive ? 'Active' : 'Paused'}
+                        </div>
+                        {rule.schedule.nextRun && (
+                          <div className="flex items-center gap-1 text-muted-foreground">
+                            <Calendar className="h-4 w-4" />
+                            Next: {new Date(rule.schedule.nextRun).toLocaleDateString()}
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
             </div>
 
             {/* Create New Investment Rule */}
-            <Card className="glass border-0">
+            <Card className="glass border border-border/40">
               <CardHeader>
-                <CardTitle className="gradient-text-primary">Create Investment Rule</CardTitle>
+                <CardTitle className="text-primary">Create Investment Rule</CardTitle>
                 <CardDescription>
                   Set up automated investing based on schedules or market conditions
                 </CardDescription>
@@ -613,7 +714,7 @@ export default function AutomationSettings() {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button onClick={createInvestmentRule} className="w-full gradient-primary text-white hover:opacity-90">
+                <Button onClick={createInvestmentRule} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                   Create Investment Rule
                 </Button>
               </CardContent>
@@ -622,11 +723,12 @@ export default function AutomationSettings() {
         </TabsContent>
 
         <TabsContent value="integrations" className="space-y-4">
+          <MonarchDashboard />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Mint Integration */}
-            <Card className="glass border-0">
+            <Card className="glass border border-border/40">
               <CardHeader>
-                <CardTitle className="gradient-text-primary flex items-center gap-2">
+                <CardTitle className="text-primary flex items-center gap-2">
                   <Bot className="h-5 w-5" />
                   Mint Integration
                 </CardTitle>
@@ -639,7 +741,7 @@ export default function AutomationSettings() {
                   <span className="text-sm">Status</span>
                   <Badge variant="secondary">Not Connected</Badge>
                 </div>
-                <Button className="w-full gradient-primary text-white hover:opacity-90">
+                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                   Connect Mint Account
                 </Button>
                 <p className="text-xs text-muted-foreground">
@@ -649,9 +751,9 @@ export default function AutomationSettings() {
             </Card>
 
             {/* Intuit Integration */}
-            <Card className="glass border-0">
+            <Card className="glass border border-border/40">
               <CardHeader>
-                <CardTitle className="gradient-text-primary flex items-center gap-2">
+                <CardTitle className="text-primary flex items-center gap-2">
                   <TrendingUp className="h-5 w-5" />
                   Intuit Integration
                 </CardTitle>
@@ -664,7 +766,7 @@ export default function AutomationSettings() {
                   <span className="text-sm">Status</span>
                   <Badge variant="secondary">Not Connected</Badge>
                 </div>
-                <Button className="w-full gradient-primary text-white hover:opacity-90">
+                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                   Connect Intuit Account
                 </Button>
                 <p className="text-xs text-muted-foreground">
@@ -674,9 +776,9 @@ export default function AutomationSettings() {
             </Card>
 
             {/* CSV Upload */}
-            <Card className="glass border-0 lg:col-span-2">
+            <Card className="glass border border-border/40 lg:col-span-2">
               <CardHeader>
-                <CardTitle className="gradient-text-primary flex items-center gap-2">
+                <CardTitle className="text-primary flex items-center gap-2">
                   <Upload className="h-5 w-5" />
                   CSV Data Import
                 </CardTitle>
@@ -685,18 +787,15 @@ export default function AutomationSettings() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-                  <FileText className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Drag and drop CSV files here, or click to browse
-                  </p>
-                  <Input
-                    type="file"
-                    accept=".csv"
-                    className="hidden"
-                    id="csv-upload"
-                  />
-                  <Label htmlFor="csv-upload">
+                <div className="flex flex-col gap-4 rounded-full border border-white/10 bg-white/5 px-4 py-4 text-sm font-medium text-white/70 md:flex-row md:items-center md:justify-between">
+                  <div className="flex items-center gap-3">
+                    <FileText className="h-8 w-8 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">
+                      Drag and drop CSV files here, or click to browse
+                    </p>
+                  </div>
+                  <Input type="file" accept=".csv" className="hidden" id="csv-upload" />
+                  <Label htmlFor="csv-upload" className="md:ml-auto">
                     <Button variant="outline" className="cursor-pointer">
                       Choose CSV File
                     </Button>

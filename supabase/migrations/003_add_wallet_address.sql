@@ -22,5 +22,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- Create index for wallet address lookups
 CREATE INDEX idx_users_wallet_address ON public.users(wallet_address);
 
--- Update RLS policy to allow wallet-based authentication
-CREATE POLICY "Users can view own profile by wallet" ON public.users FOR SELECT USING (auth.uid() = id OR wallet_address IS NOT NULL);
+-- Update RLS policy to allow wallet-based authentication (fixed security issue)
+-- Remove the insecure policy that allowed viewing any user with wallet_address
+DROP POLICY IF EXISTS "Users can view own profile by wallet" ON public.users;
+-- Keep only the secure policy for own profile access
+CREATE POLICY "Users can view own profile" ON public.users FOR SELECT USING (auth.uid() = id);
+-- Note: Add wallet-based policies only when implementing wallet authentication properly
