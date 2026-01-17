@@ -88,14 +88,12 @@ export default function Sidebar({ className }: SidebarProps) {
         <NavItem href="/accounts" icon={<Icon name="Wallet" size={16} />} label="Accounts" isCollapsed={isCollapsed} match="exact" />
         <NavItem href="/budget" icon={<Icon name="PieChart" size={16} />} label="Budget" isCollapsed={isCollapsed} />
         <NavItem href="/recurring" icon={<Icon name="Autorenew" size={16} />} label="Recurring" isCollapsed={isCollapsed} />
-        <NavItem href="/categories" icon={<Icon name="Label" size={16} />} label="Categories" isCollapsed={isCollapsed} />
         <NavItem href="/alerts" icon={<Icon name="Notifications" size={16} />} label="Alerts" isCollapsed={isCollapsed} />
         <NavItem href="/occupations" icon={<Icon name="Business" size={16} />} label="Occupations" isCollapsed={isCollapsed} />
 
         <p className={cn("mb-1 mt-4 text-xs font-semibold", isCollapsed ? "sr-only" : "")}>FAMILY</p>
         <NavItem href="/family" icon={<Icon name="Groups" size={16} />} label="Members" isCollapsed={isCollapsed} match="exact" />
         <NavItem href="/family/budget" icon={<Icon name="PieChart" size={16} />} label="Budget" isCollapsed={isCollapsed} />
-        <NavItem href="/properties" icon={<Icon name="HomeWork" size={16} />} label="Properties" isCollapsed={isCollapsed} />
         <p className={cn("mb-1 mt-4 text-xs font-semibold", isCollapsed ? "sr-only" : "")}>ANALYSIS</p>
         <NavItem href="/app/investments" icon={<Icon name="ShowChart" size={16} />} label="Investments" isCollapsed={isCollapsed} />
         <NavItem href="/cash-flow" icon={<Icon name="SwapVert" size={16} />} label="Cash Flow" isCollapsed={isCollapsed} />
@@ -108,7 +106,6 @@ export default function Sidebar({ className }: SidebarProps) {
             <NavItem href="/corporate-accounts" icon={<Icon name="Business" size={16} />} label="Accounts" isCollapsed={isCollapsed} />
             <NavItem href="/ads" icon={<Icon name="Campaign" size={16} />} label="Ads" isCollapsed={isCollapsed} />
             <NavItem href="/customers" icon={<Icon name="People" size={16} />} label="Customers" isCollapsed={isCollapsed} />
-            <NavItem href="/properties" icon={<Icon name="HomeWork" size={16} />} label="Properties" isCollapsed={isCollapsed} />
             <NavItem href="/funding" icon={<Icon name="AttachMoney" size={16} />} label="Funding" isCollapsed={isCollapsed} />
             <NavItem href="/proposals" icon={<Icon name="Description" size={16} />} label="Proposals" isCollapsed={isCollapsed} />
             <NavItem href="/pitches" icon={<Icon name="Slideshow" size={16} />} label="Pitches" isCollapsed={isCollapsed} />
