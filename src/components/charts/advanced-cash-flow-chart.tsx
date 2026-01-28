@@ -179,12 +179,12 @@ export function AdvancedCashFlowChart({ transactions, dateRange, height = 400 }:
         expenses: lastPoint.expensesMA || lastPoint.expenses,
         net: (lastPoint.incomeMA || lastPoint.income) - (lastPoint.expensesMA || lastPoint.expenses),
         cumulativeNet: lastPoint.cumulativeNet + ((lastPoint.netMA || lastPoint.net) * i),
-        isForecast: true,
+        isForecast: 1,
       })
     }
 
     return forecast
-  }, [enhancedCashFlowData, forecastPeriod])
+  }, [enhancedCashFlowData, forecastPeriod, cashFlowData.length])
 
   // Combine actual and forecast data
   const combinedData = useMemo(() => {
@@ -218,129 +218,64 @@ export function AdvancedCashFlowChart({ transactions, dateRange, height = 400 }:
     })
   }
 
+  const controlContent = (
+    <div className="flex justify-start">
+      <div className="grid w-full max-w-5xl grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-2">
+          <Label>Categories</Label>
+          <Select>
+            <SelectTrigger>
+              <SelectValue placeholder="All categories" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {availableCategories.map(category => (
+                <SelectItem key={category} value={category}>
+                  {category}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label>Min Amount ($)</Label>
+          <Input
+            type="number"
+            value={amountThreshold}
+            onChange={(e) => setAmountThreshold(Number(e.target.value))}
+            placeholder="0"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Forecast (Months)</Label>
+          <Select value={forecastPeriod.toString()} onValueChange={(value) => setForecastPeriod(Number(value))}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="1">1 Month</SelectItem>
+              <SelectItem value="3">3 Months</SelectItem>
+              <SelectItem value="6">6 Months</SelectItem>
+              <SelectItem value="12">12 Months</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label>Actions</Label>
+          <Button onClick={exportData} variant="outline" className="w-full">
+            <Download className="h-4 w-4 mr-2" />
+            Export CSV
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+
   return (
     <div className="space-y-6">
-      {/* Statistics Cards */}
-      {statistics && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Income</CardTitle>
-              <TrendingUp className="h-4 w-4 text-green-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">
-                ${statistics.totalIncome.toLocaleString()}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Expenses</CardTitle>
-              <TrendingDown className="h-4 w-4 text-red-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-red-600">
-                ${statistics.totalExpenses.toLocaleString()}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Net Cash Flow</CardTitle>
-              <DollarSign className="h-4 w-4 text-blue-500" />
-            </CardHeader>
-            <CardContent>
-              <div className={`text-2xl font-bold ${statistics.totalNet >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                ${statistics.totalNet.toLocaleString()}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Savings Rate</CardTitle>
-              <Target className="h-4 w-4 text-purple-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-purple-600">
-                {statistics.savingsRate.toFixed(1)}%
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Controls */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="h-5 w-5" />
-            Analysis Controls
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Category Filter */}
-            <div className="space-y-2">
-              <Label>Categories</Label>
-              <Select>
-                <SelectTrigger>
-                  <SelectValue placeholder="All categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {availableCategories.map(category => (
-                    <SelectItem key={category} value={category}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Amount Threshold */}
-            <div className="space-y-2">
-              <Label>Min Amount ($)</Label>
-              <Input
-                type="number"
-                value={amountThreshold}
-                onChange={(e) => setAmountThreshold(Number(e.target.value))}
-                placeholder="0"
-              />
-            </div>
-
-            {/* Forecast Period */}
-            <div className="space-y-2">
-              <Label>Forecast (Months)</Label>
-              <Select value={forecastPeriod.toString()} onValueChange={(value) => setForecastPeriod(Number(value))}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">1 Month</SelectItem>
-                  <SelectItem value="3">3 Months</SelectItem>
-                  <SelectItem value="6">6 Months</SelectItem>
-                  <SelectItem value="12">12 Months</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Export Button */}
-            <div className="space-y-2">
-              <Label>Actions</Label>
-              <Button onClick={exportData} variant="outline" className="w-full">
-                <Download className="h-4 w-4 mr-2" />
-                Export CSV
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Advanced Chart */}
       <AdvancedChart
         data={combinedData}
         title="Advanced Cash Flow Analysis"
@@ -350,6 +285,15 @@ export function AdvancedCashFlowChart({ transactions, dateRange, height = 400 }:
         enableZoom={true}
         enableFilter={true}
         dataKeys={['income', 'expenses', 'net', 'cumulativeNet', 'incomeMA', 'expensesMA', 'netMA']}
+        controlContent={
+          <div>
+            <div className="flex items-center gap-2 pb-3">
+              <Filter className="h-5 w-5" />
+              <CardTitle className="text-base">Analysis Controls</CardTitle>
+            </div>
+            {controlContent}
+          </div>
+        }
       />
 
       {/* Active Filters Display */}

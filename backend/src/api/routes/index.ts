@@ -9,6 +9,7 @@ export { budgetRoutes } from './budgets';
 export { goalRoutes } from './goals';
 export { alertRoutes } from './alerts';
 export { reportRoutes } from './reports';
+export { investmentRoutes } from './investments';
 
 // Placeholder exports for routes to be implemented later
 export const tagRoutes = null;

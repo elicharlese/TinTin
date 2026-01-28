@@ -326,12 +326,8 @@ const defaultCategories: Category[] = [
 // Default accounts
 const defaultAccounts: Account[] = []
 
-// Default tags
-const defaultTags: Tag[] = [
-  { id: "tax-deductible", name: "Tax Deductible", color: "#22c55e" },
-  { id: "reimbursable", name: "Reimbursable", color: "#3b82f6" },
-  { id: "vacation", name: "Vacation", color: "#f59e0b" },
-]
+// Default tags – start empty to avoid demo data
+const defaultTags: Tag[] = []
 
 // Default budget periods
 const defaultBudgetPeriods: BudgetPeriod[] = [
@@ -1099,7 +1095,7 @@ export const useBudgetStore = create<BudgetStore>()(
 
             toast({
               title: "Budget added locally",
-              description: "Demo data isn’t synced to the API yet, but the budget was stored for this session.",
+              description: "Saved offline for this session until sync is available.",
             })
 
             return fallbackId

@@ -48,6 +48,12 @@ export const config = {
       apiKey: process.env.COINGECKO_API_KEY,
       baseUrl: 'https://api.coingecko.com/api/v3',
     },
+    alphaVantage: {
+      apiKey: process.env.ALPHA_VANTAGE_API_KEY,
+    },
+    iex: {
+      apiKey: process.env.IEX_API_KEY,
+    },
     alchemy: {
       apiKey: process.env.ALCHEMY_API_KEY,
     },

@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import type { ReactNode } from "react"
 import { useState, useMemo } from "react"
 import {
   LineChart,
@@ -51,6 +52,7 @@ interface AdvancedChartProps {
   enableFilter?: boolean
   dataKeys?: string[]
   colors?: string[]
+  controlContent?: ReactNode
 }
 
 export function AdvancedChart({
@@ -65,6 +67,7 @@ export function AdvancedChart({
   enableFilter = true,
   dataKeys,
   colors,
+  controlContent,
 }: AdvancedChartProps) {
   const { categorical } = useChartColors()
   const [chartType, setChartType] = useState<"line" | "area" | "bar">("line")
@@ -331,6 +334,7 @@ export function AdvancedChart({
       </CardHeader>
 
       <CardContent>
+        {controlContent && <div className="mb-4">{controlContent}</div>}
         <div style={{ height: height * zoomLevel }} className="w-full">
           <ResponsiveContainer width="100%" height="100%">
             {renderChart()}

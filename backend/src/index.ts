@@ -23,6 +23,7 @@ import {
   cryptoRoutes,
   reportRoutes,
   webhookRoutes,
+  investmentRoutes,
 } from '@/api/routes'
 
 /**
@@ -108,6 +109,7 @@ function createApp(): express.Application {
   if (alertRoutes) app.use('/api/alerts', alertRoutes)
   if (cryptoRoutes) app.use('/api/crypto', cryptoRoutes)
   if (reportRoutes) app.use('/api/reports', reportRoutes)
+  if (investmentRoutes) app.use('/api/investments', investmentRoutes)
 
   // 404 handler for unknown routes
   app.use('*', (req: Request, res: Response) => {

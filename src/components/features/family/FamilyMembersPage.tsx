@@ -303,9 +303,9 @@ export function FamilyMembersPage() {
               />
               <Filter className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid w-full gap-1 sm:grid-cols-[repeat(auto-fit,minmax(110px,1fr))] xl:grid-cols-[repeat(auto-fit,minmax(110px,1fr))]">
               <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as typeof roleFilter)}>
-                <SelectTrigger className="min-w-[150px]">
+                <SelectTrigger className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -318,7 +318,7 @@ export function FamilyMembersPage() {
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}>
-                <SelectTrigger className="min-w-[150px]">
+                <SelectTrigger className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -331,7 +331,7 @@ export function FamilyMembersPage() {
                 </SelectContent>
               </Select>
               <Select value={sortKey} onValueChange={(value) => setSortKey(value as SortKey)}>
-                <SelectTrigger className="min-w-[170px]">
+                <SelectTrigger className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
@@ -341,7 +341,13 @@ export function FamilyMembersPage() {
                   <SelectItem value="status">Status</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="icon" onClick={toggleSortDirection} aria-label="Toggle sort direction">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={toggleSortDirection}
+                aria-label="Toggle sort direction"
+                className="w-full sm:w-[110px] justify-center"
+              >
                 <ArrowUpDown className={`h-4 w-4 ${sortDirection === "desc" ? "text-primary" : ""}`} />
               </Button>
             </div>

@@ -8,6 +8,7 @@ import { BudgetProgress } from "@/components/budget-progress"
 import { GoalsSummary } from "@/components/goals-summary"
 import { PropertiesPage } from "@/components/pages/properties-page"
 import { useAuth } from "@/hooks/use-auth"
+import { useToast } from "@/components/ui/use-toast"
 import { useBudgetStore } from "@/hooks/use-budget-store"
 import {
   BarChart,
@@ -50,12 +51,40 @@ import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Input } from "@/components/ui/input"
 import { format, subDays, startOfMonth, endOfMonth, subMonths } from "date-fns"
+import { useRouter } from "next/navigation"
 
 export function DashboardPage() {
   const { user } = useAuth()
   const { transactions, accounts, categories } = useBudgetStore()
   const hasCorporateAccess = user?.plan === "Corporate" || user?.plan === "TinTin"
   const hasFamilyAccess = user?.plan === "Family" || user?.plan === "TinTin"
+  const router = useRouter()
+  const { toast } = useToast()
+
+  const openReportsGenerator = () => router.push("/reports")
+  const handleCorporateExport = async () => {
+    try {
+      const res = await fetch("/api/corporate/export", { method: "POST" })
+      if (!res.ok) throw new Error("Export failed")
+      toast({ title: "Export started", description: "We’ll notify you when it’s ready." })
+    } catch (error) {
+      toast({
+        title: "Export failed",
+        description: "Please try again shortly.",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handleNewDeal = () => {
+    router.push("/corporate/deals/new")
+  }
+  const cardKeyHandler = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault()
+      openReportsGenerator()
+    }
+  }
 
   const formatCurrency = (value: number) =>
     value.toLocaleString("en-US", {
@@ -155,11 +184,11 @@ export function DashboardPage() {
         return {
           name: category?.name ?? "Other",
           value,
-          color: category?.color ?? "#8884d8",
+          color: category?.color ?? "hsl(var(--primary))",
         }
       })
       .sort((a, b) => b.value - a.value)
-  }, [currentMonthTransactions, categories])
+  }, [categories, currentMonthTransactions])
 
   const cashFlowData = incomeVsExpenseData
   const averageMonthlyNet = useMemo(() => {
@@ -173,63 +202,18 @@ export function DashboardPage() {
 
   const quarterlyReports: any[] = []
 
+  const corporateMetrics: any[] = []
+
+  const corporatePipeline: any[] = []
+
+  const corporateAccounts: any[] = []
+
+  const corporateTasks: any[] = []
+
+  const campaignPerformance: any[] = []
+
   // Sample data for notifications
-  const notifications = [
-    {
-      id: "notif-1",
-      title: "Unusual spending detected",
-      message: "We noticed a large transaction of $523.45 at Electronics Store",
-      date: subDays(new Date(), 0).toISOString(),
-      type: "alert",
-      priority: "high",
-      read: false,
-    },
-    {
-      id: "notif-2",
-      title: "Bill due tomorrow",
-      message: "Your electricity bill of $142.50 is due tomorrow",
-      date: subDays(new Date(), 1).toISOString(),
-      type: "bill",
-      priority: "medium",
-      read: false,
-    },
-    {
-      id: "notif-3",
-      title: "Budget alert",
-      message: "You've reached 90% of your dining out budget for this month",
-      date: subDays(new Date(), 2).toISOString(),
-      type: "budget",
-      priority: "medium",
-      read: true,
-    },
-    {
-      id: "notif-4",
-      title: "New feature available",
-      message: "Try our new investment tracking feature to monitor your portfolio",
-      date: subDays(new Date(), 3).toISOString(),
-      type: "system",
-      priority: "low",
-      read: false,
-    },
-    {
-      id: "notif-5",
-      title: "Account linked successfully",
-      message: "Your Chase checking account has been successfully linked",
-      date: subDays(new Date(), 5).toISOString(),
-      type: "system",
-      priority: "low",
-      read: true,
-    },
-    {
-      id: "notif-6",
-      title: "Savings goal reached",
-      message: "Congratulations! You've reached your emergency fund goal of $10,000",
-      date: subDays(new Date(), 7).toISOString(),
-      type: "goal",
-      priority: "medium",
-      read: true,
-    },
-  ]
+  const notifications: any[] = []
 
   // Helper function to get notification icon
   const getNotificationIcon = (type: string) => {
@@ -422,6 +406,184 @@ export function DashboardPage() {
           </div>
         </TabsContent>
 
+        {hasCorporateAccess && (
+          <TabsContent value="corporate" className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-medium">Corporate Overview</h3>
+                <p className="text-sm text-muted-foreground">Revenue, pipeline, and key accounts at a glance</p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={handleCorporateExport}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Export
+                </Button>
+                <Button size="sm" onClick={handleNewDeal}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  New Deal
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {corporateMetrics.map((metric) => (
+                <Card key={metric.label}>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium">{metric.label}</CardTitle>
+                    <CardDescription>{metric.label === "ARR" ? "Annual recurring revenue" : metric.label === "Pipeline" ? "Open pipeline" : metric.label === "Active Deals" ? "Deals in motion" : "At-risk customers"}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex items-end justify-between">
+                    <div className="space-y-1">
+                      <div className="text-2xl font-bold">
+                        {metric.isCount
+                          ? metric.value
+                          : `${metric.label === "Churn Risk" ? metric.value : formatCurrency(metric.value)}${metric.suffix ?? ""}`}
+                      </div>
+                      <p className="text-xs text-muted-foreground">{metric.label === "Churn Risk" ? "Trailing 30d" : "MTD"}</p>
+                    </div>
+                    <Badge
+                      variant="secondary"
+                      className={metric.positive ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}
+                    >
+                      {metric.positive ? "↑" : "↓"} {Math.abs(metric.delta)}%
+                    </Badge>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-3">
+              <Card className="lg:col-span-2">
+                <CardHeader className="pb-3">
+                  <CardTitle>Pipeline by Stage</CardTitle>
+                  <CardDescription>Deal count and value across stages</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {corporatePipeline.map((stage) => (
+                      <div key={stage.stage} className="space-y-1">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-medium">{stage.stage}</span>
+                          <span className="text-muted-foreground">{stage.value} deals · {formatCurrency(stage.amount)}</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-muted">
+                          <div
+                            className="h-2 rounded-full bg-primary"
+                            style={{ width: `${Math.min(100, (stage.value / 20) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle>Key Accounts</CardTitle>
+                  <CardDescription>Owners, stage, and health</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {corporateAccounts.map((account) => (
+                    <div key={account.name} className="rounded-md border border-border/60 p-3">
+                      <div className="flex items-center justify-between text-sm font-medium">
+                        <span>{account.name}</span>
+                        <span className="text-muted-foreground">{formatCurrency(account.mrr)}/mo</span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+                        <span>{account.owner}</span>
+                        <span>{account.stage}</span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-xs">
+                        <Badge
+                          variant="secondary"
+                          className={
+                            account.health === "Healthy"
+                              ? "bg-emerald-100 text-emerald-700"
+                              : account.health === "Critical"
+                                ? "bg-rose-100 text-rose-700"
+                                : "bg-amber-100 text-amber-800"
+                          }
+                        >
+                          {account.health}
+                        </Badge>
+                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs">
+                          View
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle>Team Tasks</CardTitle>
+                  <CardDescription>Upcoming actions to keep deals moving</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {corporateTasks.map((task) => (
+                    <div key={task.title} className="flex items-center justify-between rounded-md border border-border/60 p-3 text-sm">
+                      <div className="space-y-1">
+                        <div className="font-medium">{task.title}</div>
+                        <div className="text-xs text-muted-foreground flex items-center gap-2">
+                          <span>{task.owner}</span>
+                          <span>•</span>
+                          <span>{task.due}</span>
+                        </div>
+                      </div>
+                      <Badge
+                        variant="secondary"
+                        className={
+                          task.priority === "High"
+                            ? "bg-rose-100 text-rose-700"
+                            : task.priority === "Medium"
+                              ? "bg-amber-100 text-amber-800"
+                              : "bg-slate-100 text-slate-700"
+                        }
+                      >
+                        {task.priority}
+                      </Badge>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle>Campaign Performance</CardTitle>
+                  <CardDescription>Leads and status by channel</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {campaignPerformance.map((campaign) => (
+                    <div key={campaign.name} className="flex items-center justify-between rounded-md border border-border/60 p-3 text-sm">
+                      <div className="space-y-1">
+                        <div className="font-medium">{campaign.name}</div>
+                        <div className="text-xs text-muted-foreground">{campaign.channel}</div>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs">
+                        <span className="text-muted-foreground">{campaign.leads} leads</span>
+                        <Badge
+                          variant="secondary"
+                          className={
+                            campaign.status === "Active"
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-amber-100 text-amber-800"
+                          }
+                        >
+                          {campaign.status}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        )}
+
         <TabsContent value="properties" className="space-y-4">
           <PropertiesPage />
         </TabsContent>
@@ -440,7 +602,7 @@ export function DashboardPage() {
                     <XAxis dataKey="name" />
                     <YAxis />
                     <Tooltip formatter={(value) => `$${value}`} />
-                    <Bar dataKey="amount" fill="#8884d8" />
+                    <Bar dataKey="amount" fill="hsl(var(--primary))" />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -466,8 +628,8 @@ export function DashboardPage() {
                     <YAxis />
                     <Tooltip formatter={(value) => `$${value}`} />
                     <Legend />
-                    <Line type="monotone" dataKey="income" stroke="#8884d8" activeDot={{ r: 8 }} />
-                    <Line type="monotone" dataKey="expenses" stroke="#82ca9d" />
+                    <Line type="monotone" dataKey="income" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
+                    <Line type="monotone" dataKey="expenses" stroke="hsl(var(--muted-foreground))" />
                   </LineChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -592,7 +754,13 @@ export function DashboardPage() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <Card className="cursor-pointer hover:shadow-md transition-shadow">
+            <Card
+              className="cursor-pointer hover:shadow-md transition-shadow"
+              onClick={openReportsGenerator}
+              role="button"
+              tabIndex={0}
+              onKeyDown={cardKeyHandler}
+            >
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Database className="h-5 w-5" />
@@ -607,7 +775,13 @@ export function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="cursor-pointer hover:shadow-md transition-shadow">
+            <Card
+              className="cursor-pointer hover:shadow-md transition-shadow"
+              onClick={openReportsGenerator}
+              role="button"
+              tabIndex={0}
+              onKeyDown={cardKeyHandler}
+            >
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Settings className="h-5 w-5" />
@@ -622,7 +796,13 @@ export function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="cursor-pointer hover:shadow-md transition-shadow">
+            <Card
+              className="cursor-pointer hover:shadow-md transition-shadow"
+              onClick={openReportsGenerator}
+              role="button"
+              tabIndex={0}
+              onKeyDown={cardKeyHandler}
+            >
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Download className="h-5 w-5" />
@@ -648,28 +828,44 @@ export function DashboardPage() {
                 <div className="space-y-3">
                   <h4 className="font-medium">Recent Templates</h4>
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between p-2 border rounded">
+                    <div className="flex items-center justify-between p-2 border rounded cursor-pointer hover:bg-muted/60"
+                      onClick={openReportsGenerator}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={cardKeyHandler}
+                    >
                       <span className="text-sm">Financial Summary</span>
-                      <Button size="sm" variant="outline" asChild>
-                        <a href="/reports">Use</a>
-                      </Button>
+                      <Button size="sm" variant="outline">Use</Button>
                     </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
+                    <div className="flex items-center justify-between p-2 border rounded cursor-pointer hover:bg-muted/60"
+                      onClick={openReportsGenerator}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={cardKeyHandler}
+                    >
                       <span className="text-sm">Analytics Dashboard</span>
-                      <Button size="sm" variant="outline" asChild>
-                        <a href="/reports">Use</a>
-                      </Button>
+                      <Button size="sm" variant="outline">Use</Button>
                     </div>
                   </div>
                 </div>
                 <div className="space-y-3">
                   <h4 className="font-medium">Scheduled Reports</h4>
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between p-2 border rounded">
+                    <div className="flex items-center justify-between p-2 border rounded cursor-pointer hover:bg-muted/60"
+                      onClick={openReportsGenerator}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={cardKeyHandler}
+                    >
                       <span className="text-sm">Monthly Summary</span>
                       <Badge variant="secondary">Active</Badge>
                     </div>
-                    <div className="flex items-center justify-between p-2 border rounded">
+                    <div className="flex items-center justify-between p-2 border rounded cursor-pointer hover:bg-muted/60"
+                      onClick={openReportsGenerator}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={cardKeyHandler}
+                    >
                       <span className="text-sm">Weekly Analytics</span>
                       <Badge variant="secondary">Active</Badge>
                     </div>
@@ -706,7 +902,7 @@ export function DashboardPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ScrollArea className="h-[500px] pr-4">
+              <ScrollArea className="h-[320px] pr-4">
                 <div className="space-y-4">
                   {notifications.map((notification) => (
                     <div

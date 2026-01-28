@@ -29,7 +29,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
           }}
         />
       )}
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 p-[5px]">{children}</div>
     </div>
   ),
 )

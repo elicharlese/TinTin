@@ -28,11 +28,22 @@ export default function Sidebar({ className }: SidebarProps) {
   const { isCollapsed, toggleCollapsed } = useSidebarContext()
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
+  const [sectionOpen, setSectionOpen] = useState({
+    overview: true,
+    family: true,
+    analysis: true,
+    corporate: true,
+    settings: true,
+  })
 
   // Close the mobile sidebar when navigating
   useEffect(() => {
     setOpen(false)
   }, [pathname])
+
+  const toggleSection = (key: keyof typeof sectionOpen) => {
+    setSectionOpen((prev) => ({ ...prev, [key]: !prev[key] }))
+  }
 
   const sidebarHeader = (
     <div
@@ -78,46 +89,174 @@ export default function Sidebar({ className }: SidebarProps) {
 
   const navList = (
     <div className="flex-1 overflow-y-auto">
-      <div className={cn("space-y-3 px-2 pt-2", isCollapsed ? "text-xs" : "text-sm")}
+      <div
+        className={cn("space-y-3 px-2 pt-2", isCollapsed ? "text-xs" : "text-sm")}
         aria-label="Primary navigation"
       >
-        <p className={cn("text-xs font-semibold", isCollapsed ? "sr-only" : "")}>OVERVIEW</p>
-        <NavItem href="/dashboard" icon={<Icon name="Dashboard" size={16} />} label="Dashboard" isCollapsed={isCollapsed} match="exact" />
-        <NavItem href="/transactions" icon={<Icon name="ReceiptLong" size={16} />} label="Transactions" isCollapsed={isCollapsed} />
-        <NavItem href="/credit" icon={<Icon name="CreditScore" size={16} />} label="Credit" isCollapsed={isCollapsed} />
-        <NavItem href="/accounts" icon={<Icon name="Wallet" size={16} />} label="Accounts" isCollapsed={isCollapsed} match="exact" />
-        <NavItem href="/budget" icon={<Icon name="PieChart" size={16} />} label="Budget" isCollapsed={isCollapsed} />
-        <NavItem href="/recurring" icon={<Icon name="Autorenew" size={16} />} label="Recurring" isCollapsed={isCollapsed} />
-        <NavItem href="/alerts" icon={<Icon name="Notifications" size={16} />} label="Alerts" isCollapsed={isCollapsed} />
-        <NavItem href="/occupations" icon={<Icon name="Business" size={16} />} label="Occupations" isCollapsed={isCollapsed} />
+        <div className="space-y-1">
+          {isCollapsed ? (
+            <p className="sr-only">Overview</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => toggleSection("overview")}
+              className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none"
+              aria-expanded={isCollapsed || sectionOpen.overview}
+            >
+              <span>OVERVIEW</span>
+              <ChevronRightIcon
+                sx={{ fontSize: 16 }}
+                className={cn(
+                  "transition-transform duration-200",
+                  sectionOpen.overview ? "rotate-90 text-foreground" : "text-muted-foreground",
+                )}
+              />
+            </button>
+          )}
+          {(isCollapsed || sectionOpen.overview) && (
+            <div className="space-y-1">
+              <NavItem
+                href="/dashboard"
+                icon={<Icon name="Dashboard" size={16} />}
+                label="Dashboard"
+                isCollapsed={isCollapsed}
+                match="exact"
+              />
+              <NavItem href="/transactions" icon={<Icon name="ReceiptLong" size={16} />} label="Transactions" isCollapsed={isCollapsed} />
+              <NavItem href="/credit" icon={<Icon name="CreditScore" size={16} />} label="Credit" isCollapsed={isCollapsed} />
+              <NavItem href="/accounts" icon={<Icon name="Wallet" size={16} />} label="Accounts" isCollapsed={isCollapsed} match="exact" />
+              <NavItem href="/budget" icon={<Icon name="PieChart" size={16} />} label="Budget" isCollapsed={isCollapsed} />
+              <NavItem href="/recurring" icon={<Icon name="Autorenew" size={16} />} label="Recurring" isCollapsed={isCollapsed} />
+              <NavItem href="/alerts" icon={<Icon name="Notifications" size={16} />} label="Alerts" isCollapsed={isCollapsed} />
+              <NavItem href="/occupations" icon={<Icon name="Business" size={16} />} label="Occupations" isCollapsed={isCollapsed} />
+            </div>
+          )}
+        </div>
 
-        <p className={cn("mb-1 mt-4 text-xs font-semibold", isCollapsed ? "sr-only" : "")}>FAMILY</p>
-        <NavItem href="/family" icon={<Icon name="Groups" size={16} />} label="Members" isCollapsed={isCollapsed} match="exact" />
-        <NavItem href="/family/budget" icon={<Icon name="PieChart" size={16} />} label="Budget" isCollapsed={isCollapsed} />
-        <p className={cn("mb-1 mt-4 text-xs font-semibold", isCollapsed ? "sr-only" : "")}>ANALYSIS</p>
-        <NavItem href="/app/investments" icon={<Icon name="ShowChart" size={16} />} label="Investments" isCollapsed={isCollapsed} />
-        <NavItem href="/cash-flow" icon={<Icon name="SwapVert" size={16} />} label="Cash Flow" isCollapsed={isCollapsed} />
-        <NavItem href="/goals" icon={<Icon name="Target" size={16} />} label="Goals" isCollapsed={isCollapsed} />
-        <NavItem href="/advice" icon={<Icon name="MenuBook" size={16} />} label="Advice" isCollapsed={isCollapsed} />
-        <NavItem href="/reports" icon={<Icon name="Description" size={16} />} label="Reports" isCollapsed={isCollapsed} />
+        <div className="space-y-1">
+          {isCollapsed ? (
+            <p className="sr-only">Family</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => toggleSection("family")}
+              className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none"
+              aria-expanded={isCollapsed || sectionOpen.family}
+            >
+              <span>FAMILY</span>
+              <ChevronRightIcon
+                sx={{ fontSize: 16 }}
+                className={cn(
+                  "transition-transform duration-200",
+                  sectionOpen.family ? "rotate-90 text-foreground" : "text-muted-foreground",
+                )}
+              />
+            </button>
+          )}
+          {(isCollapsed || sectionOpen.family) && (
+            <div className="space-y-1">
+              <NavItem href="/family" icon={<Icon name="Groups" size={16} />} label="Members" isCollapsed={isCollapsed} match="exact" />
+              <NavItem href="/family/budget" icon={<Icon name="PieChart" size={16} />} label="Budget" isCollapsed={isCollapsed} />
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          {isCollapsed ? (
+            <p className="sr-only">Analysis</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => toggleSection("analysis")}
+              className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none"
+              aria-expanded={isCollapsed || sectionOpen.analysis}
+            >
+              <span>ANALYSIS</span>
+              <ChevronRightIcon
+                sx={{ fontSize: 16 }}
+                className={cn(
+                  "transition-transform duration-200",
+                  sectionOpen.analysis ? "rotate-90 text-foreground" : "text-muted-foreground",
+                )}
+              />
+            </button>
+          )}
+          {(isCollapsed || sectionOpen.analysis) && (
+            <div className="space-y-1">
+              <NavItem href="/app/investments" icon={<Icon name="ShowChart" size={16} />} label="Investments" isCollapsed={isCollapsed} />
+              <NavItem href="/cash-flow" icon={<Icon name="SwapVert" size={16} />} label="Cash Flow" isCollapsed={isCollapsed} />
+              <NavItem href="/goals" icon={<Icon name="Target" size={16} />} label="Goals" isCollapsed={isCollapsed} />
+              <NavItem href="/advice" icon={<Icon name="MenuBook" size={16} />} label="Advice" isCollapsed={isCollapsed} />
+              <NavItem href="/reports" icon={<Icon name="Description" size={16} />} label="Reports" isCollapsed={isCollapsed} />
+            </div>
+          )}
+        </div>
+
         {(user?.plan === "Corporate" || user?.plan === "TinTin") && (
-          <>
-            <p className={cn("mb-1 mt-4 text-xs font-semibold", isCollapsed ? "sr-only" : "")}>CORPORATE</p>
-            <NavItem href="/corporate-accounts" icon={<Icon name="Business" size={16} />} label="Accounts" isCollapsed={isCollapsed} />
-            <NavItem href="/ads" icon={<Icon name="Campaign" size={16} />} label="Ads" isCollapsed={isCollapsed} />
-            <NavItem href="/customers" icon={<Icon name="People" size={16} />} label="Customers" isCollapsed={isCollapsed} />
-            <NavItem href="/funding" icon={<Icon name="AttachMoney" size={16} />} label="Funding" isCollapsed={isCollapsed} />
-            <NavItem href="/proposals" icon={<Icon name="Description" size={16} />} label="Proposals" isCollapsed={isCollapsed} />
-            <NavItem href="/pitches" icon={<Icon name="Slideshow" size={16} />} label="Pitches" isCollapsed={isCollapsed} />
-            <NavItem href="/pipelines" icon={<Icon name="Groups" size={16} />} label="Pipelines" isCollapsed={isCollapsed} />
-            <NavItem href="/ipos" icon={<Icon name="Public" size={16} />} label="IPOs" isCollapsed={isCollapsed} />
-          </>
+          <div className="space-y-1">
+            {isCollapsed ? (
+              <p className="sr-only">Corporate</p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => toggleSection("corporate")}
+                className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none"
+                aria-expanded={isCollapsed || sectionOpen.corporate}
+              >
+                <span>CORPORATE</span>
+                <ChevronRightIcon
+                  sx={{ fontSize: 16 }}
+                  className={cn(
+                    "transition-transform duration-200",
+                    sectionOpen.corporate ? "rotate-90 text-foreground" : "text-muted-foreground",
+                  )}
+                />
+              </button>
+            )}
+            {(isCollapsed || sectionOpen.corporate) && (
+              <div className="space-y-1">
+                <NavItem href="/corporate-accounts" icon={<Icon name="Business" size={16} />} label="Accounts" isCollapsed={isCollapsed} />
+                <NavItem href="/ads" icon={<Icon name="Campaign" size={16} />} label="Ads" isCollapsed={isCollapsed} />
+                <NavItem href="/customers" icon={<Icon name="People" size={16} />} label="Customers" isCollapsed={isCollapsed} />
+                <NavItem href="/funding" icon={<Icon name="AttachMoney" size={16} />} label="Funding" isCollapsed={isCollapsed} />
+                <NavItem href="/proposals" icon={<Icon name="Description" size={16} />} label="Proposals" isCollapsed={isCollapsed} />
+                <NavItem href="/pitches" icon={<Icon name="Slideshow" size={16} />} label="Pitches" isCollapsed={isCollapsed} />
+                <NavItem href="/pipelines" icon={<Icon name="Groups" size={16} />} label="Pipelines" isCollapsed={isCollapsed} />
+                <NavItem href="/ipos" icon={<Icon name="Public" size={16} />} label="IPOs" isCollapsed={isCollapsed} />
+              </div>
+            )}
+          </div>
         )}
-        <p className={cn("mb-1 mt-4 text-xs font-semibold", isCollapsed ? "sr-only" : "")}>SETTINGS</p>
-        <NavItem href="/profile" icon={<Icon name="Person" size={16} />} label="Profile" isCollapsed={isCollapsed} />
-        <NavItem href="/settings" icon={<Icon name="Settings" size={16} />} label="Settings" isCollapsed={isCollapsed} />
-        <NavItem href="/integrations" icon={<Icon name="CloudUpload" size={16} />} label="Integrations" isCollapsed={isCollapsed} />
-        <NavItem href="/help" icon={<Icon name="HelpOutline" size={16} />} label="Help" isCollapsed={isCollapsed} />
+
+        <div className="space-y-1">
+          {isCollapsed ? (
+            <p className="sr-only">Settings</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => toggleSection("settings")}
+              className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none"
+              aria-expanded={isCollapsed || sectionOpen.settings}
+            >
+              <span>SETTINGS</span>
+              <ChevronRightIcon
+                sx={{ fontSize: 16 }}
+                className={cn(
+                  "transition-transform duration-200",
+                  sectionOpen.settings ? "rotate-90 text-foreground" : "text-muted-foreground",
+                )}
+              />
+            </button>
+          )}
+          {(isCollapsed || sectionOpen.settings) && (
+            <div className="space-y-1">
+              <NavItem href="/profile" icon={<Icon name="Person" size={16} />} label="Profile" isCollapsed={isCollapsed} />
+              <NavItem href="/settings" icon={<Icon name="Settings" size={16} />} label="Settings" isCollapsed={isCollapsed} />
+              <NavItem href="/integrations" icon={<Icon name="CloudUpload" size={16} />} label="Integrations" isCollapsed={isCollapsed} />
+              <NavItem href="/help" icon={<Icon name="HelpOutline" size={16} />} label="Help" isCollapsed={isCollapsed} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

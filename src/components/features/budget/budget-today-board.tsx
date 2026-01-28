@@ -20,22 +20,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import {
-  DndContext,
-  DragEndEvent,
-  DragOverlay,
-  PointerSensor,
-  closestCorners,
-  useSensor,
-  useSensors,
-  useDroppable,
-} from "@dnd-kit/core"
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  useSortable,
-} from "@dnd-kit/sortable"
-import { CSS } from "@dnd-kit/utilities"
+import { KanbanBoard, type KanbanColumn, type KanbanItem } from "@/components/ui/kanban-board"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -100,14 +85,6 @@ export function BudgetTodayBoard() {
   const [filterBy, setFilterBy] = useState<FilterOption>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeBudget, setActiveBudget] = useState<BudgetSummary | null>(null)
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
-    })
-  )
 
   const activePeriod = useMemo(() => {
     return (
@@ -342,66 +319,60 @@ export function BudgetTodayBoard() {
 
   // Helper functions for status columns
   const statusColumns = [
-    { id: 'on-track', title: 'On Track', color: 'bg-green-50 border-green-200', icon: CheckCircle },
-    { id: 'warning', title: 'Warning', color: 'bg-yellow-50 border-yellow-200', icon: AlertTriangle },
-    { id: 'over-budget', title: 'Over Budget', color: 'bg-red-50 border-red-200', icon: TrendingUp },
+    { id: "on-track", title: "On Track", color: "bg-green-50", icon: CheckCircle },
+    { id: "warning", title: "Warning", color: "bg-yellow-50", icon: AlertTriangle },
+    { id: "over-budget", title: "Over Budget", color: "bg-red-50", icon: TrendingUp },
   ]
 
-  const groupedBudgets = statusColumns.map(column => ({
-    ...column,
-    budgets: filteredAndSortedSummaries.filter(budget => budget.status === column.id)
+  type BudgetKanbanItem = KanbanItem & { budget: BudgetSummary }
+
+  const columns: KanbanColumn<BudgetKanbanItem>[] = statusColumns.map((column) => ({
+    id: column.id,
+    title: column.title,
+    color: column.color,
+    icon: column.icon,
+    badgeClass: "text-foreground",
+    items: filteredAndSortedSummaries
+      .filter((budget) => budget.status === column.id)
+      .map((budget) => ({
+        id: budget.id,
+        title: budget.name,
+        description: `${currency(budget.spent)} of ${currency(budget.amount)} spent`,
+        metadata: { budget },
+      })),
   }))
 
-  // Droppable column component
-  function DroppableColumn({ id, children }: { id: string; children: React.ReactNode }) {
-    const { setNodeRef } = useDroppable({ id })
-    return <div ref={setNodeRef} data-column-id={id}>{children}</div>
-  }
-
-  // Sortable budget card component
-  function SortableBudgetCard({ budget }: { budget: BudgetSummary }) {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: budget.id })
-    const style: React.CSSProperties = {
-      transform: CSS.Transform.toString(transform),
-      transition,
-    }
-
-    const StatusIcon = statusColumns.find(col => col.id === budget.status)?.icon || CheckCircle
+  const renderBudgetCard = (item: BudgetKanbanItem) => {
+    const budget = item.metadata?.budget as BudgetSummary
+    const StatusIcon = statusColumns.find((col) => col.id === budget.status)?.icon || CheckCircle
 
     return (
-      <Card
-        ref={setNodeRef}
-        style={style}
-        className={`cursor-pointer transition-all duration-200 hover:shadow-md border-l-4 ${
-          isDragging ? "opacity-50 rotate-2 shadow-lg" : "opacity-100"
-        } ${
-          budget.status === 'on-track' ? 'border-l-green-500' :
-          budget.status === 'warning' ? 'border-l-yellow-500' :
-          'border-l-red-500'
-        }`}
-        {...attributes}
-        {...listeners}
-      >
+      <Card className="cursor-pointer rounded-2xl border border-border/50 bg-background/90 transition-all duration-200 hover:shadow-md">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <StatusIcon className={`h-4 w-4 ${
-                budget.status === 'on-track' ? 'text-green-600' :
-                budget.status === 'warning' ? 'text-yellow-600' :
-                'text-red-600'
-              }`} />
-              <h4 className="font-semibold text-sm">{budget.name}</h4>
+              <StatusIcon
+                className={`h-4 w-4 ${
+                  budget.status === "on-track" ? "text-green-600" : budget.status === "warning" ? "text-yellow-600" : "text-red-600"
+                }`}
+              />
+              <h4 className="text-sm font-semibold">{budget.name}</h4>
             </div>
-            <Badge variant="outline" className={`text-xs ${
-              budget.priority === 'high' ? 'border-red-300 text-red-700' :
-              budget.priority === 'medium' ? 'border-yellow-300 text-yellow-700' :
-              'border-green-300 text-green-700'
-            }`}>
+            <Badge
+              variant="outline"
+              className={`text-xs ${
+                budget.priority === "high"
+                  ? "border-red-300 text-red-700"
+                  : budget.priority === "medium"
+                    ? "border-yellow-300 text-yellow-700"
+                    : "border-green-300 text-green-700"
+              }`}
+            >
               {budget.priority?.toUpperCase()}
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="pt-0 space-y-3">
+        <CardContent className="space-y-3 pt-0">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Spent</span>
             <span className="font-medium">{currency(budget.spent)}</span>
@@ -412,14 +383,12 @@ export function BudgetTodayBoard() {
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Remaining</span>
-            <span className={`font-medium ${budget.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
+            <span className={`font-medium ${budget.remaining < 0 ? "text-red-600" : "text-green-600"}`}>
               {currency(budget.remaining)}
             </span>
           </div>
           <Progress value={Math.min(budget.percentage, 100)} className="h-2" />
-          <div className="text-xs text-muted-foreground text-center">
-            {budget.percentage.toFixed(1)}% used
-          </div>
+          <div className="text-center text-xs text-muted-foreground">{budget.percentage.toFixed(1)}% used</div>
         </CardContent>
       </Card>
     )
@@ -474,105 +443,79 @@ export function BudgetTodayBoard() {
         </div>
       </div>
 
-      {/* View Tabs */}
-      <Tabs value={viewType} onValueChange={(value) => setViewType(value as ViewType)} className="w-full">
-        <div className="flex flex-col gap-4">
-          {/* Controls */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-border/40 bg-background/80 p-4">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="board" className="flex items-center gap-2">
+      <Tabs value={viewType} onValueChange={(val) => setViewType(val as ViewType)} className="space-y-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search budgets..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-2">
+            <TabsList className="inline-flex items-center gap-2 rounded-2xl border border-border/60 bg-muted/20 px-2 py-[6px]">
+              <TabsTrigger
+                value="board"
+                aria-label="Board view"
+                className="rounded-xl px-3 py-2 text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm"
+              >
                 <Grid3X3 className="h-4 w-4" />
-                Board
               </TabsTrigger>
-              <TabsTrigger value="list" className="flex items-center gap-2">
+              <TabsTrigger
+                value="list"
+                aria-label="List view"
+                className="rounded-xl px-3 py-2 text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm"
+              >
                 <List className="h-4 w-4" />
-                List
               </TabsTrigger>
-              <TabsTrigger value="timeline" className="flex items-center gap-2">
+              <TabsTrigger
+                value="timeline"
+                aria-label="Timeline view"
+                className="rounded-xl px-3 py-2 text-sm data-[state=active]:bg-background data-[state=active]:shadow-sm"
+              >
                 <Calendar className="h-4 w-4" />
-                Timeline
               </TabsTrigger>
             </TabsList>
 
-            {/* Search and Filters */}
-            <div className="flex flex-col gap-3 md:flex-row md:items-center">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search budgets..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-              <div className="flex gap-2">
-                <Select value={filterBy} onValueChange={(value) => setFilterBy(value as FilterOption)}>
-                  <SelectTrigger className="w-[140px]">
-                    <Filter className="h-4 w-4 mr-2" />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="on-track">On Track</SelectItem>
-                    <SelectItem value="warning">Warning</SelectItem>
-                    <SelectItem value="over-budget">Over Budget</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
-                  <SelectTrigger className="w-[120px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="name">Name</SelectItem>
-                    <SelectItem value="spent">Spent</SelectItem>
-                    <SelectItem value="remaining">Remaining</SelectItem>
-                    <SelectItem value="percentage">Usage %</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <div className="flex gap-2">
+              <Select value={filterBy} onValueChange={(value) => setFilterBy(value as FilterOption)}>
+                <SelectTrigger className="w-[140px]">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="on-track">On Track</SelectItem>
+                  <SelectItem value="warning">Warning</SelectItem>
+                  <SelectItem value="over-budget">Over Budget</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
+                <SelectTrigger className="w-[120px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">Name</SelectItem>
+                  <SelectItem value="spent">Spent</SelectItem>
+                  <SelectItem value="remaining">Remaining</SelectItem>
+                  <SelectItem value="percentage">Usage %</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
+        </div>
 
-          {/* Tab Content */}
-          <TabsContent value="board" className="mt-0">
-            <DndContext
-              sensors={sensors}
-              onDragStart={handleDragStart}
-              onDragEnd={handleDragEnd}
-              collisionDetection={closestCorners}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {groupedBudgets.map((column) => (
-                  <div key={column.id} className={`rounded-2xl border-2 p-4 ${column.color}`}>
-                    <div className="flex items-center gap-2 mb-4">
-                      <column.icon className="h-5 w-5" />
-                      <h3 className="font-semibold">{column.title}</h3>
-                      <Badge variant="secondary">{column.budgets.length}</Badge>
-                    </div>
-                    <DroppableColumn id={column.id}>
-                      <div className="space-y-3 min-h-[400px]">
-                        <SortableContext
-                          items={column.budgets.map(budget => budget.id)}
-                          strategy={verticalListSortingStrategy}
-                        >
-                          {column.budgets.map((budget) => (
-                            <SortableBudgetCard key={budget.id} budget={budget} />
-                          ))}
-                        </SortableContext>
-                      </div>
-                    </DroppableColumn>
-                  </div>
-                ))}
-              </div>
-              <DragOverlay>
-                {activeBudget ? (
-                  <div className="rotate-3 opacity-90">
-                    <SortableBudgetCard budget={activeBudget} />
-                  </div>
-                ) : null}
-              </DragOverlay>
-            </DndContext>
-          </TabsContent>
+        {/* Tab Content */}
+        <TabsContent value="board" className="mt-0">
+          <KanbanBoard<BudgetKanbanItem>
+            columns={columns}
+            searchPlaceholder="Search budgets..."
+            renderItem={renderBudgetCard}
+          />
+        </TabsContent>
 
           <TabsContent value="list" className="mt-0">
             <Card>
@@ -664,7 +607,6 @@ export function BudgetTodayBoard() {
               </Card>
             </div>
           </TabsContent>
-        </div>
       </Tabs>
     </div>
   )

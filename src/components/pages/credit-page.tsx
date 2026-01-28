@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
+import { useToast } from "@/components/ui/use-toast"
 import {
   ArrowUp,
   ArrowDown,
@@ -21,10 +22,25 @@ import {
 import { useCreditStore, type CreditBureau } from "@/hooks/use-credit-store"
 import { cn } from "@/lib/utils"
 
+declare global {
+  interface Window {
+    Plaid?: {
+      create: (options: {
+        token: string
+        onSuccess: (publicToken: string, metadata: unknown) => void
+        onExit?: (err: unknown, metadata: unknown) => void
+      }) => { open: () => void }
+    }
+  }
+}
+
 export function CreditPage() {
   const { scores, factors, accounts, settings, refreshCreditData } = useCreditStore()
   const [selectedBureau, setSelectedBureau] = useState<CreditBureau>("Experian")
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [linkLoading, setLinkLoading] = useState(false)
+  const [linkToken, setLinkToken] = useState<string | null>(null)
+  const { toast } = useToast()
 
   const handleBureauChange = (bureau: string) => {
     setSelectedBureau(bureau as CreditBureau)
@@ -62,6 +78,72 @@ export function CreditPage() {
   }
 
   const scoreCategory = hasScoreData ? getScoreCategory(currentScore) : null
+
+  const loadPlaidScript = async () => {
+    if (window.Plaid) return
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script")
+      script.src = "https://cdn.plaid.com/link/v2/stable/link-initialize.js"
+      script.async = true
+      script.onload = () => resolve(true)
+      script.onerror = () => reject(new Error("Failed to load Plaid"))
+      document.body.appendChild(script)
+    })
+  }
+
+  const fetchLinkToken = async () => {
+    setLinkLoading(true)
+    try {
+      const res = await fetch("/api/plaid/create-link-token", { method: "POST" })
+      if (!res.ok) throw new Error("Unable to create link token")
+      const data = await res.json()
+      setLinkToken(data.link_token)
+      return data.link_token as string
+    } catch (error) {
+      toast({ title: "Plaid unavailable", description: "Could not start connection.", variant: "destructive" })
+      return null
+    } finally {
+      setLinkLoading(false)
+    }
+  }
+
+  const openPlaidLink = async () => {
+    const token = linkToken ?? (await fetchLinkToken())
+    if (!token) return
+    try {
+      await loadPlaidScript()
+      if (!window.Plaid) throw new Error("Plaid not loaded")
+      const handler = window.Plaid.create({
+        token,
+        onSuccess: async (publicToken) => {
+          try {
+            const exchange = await fetch("/api/plaid/exchange-public-token", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ public_token: publicToken }),
+            })
+            if (!exchange.ok) throw new Error("Exchange failed")
+            toast({ title: "Connected", description: "Credit account data will sync shortly." })
+            await refreshCreditData()
+          } catch (error) {
+            toast({ title: "Sync failed", description: "Could not save connection.", variant: "destructive" })
+          }
+        },
+        onExit: (err) => {
+          if (err) {
+            toast({ title: "Connection canceled", description: "No changes were made." })
+          }
+        },
+      })
+      handler.open()
+    } catch (error) {
+      toast({ title: "Plaid error", description: "Could not open Plaid Link.", variant: "destructive" })
+    }
+  }
+
+  const handleConnectCredit = () => {
+    void openPlaidLink()
+  }
 
   const handleRefresh = async () => {
     setIsRefreshing(true)
@@ -159,30 +241,13 @@ export function CreditPage() {
                     <span>Very Good</span>
                     <span>Excellent</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2.5">
-                    <div
-                      className={cn(
-                        "h-2.5 rounded-full",
-                        scorePercentage >= 80
-                          ? "bg-green-500"
-                          : scorePercentage >= 60
-                            ? "bg-green-400"
-                            : scorePercentage >= 40
-                              ? "bg-yellow-500"
-                              : scorePercentage >= 20
-                                ? "bg-orange-500"
-                                : "bg-red-500",
-                      )}
-                      style={{ width: `${scorePercentage}%` }}
-                    ></div>
-                  </div>
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center gap-3 py-10 text-center text-sm text-muted-foreground">
                   <Shield className="h-6 w-6 text-primary" />
                   <p>No credit score data yet. Connect your credit providers to start tracking.</p>
-                  <Button onClick={handleRefresh} disabled={isRefreshing} className="rounded-full">
-                    {isRefreshing ? "Connecting…" : "Connect credit data"}
+                  <Button onClick={handleConnectCredit} disabled={linkLoading} className="rounded-full">
+                    {linkLoading ? "Starting..." : "Connect credit data"}
                   </Button>
                 </div>
               )}
@@ -257,7 +322,9 @@ export function CreditPage() {
                 <div className="flex flex-col items-center justify-center gap-3 py-10 text-center text-sm text-muted-foreground">
                   <CreditCard className="h-6 w-6 text-primary" />
                   <p>No credit account data yet. Connect your institutions to start tracking balances.</p>
-                  <Button variant="outline" className="rounded-full">Connect credit accounts</Button>
+                  <Button variant="outline" className="rounded-full" onClick={handleConnectCredit} disabled={linkLoading}>
+                    {linkLoading ? "Starting..." : "Connect credit accounts"}
+                  </Button>
                 </div>
               ) : (
                 <div className="space-y-4">

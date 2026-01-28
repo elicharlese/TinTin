@@ -185,7 +185,7 @@ export function KanbanBoard({ jobs, addJob, updateJob, deleteJob }: KanbanBoardP
   return (
     <div className="space-y-4">
       {/* Search and Add Button */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/40 bg-background/80 p-3 shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/40 bg-muted/20 p-3 shadow-sm md:flex-row md:items-center">
         <div className="relative flex-1 w-full">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -216,15 +216,15 @@ export function KanbanBoard({ jobs, addJob, updateJob, deleteJob }: KanbanBoardP
         <div className="-mx-1 px-1 overflow-x-auto">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:flex lg:min-w-max">
             {filteredJobs.map((column) => (
-              <div key={column.id} className="space-y-2 lg:w-72 lg:flex-none">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-sm">{column.title}</h3>
-                  <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+              <div key={column.id} className="space-y-3 lg:w-72 lg:flex-none">
+                <div className="flex items-center justify-between px-1">
+                  <h3 className="font-semibold text-sm text-foreground">{column.title}</h3>
+                  <span className="rounded-full border border-border/40 bg-background px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
                     {column.jobs.length}
                   </span>
                 </div>
                 <DroppableColumn id={column.id}>
-                  <div className="min-h-[400px] bg-muted/50 rounded-xl p-4 space-y-3">
+                  <div className="min-h-[400px] rounded-2xl border border-border/30 bg-muted/20 p-4 space-y-3 shadow-sm">
                     <SortableContext
                       items={column.jobs.map(job => job.id)}
                       strategy={verticalListSortingStrategy}

@@ -76,8 +76,8 @@ function DroppableColumn<T extends KanbanItem>({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-3xl border border-border/30 bg-card/70 p-5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02)] backdrop-blur",
-        column.color || "bg-gradient-to-b from-background/70 to-background/40"
+        "relative rounded-2xl border border-border/40 bg-muted/20 p-4 shadow-sm",
+        column.color
       )}
     >
       {column.accent && (
@@ -85,7 +85,7 @@ function DroppableColumn<T extends KanbanItem>({
       )}
       <div className="relative z-10 mb-4 flex items-center justify-between">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-sm font-semibold">
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
             {column.icon && <column.icon className="h-5 w-5 text-primary" />}
             <span>{column.title}</span>
           </div>
@@ -97,7 +97,7 @@ function DroppableColumn<T extends KanbanItem>({
           <Badge
             variant="secondary"
             className={cn(
-              "rounded-full border border-border/40 bg-background/80 px-3 py-1 text-[11px] font-semibold tracking-wide uppercase",
+              "rounded-full border border-border/40 bg-background px-2.5 py-0.5 text-[11px] font-semibold",
               column.badgeClass
             )}
           >
@@ -108,7 +108,7 @@ function DroppableColumn<T extends KanbanItem>({
               variant="ghost"
               size="sm"
               onClick={() => onAddItem(column.id)}
-              className="h-6 w-6 p-0"
+              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
             >
               <Plus className="h-3 w-3" />
             </Button>
@@ -167,10 +167,8 @@ function SortableKanbanCard<T extends KanbanItem>({
     <Card
       ref={setNodeRef}
       style={style}
-      className={`cursor-pointer transition-all duration-200 hover:shadow-md border-l-4 ${
-        isDragging ? "opacity-50 rotate-2 shadow-lg" : "opacity-100"
-      } ${
-        item.priority ? `border-l-${item.priority === 'high' ? 'red' : item.priority === 'medium' ? 'yellow' : 'green'}-500` : 'border-l-primary'
+      className={`cursor-pointer rounded-2xl border border-border/50 bg-background/90 transition-all duration-200 hover:shadow-md ${
+        isDragging ? "opacity-60 scale-[0.99]" : "opacity-100"
       }`}
       {...attributes}
       {...listeners}
@@ -216,7 +214,7 @@ function SortableKanbanCard<T extends KanbanItem>({
       <CardContent className="pt-0">
         <div className="flex items-center justify-between">
           {item.priority && (
-            <Badge variant="outline" className={`text-xs ${priorityColors[item.priority]}`}>
+            <Badge variant="outline" className={`rounded-full text-[11px] ${priorityColors[item.priority]}`}>
               {item.priority.toUpperCase()}
             </Badge>
           )}

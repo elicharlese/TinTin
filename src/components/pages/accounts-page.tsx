@@ -3,6 +3,7 @@
 import type React from "react"
 
 import { useState, useEffect, useMemo, useRef } from "react"
+import { useRouter } from "next/navigation"
 import {
   Plus,
   CreditCard,
@@ -58,6 +59,7 @@ type AccountGroup = {
 }
 
 export function AccountsPage() {
+  const router = useRouter()
   const { accounts, addAccount, updateAccount, deleteAccount } = useBudgetStore()
   const [isAddingAccount, setIsAddingAccount] = useState(false)
   const [editingAccount, setEditingAccount] = useState<string | null>(null)
@@ -196,6 +198,10 @@ export function AccountsPage() {
     setInstitution(account.institution || "")
     setColor(account.color || "#3b82f6")
     setEditingAccount(accountId)
+  }
+
+  const handleViewTransactions = (accountId: string) => {
+    router.push(`/transactions?account=${accountId}`)
   }
 
   // Handle form submission
@@ -366,8 +372,8 @@ export function AccountsPage() {
   const investmentsPercentage = getPercentage(investmentsBalance, totalAssets)
 
   return (
-    <>
-      <div className="mb-6 flex items-center justify-between">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Accounts</h1>
           <p className="text-muted-foreground">Manage your financial accounts</p>
@@ -390,8 +396,8 @@ export function AccountsPage() {
         </div>
       </div>
 
-      <div className="flex gap-6">
-        <div className="w-3/4 space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[1.8fr,1fr] items-start">
+        <div className="space-y-6">
           <Card>
             <CardContent className="p-6">
               <div className="flex flex-col space-y-2">
@@ -422,13 +428,37 @@ export function AccountsPage() {
                 className="mt-4 rounded-2xl border border-muted/40 bg-muted/10 p-3 shadow-inner"
                 style={{ minHeight: chartHeight + 24 }}
               >
-                <div className="flex h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-muted text-sm text-muted-foreground">
-                  Chart placeholder
-                </div>
-                {!hasAccountData && (
-                  <p className="mt-2 text-xs text-muted-foreground">
+                {hasAccountData ? (
+                  <LineChart
+                    height={chartHeight}
+                    width={chartWidth || undefined}
+                    series={[
+                      {
+                        data: chartValues,
+                        area: true,
+                        color: "#059669",
+                        curve: "monotoneX",
+                      },
+                    ]}
+                    xAxis={[
+                      {
+                        scaleType: "point",
+                        data: chartLabels,
+                        tickLabelStyle: { fontSize: 11 },
+                      },
+                    ]}
+                    yAxis={[
+                      {
+                        tickLabelStyle: { fontSize: 11 },
+                      },
+                    ]}
+                    margin={{ top: 10, right: 12, bottom: 26, left: 28 }}
+                    sx={{ "--ChartsLegend-itemWidth": "120px" }}
+                  />
+                ) : (
+                  <div className="flex h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-muted text-sm text-muted-foreground">
                     Add your first account to see your cumulative net worth progress here.
-                  </p>
+                  </div>
                 )}
               </div>
             </CardContent>
@@ -517,7 +547,7 @@ export function AccountsPage() {
                                 <Edit className="mr-2 h-4 w-4" />
                                 Edit
                               </DropdownMenuItem>
-                              <DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleViewTransactions(account.id)}>
                                 <ExternalLink className="mr-2 h-4 w-4" />
                                 View Transactions
                               </DropdownMenuItem>
@@ -538,7 +568,7 @@ export function AccountsPage() {
           )}
         </div>
 
-        <div className="w-1/4">
+        <div className="w-full min-w-[280px]">
           <Card className="sticky top-6">
             <CardContent className="p-6">
               <h3 className="mb-4 text-lg font-medium">Summary</h3>
@@ -686,6 +716,6 @@ export function AccountsPage() {
           </Card>
         </div>
       </div>
-    </>
+    </div>
   )
 }

@@ -308,14 +308,23 @@ export function RecurringPage() {
         <div>
           <p className="text-sm text-muted-foreground">Choose a time horizon</p>
           <Tabs defaultValue="recurring" className="mt-2 w-fit" onValueChange={setActiveTab}>
-            <TabsList className="rounded-2xl border border-border/50 bg-card/40 p-1">
-              <TabsTrigger value="recurring" className="rounded-xl px-4 py-2 text-sm data-[state=active]:bg-background">
+            <TabsList className="rounded-xl border border-border/40 bg-muted/20 px-1.5 py-1 shadow-sm">
+              <TabsTrigger
+                value="recurring"
+                className="rounded-md px-4 py-2 text-sm font-medium text-emerald-800 data-[state=active]:bg-background data-[state=active]:shadow data-[state=active]:text-emerald-900 hover:text-emerald-900"
+              >
                 Recurring
               </TabsTrigger>
-              <TabsTrigger value="monthly" className="rounded-xl px-4 py-2 text-sm data-[state=active]:bg-background">
+              <TabsTrigger
+                value="monthly"
+                className="rounded-md px-4 py-2 text-sm font-medium text-emerald-800 data-[state=active]:bg-background data-[state=active]:shadow data-[state=active]:text-emerald-900 hover:text-emerald-900"
+              >
                 Monthly
               </TabsTrigger>
-              <TabsTrigger value="all" className="rounded-xl px-4 py-2 text-sm data-[state=active]:bg-background">
+              <TabsTrigger
+                value="all"
+                className="rounded-md px-4 py-2 text-sm font-medium text-emerald-800 data-[state=active]:bg-background data-[state=active]:shadow data-[state=active]:text-emerald-900 hover:text-emerald-900"
+              >
                 All recurring
               </TabsTrigger>
             </TabsList>
@@ -354,21 +363,13 @@ export function RecurringPage() {
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="px-4 rounded-xl"
-            onClick={() => setCurrentMonth(startOfMonth(new Date()))}
-          >
-            Today
-          </Button>
           {activeTab === "recurring" && (
             <div className="flex rounded-2xl border border-border/50 bg-background/30 p-1">
               <Button
                 variant="ghost"
                 size="sm"
                 className={cn(
-                  "rounded-2xl px-4 text-sm font-medium",
+                  "rounded-lg px-4 text-sm font-medium",
                   viewMode === "list"
                     ? "bg-primary/20 text-primary border border-primary/40 shadow-sm"
                     : "text-muted-foreground hover:text-primary"
@@ -382,7 +383,7 @@ export function RecurringPage() {
                 variant="ghost"
                 size="sm"
                 className={cn(
-                  "rounded-2xl px-4 text-sm font-medium",
+                  "rounded-lg px-4 text-sm font-medium",
                   viewMode === "calendar"
                     ? "bg-primary/20 text-primary border border-primary/40 shadow-sm"
                     : "text-muted-foreground hover:text-primary"

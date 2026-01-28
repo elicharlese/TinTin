@@ -338,7 +338,7 @@ export function PropertiesPage() {
                   <CardDescription>{column.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ScrollArea className="h-96 scrollarea-hide-scrollbar">
+                  <ScrollArea className="h-96 scrollarea-hide-scrollbar" hideScrollbar>
                     <div className="space-y-3">
                       {column.items.map((property) => (
                         <Card key={property.id} className="border border-border/40">
@@ -349,7 +349,6 @@ export function PropertiesPage() {
                                 <CardDescription className="text-xs">{property.address}</CardDescription>
                               </div>
                               <div className="flex items-center gap-2">
-                                {renderStatusTag(property.status)}
                                 <Button variant="ghost" size="icon" onClick={() => openEditProperty(property)}>
                                   <Pencil className="h-4 w-4" />
                                 </Button>
@@ -364,7 +363,7 @@ export function PropertiesPage() {
                               </div>
                             </div>
                           </CardHeader>
-                          <CardContent className="pt-0">
+                          <CardContent className="pt-0 flex flex-col h-full">
                             <div className="space-y-3">
                               <div className="text-xs text-muted-foreground">
                                 <strong>Type:</strong> {property.type}
@@ -391,7 +390,8 @@ export function PropertiesPage() {
                                   ))}
                                 </div>
                               )}
-                              <div className="flex flex-wrap gap-2 text-xs">
+                              <div className="mt-auto flex items-center justify-between gap-2 text-xs">
+                                {renderStatusTag(property.status)}
                                 <Select
                                   value={property.status}
                                   onValueChange={(value) => moveProperty(property.id, value as PropertyHealthStatus)}

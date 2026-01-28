@@ -40,6 +40,11 @@ export function CashFlowPage({ viewToggle }: CashFlowPageProps) {
 
   const dateRange = getDateRange()
 
+  const incomeTotal = transactions.filter((t) => t.amount > 0).reduce((sum, t) => sum + t.amount, 0)
+  const expenseTotal = transactions.filter((t) => t.amount < 0).reduce((sum, t) => sum + Math.abs(t.amount), 0)
+  const netTotal = incomeTotal - expenseTotal
+  const savingsRate = incomeTotal > 0 ? ((incomeTotal - expenseTotal) / incomeTotal) * 100 : 0
+
   return (
     <div className="space-y-6 p-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -50,9 +55,19 @@ export function CashFlowPage({ viewToggle }: CashFlowPageProps) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
           {viewToggle && <div className="w-full sm:w-auto">{viewToggle}</div>}
           <Tabs value={pageTab} onValueChange={(value) => setPageTab(value as "summary" | "chart")} className="w-full sm:w-auto">
-            <TabsList className="grid grid-cols-2 pt-[5px]">
-              <TabsTrigger value="summary">Summary</TabsTrigger>
-              <TabsTrigger value="chart">Chart</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 gap-0 rounded-xl border border-border/50 bg-background/70 p-1">
+              <TabsTrigger
+                value="summary"
+                className="w-full rounded-lg px-4 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-primary"
+              >
+                Summary
+              </TabsTrigger>
+              <TabsTrigger
+                value="chart"
+                className="w-full rounded-lg px-4 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:text-primary"
+              >
+                Chart
+              </TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -60,7 +75,51 @@ export function CashFlowPage({ viewToggle }: CashFlowPageProps) {
 
       <Tabs value={pageTab} onValueChange={(value) => setPageTab(value as "summary" | "chart")}>
         <TabsContent value="summary" className="mt-0">
-          <div className="grid grid-cols-1 gap-6">
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  label: "Total Income",
+                  value: incomeTotal,
+                  accent: "text-emerald-600",
+                  icon: "up",
+                },
+                {
+                  label: "Total Expenses",
+                  value: expenseTotal,
+                  accent: "text-red-600",
+                  icon: "down",
+                },
+                {
+                  label: "Net Cash Flow",
+                  value: netTotal,
+                  accent: netTotal >= 0 ? "text-emerald-600" : "text-red-600",
+                  icon: "net",
+                },
+                {
+                  label: "Savings Rate",
+                  value: savingsRate,
+                  accent: savingsRate >= 0 ? "text-emerald-600" : "text-red-600",
+                  icon: "target",
+                  isPercent: true,
+                },
+              ].map((item) => (
+                <Card key={item.label} className="border-border/50 bg-background/70">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium">{item.label}</CardTitle>
+                      <span className="text-muted-foreground">{item.icon === "up" ? "↗" : item.icon === "down" ? "↘" : item.icon === "target" ? "◎" : "$"}</span>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className={`text-2xl font-semibold ${item.accent}`}>
+                      {item.isPercent ? `${item.value.toFixed(1)}%` : `$${item.value.toLocaleString()}`}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card>
                 <CardHeader>
