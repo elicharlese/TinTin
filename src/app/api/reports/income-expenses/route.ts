@@ -20,20 +20,10 @@ export async function GET(req: NextRequest) {
   const effectiveStart = startDate > endDate ? endDate : startDate
   const days = Math.max(1, differenceInCalendarDays(endDate, effectiveStart) + 1)
 
-  const trend = Array.from({ length: days }).map((_, idx) => {
-    const date = addDays(effectiveStart, idx)
-    // Simple placeholder data; replace with real aggregation when available
-    const income = 250
-    const expenses = 140
-    return {
-      date: formatISO(date, { representation: "date" }),
-      income,
-      expenses,
-    }
-  })
-
-  const totalIncome = trend.reduce((sum, day) => sum + day.income, 0)
-  const totalExpenses = trend.reduce((sum, day) => sum + day.expenses, 0)
+  // TODO: replace with real aggregation. Return empty data to avoid demo values.
+  const trend: { date: string; income: number; expenses: number }[] = []
+  const totalIncome = 0
+  const totalExpenses = 0
 
   return NextResponse.json({
     success: true,

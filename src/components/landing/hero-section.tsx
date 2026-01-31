@@ -143,27 +143,6 @@ export default function HeroSection() {
             <ArrowRight className="h-5 w-5" />
           </span>
         </Button>
-        <Button
-          asChild
-          variant="outline"
-          size="lg"
-          className="text-lg px-8 py-6 rounded-xl border border-border/60 bg-card/60 text-foreground transition-all duration-300 hover:border-primary/70 hover:bg-primary/5 hover:text-primary hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/20 focus-visible:ring-2 focus-visible:ring-primary/40"
-        >
-          <Link
-            href="/#features"
-            scroll={false}
-            onClick={event => {
-              const target = document.getElementById("features")
-              if (target) {
-                event.preventDefault()
-                target.scrollIntoView({ behavior: "smooth", block: "start" })
-                window.history.replaceState(null, "", "#features")
-              }
-            }}
-          >
-            Explore Features
-          </Link>
-        </Button>
       </div>
 
       {/* Trust indicators */}

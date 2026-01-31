@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@tintin/shared-lib": [
+        "./libs/shared-lib/src"
       ]
     }
   },
@@ -36,6 +39,8 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "backend/**/*",
+    "mobile/**/*"
   ]
 }

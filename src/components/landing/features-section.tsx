@@ -101,32 +101,34 @@ function FeatureCard({
 
   return (
     <div
-      className="feature-card group relative overflow-hidden rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-primary/20"
-      style={{ animationDelay: `${index * 80}ms`, animationFillMode: "both" }}
+      className="feature-card group relative overflow-hidden rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg transition-colors duration-300 hover:border-primary/50 hover:shadow-primary/20"
     >
+      <div className="pointer-events-none absolute inset-0 bg-white/5 backdrop-blur-[2px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-0" />
       <CoinsOverlay />
 
-      <div className="flex items-start justify-between mb-4">
-        <div className="rounded-xl bg-primary/5 p-3 text-primary transition-colors group-hover:bg-primary/10">
-          {icon}
+      <div className="relative z-10">
+        <div className="flex items-start justify-between mb-4">
+          <div className="rounded-xl bg-primary/5 p-3 text-primary transition-colors group-hover:bg-primary/10">
+            {icon}
+          </div>
+          {badge && (
+            <span className={`text-xs px-2 py-1 rounded-full border font-medium ${getBadgeColor(badge)}`}>
+              {badge}
+            </span>
+          )}
         </div>
-        {badge && (
-          <span className={`text-xs px-2 py-1 rounded-full border font-medium ${getBadgeColor(badge)}`}>
-            {badge}
-          </span>
+
+        {category && (
+          <div className="text-xs text-muted-foreground uppercase tracking-wide font-medium mb-2">
+            {category}
+          </div>
         )}
+
+        <h3 className="text-lg font-semibold tracking-tight mb-2 transition-colors group-hover:text-primary">{title}</h3>
+        <p className="text-muted-foreground leading-relaxed text-sm">{description}</p>
       </div>
-
-      {category && (
-        <div className="text-xs text-muted-foreground uppercase tracking-wide font-medium mb-2">
-          {category}
-        </div>
-      )}
-
-      <h3 className="text-lg font-semibold tracking-tight mb-2 transition-colors group-hover:text-primary">{title}</h3>
-      <p className="text-muted-foreground leading-relaxed text-sm">{description}</p>
       <div
-        className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-0"
         style={{ background: "radial-gradient(circle at top, hsl(var(--primary)/0.12), transparent 55%)" }}
       />
     </div>
@@ -142,7 +144,7 @@ function CoinsOverlay() {
   ]
 
   return (
-    <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+    <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-0">
       {coins.map((coin, index) => (
         <div
           key={index}

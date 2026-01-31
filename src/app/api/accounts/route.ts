@@ -54,9 +54,13 @@ export const POST = createApiHandler(async (req: NextRequest) => {
   const { data, error } = await supabaseAdmin()
     .from('accounts')
     .insert({
-      ...accountData,
+      name: accountData.name,
+      type: accountData.type,
+      balance: accountData.balance,
+      color: accountData.color,
+      is_active: accountData.isActive,
       user_id: user.id,
-    })
+    } as any)
     .select()
     .single()
 

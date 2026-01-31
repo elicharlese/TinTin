@@ -1,13 +1,24 @@
 "use client"
 
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { endOfMonth, isWithinInterval, parseISO, startOfMonth } from "date-fns"
 
 import { useBudgetStore } from "@/hooks/use-budget-store"
+import { useAuth } from "@/hooks/use-auth"
 import { cn } from "@/lib/utils"
 
 function useAggregateBudgetProgress() {
-  const { budgets, categories, transactions, budgetPeriods } = useBudgetStore()
+  const { walletAuthHeaders, getWalletAuthHeaders } = useAuth()
+  const { budgets, categories, transactions, budgetPeriods, loadBudgets, isLoading, error } = useBudgetStore()
+
+  useEffect(() => {
+    if (!budgets.length) {
+      void (async () => {
+        const headers = (await getWalletAuthHeaders().catch(() => walletAuthHeaders)) ?? walletAuthHeaders ?? undefined
+        await loadBudgets(headers)
+      })()
+    }
+  }, [budgets.length, loadBudgets, walletAuthHeaders, getWalletAuthHeaders])
 
   const activePeriod = useMemo(() => {
     return (
@@ -49,7 +60,7 @@ function useAggregateBudgetProgress() {
 
   return useMemo(() => {
     if (!budgets.length) {
-      return { totalBudget: 0, totalSpent: 0, percentage: 0 }
+      return { totalBudget: 0, totalSpent: 0, percentage: 0, isLoading, error }
     }
 
     let totalBudget = 0
@@ -84,12 +95,38 @@ function useAggregateBudgetProgress() {
     }
 
     const percentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0
-    return { totalBudget, totalSpent, percentage }
-  }, [budgets, categories, periodTransactions])
+    return { totalBudget, totalSpent, percentage, isLoading, error }
+  }, [budgets, categories, periodTransactions, isLoading, error])
 }
 
 export function BudgetBattery({ className }: { className?: string }) {
-  const { totalBudget, totalSpent, percentage } = useAggregateBudgetProgress()
+  const { totalBudget, totalSpent, percentage, isLoading, error } = useAggregateBudgetProgress()
+
+  if (isLoading) {
+    return (
+      <div
+        className={cn(
+          "rounded-2xl border border-border/60 bg-card/80 px-4 py-3 text-sm text-muted-foreground",
+          className,
+        )}
+      >
+        Loading budgets…
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div
+        className={cn(
+          "rounded-2xl border border-destructive/60 bg-destructive/10 px-4 py-3 text-sm text-destructive",
+          className,
+        )}
+      >
+        {error}
+      </div>
+    )
+  }
 
   if (!totalBudget) {
     return (

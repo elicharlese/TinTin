@@ -6,10 +6,19 @@ import {
 } from '@/lib/schemas'
 import { createApiHandler, validateBody, ApiError } from '@/lib/api-utils'
 import { getUserFromRequest } from '@/lib/auth-utils'
-import { supabaseAdmin } from '@/lib/supabase'
+import { supabaseAdmin, isSupabaseConfigured } from '@/lib/supabase'
 
 // GET /api/budgets - List all budgets
 export const GET = createApiHandler(async (req: NextRequest) => {
+  if (!isSupabaseConfigured) {
+    const response: SuccessResponse<Budget[]> = {
+      success: true,
+      data: [],
+      message: 'Supabase not configured; returning empty budgets.'
+    }
+    return NextResponse.json(response)
+  }
+
   const user = await getUserFromRequest(req)
   if (!user) {
     throw new ApiError('Unauthorized', 401, 'UNAUTHORIZED')
@@ -36,6 +45,22 @@ export const GET = createApiHandler(async (req: NextRequest) => {
 
 // POST /api/budgets - Create new budget
 export const POST = createApiHandler(async (req: NextRequest) => {
+  if (!isSupabaseConfigured) {
+    const response: SuccessResponse<Budget> = {
+      success: true,
+      data: {
+        ...(await validateBody(CreateBudgetSchema, req)),
+        id: crypto.randomUUID(),
+        user_id: 'demo-user',
+        is_active: true,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      } as unknown as Budget,
+      message: 'Supabase not configured; returning demo budget.'
+    }
+    return NextResponse.json(response, { status: 201 })
+  }
+
   const user = await getUserFromRequest(req)
   if (!user) {
     throw new ApiError('Unauthorized', 401, 'UNAUTHORIZED')
@@ -43,12 +68,16 @@ export const POST = createApiHandler(async (req: NextRequest) => {
 
   const budgetData = await validateBody(CreateBudgetSchema, req)
 
-  const { data, error } = await supabaseAdmin()
+  const adminClient = supabaseAdmin() as any
+
+  const { data, error } = await adminClient
     .from('budgets')
-    .insert({
-      ...budgetData,
-      user_id: user.id,
-    })
+    .insert([
+      {
+        ...(budgetData as Record<string, any>),
+        user_id: user.id,
+      },
+    ])
     .select()
     .single()
 

@@ -141,6 +141,16 @@ export function CashFlowPage({ viewToggle }: CashFlowPageProps) {
                 </CardContent>
               </Card>
             </div>
+
+            <Card className="border-border/50 bg-background/70">
+              <CardHeader>
+                <CardTitle>Cash Flow Trend</CardTitle>
+                <CardDescription>Income vs expenses over time</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <CashFlowChart transactions={transactions} dateRange={dateRange} />
+              </CardContent>
+            </Card>
           </div>
         </TabsContent>
 

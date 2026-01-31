@@ -109,7 +109,7 @@ export function CorporateAccountsKanbanBoard({
     const todoProgress = getTodoProgress(account.todos || [])
 
     return (
-      <Card className="group border border-border/30 bg-card/90 p-4 shadow-[0_8px_30px_rgba(0,0,0,0.25)] ring-1 ring-white/5 transition hover:-translate-y-0.5 hover:shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+      <Card className="group border border-border/30 bg-card/90 p-4 ring-1 ring-white/5 transition hover:-translate-y-0.5">
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">

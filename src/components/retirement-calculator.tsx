@@ -1,12 +1,13 @@
 "use client"
 
-import React, { useState, useMemo } from "react"
+import React, { useState, useMemo, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { Badge } from "@/components/ui/badge"
+import { useToast } from "@/components/ui/use-toast"
 import {
   Calculator,
   Target,
@@ -33,11 +34,14 @@ interface CalculatorResults {
   finalAmount: number
   totalContributions: number
   totalGrowth: number
-  monthlyFIRE: number
+  monthlyGRASS: number
   isAchievable: boolean
 }
 
 export function RetirementCalculator() {
+  const chartRef = useRef<HTMLDivElement | null>(null)
+  const resultsRef = useRef<HTMLDivElement | null>(null)
+  const { toast } = useToast()
   const [inputs, setInputs] = useState<CalculatorInputs>({
     currentSavings: 50000,
     monthlySavings: 2000,
@@ -58,7 +62,7 @@ export function RetirementCalculator() {
         finalAmount: inputs.currentSavings,
         totalContributions: 0,
         totalGrowth: 0,
-        monthlyFIRE: 0,
+        monthlyGRASS: 0,
         isAchievable: true
       }
     }
@@ -86,16 +90,16 @@ export function RetirementCalculator() {
     const yearsToRetirement = years
     const isAchievable = futureValue >= inputs.targetAmount
 
-    // Calculate FIRE number (25x annual expenses)
+    // Calculate GRASS number (25x annual expenses)
     const annualExpenses = inputs.monthlySavings * 12 * 0.8 // Assuming 80% of savings goes to expenses
-    const monthlyFIRE = (annualExpenses * 25) / 12
+    const monthlyGRASS = (annualExpenses * 25) / 12
 
     return {
       yearsToRetirement,
       finalAmount: futureValue,
       totalContributions,
       totalGrowth,
-      monthlyFIRE,
+      monthlyGRASS,
       isAchievable
     }
   }, [inputs])
@@ -113,8 +117,21 @@ export function RetirementCalculator() {
     setInputs(prev => ({ ...prev, [field]: value }))
   }
 
+  const handleSaveScenario = () => {
+    toast({
+      title: "Scenario saved",
+      description: `Target ${formatCurrency(inputs.targetAmount)} • Saving ${formatCurrency(inputs.monthlySavings)} monthly • ${results.yearsToRetirement} yrs to go`,
+    })
+  }
+
+  const handleViewChart = () => {
+    if (resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" ref={chartRef}>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -222,7 +239,7 @@ export function RetirementCalculator() {
 
             {/* Results Section */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2 mb-4">
+              <div className="flex items-center gap-2 mb-4" ref={resultsRef}>
                 <Target className="h-5 w-5" />
                 <h3 className="text-lg font-semibold">Your Results</h3>
                 {results.isAchievable ? (
@@ -288,9 +305,9 @@ export function RetirementCalculator() {
                 <CardContent className="pt-4">
                   <div className="text-center">
                     <div className="text-2xl font-bold text-orange-600">
-                      {formatCurrency(results.monthlyFIRE)}
+                      {formatCurrency(results.monthlyGRASS)}
                     </div>
-                    <div className="text-sm text-muted-foreground">Monthly FIRE Income</div>
+                    <div className="text-sm text-muted-foreground">Monthly GRASS Income</div>
                     <div className="text-xs text-muted-foreground mt-1">
                       Based on 25x annual expenses (4% rule)
                     </div>
@@ -313,11 +330,11 @@ export function RetirementCalculator() {
               )}
 
               <div className="flex gap-2">
-                <Button variant="outline" className="flex-1">
+                <Button variant="outline" className="flex-1" onClick={handleSaveScenario}>
                   <PiggyBank className="h-4 w-4 mr-2" />
                   Save Scenario
                 </Button>
-                <Button className="flex-1">
+                <Button className="flex-1" onClick={handleViewChart}>
                   <TrendingUp className="h-4 w-4 mr-2" />
                   View Chart
                 </Button>

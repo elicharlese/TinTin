@@ -1,17 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useJobStore } from "@/hooks/use-job-store"
 import { KanbanBoard } from "@/components/features/job-tracking/kanban-board"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Download, Upload, BarChart3 } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
+import { Input } from "@/components/ui/input"
+import { Search } from "lucide-react"
 
 export function JobTracker() {
   const { jobs, exportJobs, importJobs, addJob, updateJob, deleteJob } = useJobStore()
   const [showStats, setShowStats] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
+  const addJobTriggerRef = useRef<(() => void) | null>(null)
 
   const handleExport = () => {
     const data = exportJobs()
@@ -67,37 +70,52 @@ export function JobTracker() {
 
   return (
     <div className="space-y-6 rounded-2xl border border-border/40 bg-card/40 p-4 sm:p-6 shadow-sm">
-      {/* Header with stats toggle */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+      {/* Header with search and actions */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <h2 className="text-lg font-semibold">Occupations</h2>
-          <Badge variant="secondary">{totalApplications} applications</Badge>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowStats(!showStats)}
-          >
-            <BarChart3 className="h-4 w-4 mr-2" />
-            {showStats ? 'Hide Stats' : 'Show Stats'}
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button>
-          <div className="relative">
-            <input
-              type="file"
-              accept=".json"
-              onChange={handleImport}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              aria-label="Import job data"
-            />
-            <Button variant="outline" size="sm" className="gap-2">
-              <Upload className="h-4 w-4" />
-              Import
-            </Button>
+          <div className="flex flex-1 flex-col gap-3 lg:flex-row lg:items-center lg:gap-3">
+            <div className="flex-1">
+              <div className="relative w-full">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-muted-foreground" />
+                <Input
+                  placeholder="Search jobs by title, company, status, or priority..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-2 self-start lg:self-auto">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowStats(!showStats)}
+              >
+                <BarChart3 className="h-4 w-4 mr-2" />
+                {showStats ? "Hide Stats" : "Show Stats"}
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleExport}>
+                <Download className="h-4 w-4 mr-2" />
+                Export
+              </Button>
+              <div className="relative">
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={handleImport}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  aria-label="Import job data"
+                />
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Upload className="h-4 w-4" />
+                  Import
+                </Button>
+              </div>
+              <Button size="sm" onClick={() => addJobTriggerRef.current?.()}>
+                + Add Job
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -143,6 +161,12 @@ export function JobTracker() {
         addJob={addJob}
         updateJob={updateJob}
         deleteJob={deleteJob}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        hideControls
+        registerAddJobTrigger={(fn) => {
+          addJobTriggerRef.current = fn
+        }}
       />
     </div>
   )

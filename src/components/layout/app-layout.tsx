@@ -1,12 +1,28 @@
 "use client"
 
 import type React from "react"
+import dynamic from "next/dynamic"
 import { BottomQuickNav } from "@/components/BottomQuickNav"
-
-import { useEffect, useState } from "react"
-import Sidebar from "@/components/sidebar"
 import { SidebarProvider } from "@/hooks/use-sidebar-context"
 import { Header } from "@/components/header"
+
+function SidebarSkeleton() {
+  return (
+    <div className="hidden h-screen w-64 shrink-0 flex-col gap-4 bg-sidebar px-4 py-6 md:flex">
+      <div className="h-6 w-28 animate-pulse rounded bg-muted" />
+      <div className="space-y-3">
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <div key={idx} className="h-4 w-full animate-pulse rounded bg-muted/80" />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const Sidebar = dynamic(() => import("@/components/sidebar"), {
+  ssr: false,
+  loading: () => <SidebarSkeleton />,
+})
 
 export default function AppLayout({
   children,

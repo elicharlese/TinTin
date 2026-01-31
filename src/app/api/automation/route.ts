@@ -6,6 +6,7 @@ import { z } from 'zod';
 const CreateBudgetRuleSchema = z.object({
   name: z.string().min(1),
   type: z.enum(['INCOME_BASED', 'EXPENSE_BASED', '50_30_20', 'CUSTOM']),
+  isActive: z.boolean().default(true),
   rules: z.object({
     incomePercentages: z.object({
       needs: z.number().min(0).max(100),
@@ -27,6 +28,7 @@ const CreateBudgetRuleSchema = z.object({
 const CreateInvestmentRuleSchema = z.object({
   name: z.string().min(1),
   type: z.enum(['DOLLAR_COST_AVERAGE', 'THRESHOLD_BASED', 'SIGNAL_BASED', 'REBALANCE']),
+  isActive: z.boolean().default(true),
   sourceAccount: z.string(),
   targetAccount: z.string(),
   rules: z.object({
@@ -168,6 +170,32 @@ export async function POST(request: NextRequest) {
           message: 'Rule resumed successfully',
           timestamp: new Date().toISOString()
         });
+
+      case 'delete':
+        if (!ruleId) {
+          return NextResponse.json(
+            { error: 'Rule ID is required' },
+            { status: 400 }
+          );
+        }
+        if (type === 'budget') {
+          const deleted = automationEngine.deleteBudgetRule(ruleId);
+          if (!deleted) {
+            return NextResponse.json(
+              { error: 'Rule not found' },
+              { status: 404 }
+            );
+          }
+          return NextResponse.json({
+            success: true,
+            message: 'Budget rule deleted successfully',
+            timestamp: new Date().toISOString()
+          });
+        }
+        return NextResponse.json(
+          { error: 'Invalid rule type for delete' },
+          { status: 400 }
+        );
       
       case 'rebalance':
         await automationEngine.checkPortfolioRebalancing();

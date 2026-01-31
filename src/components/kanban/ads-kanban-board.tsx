@@ -1,7 +1,7 @@
 "use client"
 
 import { DollarSign, Edit, Trash2 } from "lucide-react"
-import { Ad } from "@/components/ads-page"
+import { Ad } from "@/components/pages/ads-page"
 import { KanbanBoard, KanbanColumn } from "@/components/ui/kanban-board"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -11,10 +11,13 @@ interface AdsKanbanBoardProps {
   ads: Ad[]
   onUpdateAd: (id: string, updates: Partial<Ad>) => void
   onDeleteAd: (id: string) => void
+  onEditAd?: (ad: Ad) => void
 }
 
-export function AdsKanbanBoard({ ads, onUpdateAd, onDeleteAd }: AdsKanbanBoardProps) {
-  const columns: KanbanColumn<Ad>[] = [
+type KanbanAd = Omit<Ad, "description"> & { description: string }
+
+export function AdsKanbanBoard({ ads, onUpdateAd, onDeleteAd, onEditAd }: AdsKanbanBoardProps) {
+  const columns: KanbanColumn<KanbanAd>[] = [
     { id: "Draft", title: "Draft", color: "bg-transparent" },
     { id: "Pending Approval", title: "Pending Approval", color: "bg-transparent" },
     { id: "Active", title: "Active", color: "bg-transparent" },
@@ -22,7 +25,14 @@ export function AdsKanbanBoard({ ads, onUpdateAd, onDeleteAd }: AdsKanbanBoardPr
     { id: "Completed", title: "Completed", color: "bg-transparent" },
   ].map((column) => ({
     ...column,
-    items: ads.filter((ad) => ad.status === column.id),
+    items: ads
+      .filter((ad) => ad.status === column.id)
+      .map((ad) => ({
+        ...ad,
+        // Remove priority accent to match app layout
+        priority: undefined,
+        description: ad.description ?? '',
+      })),
   }))
 
   const handleMove = (itemId: string, _from: string, to: string) => {
@@ -30,16 +40,16 @@ export function AdsKanbanBoard({ ads, onUpdateAd, onDeleteAd }: AdsKanbanBoardPr
   }
 
   return (
-    <KanbanBoard
+    <KanbanBoard<KanbanAd>
       columns={columns}
       onItemMove={handleMove}
       renderItem={(ad) => (
-        <Card className="rounded-2xl border border-border/40 bg-background/90 shadow-sm">
+        <Card className="rounded-2xl border border-border/40 bg-background/90">
           <CardHeader className="pb-2">
             <div className="flex items-start justify-between">
               <CardTitle className="text-sm font-semibold leading-tight">{ad.title}</CardTitle>
               <div className="flex gap-1">
-                <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={(e) => { e.stopPropagation(); onUpdateAd(ad.id, ad) }}>
+                <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={(e) => { e.stopPropagation(); onEditAd?.(ad) }}>
                   <Edit className="h-3 w-3" />
                 </Button>
                 <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={(e) => { e.stopPropagation(); onDeleteAd(ad.id) }}>

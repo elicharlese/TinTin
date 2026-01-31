@@ -293,7 +293,7 @@ export function FamilyMembersPage() {
 
       <Card className="border-border/50 bg-card/70">
         <CardContent className="space-y-4 pt-6">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 items-center gap-2">
               <Input
                 value={searchQuery}
@@ -303,9 +303,9 @@ export function FamilyMembersPage() {
               />
               <Filter className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="grid w-full gap-1 sm:grid-cols-[repeat(auto-fit,minmax(110px,1fr))] xl:grid-cols-[repeat(auto-fit,minmax(110px,1fr))]">
+            <div className="flex w-full flex-row flex-wrap items-center gap-2 sm:justify-end lg:ml-auto lg:w-auto">
               <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as typeof roleFilter)}>
-                <SelectTrigger className="w-full sm:w-[160px]">
+                <SelectTrigger className="min-w-[140px] sm:w-auto">
                   <SelectValue placeholder="Role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -318,7 +318,7 @@ export function FamilyMembersPage() {
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}>
-                <SelectTrigger className="w-full sm:w-[160px]">
+                <SelectTrigger className="min-w-[140px] sm:w-auto">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -331,7 +331,7 @@ export function FamilyMembersPage() {
                 </SelectContent>
               </Select>
               <Select value={sortKey} onValueChange={(value) => setSortKey(value as SortKey)}>
-                <SelectTrigger className="w-full sm:w-[160px]">
+                <SelectTrigger className="min-w-[140px] sm:w-auto">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
@@ -346,7 +346,7 @@ export function FamilyMembersPage() {
                 size="icon"
                 onClick={toggleSortDirection}
                 aria-label="Toggle sort direction"
-                className="w-full sm:w-[110px] justify-center"
+                className="min-w-[110px] justify-center sm:w-auto"
               >
                 <ArrowUpDown className={`h-4 w-4 ${sortDirection === "desc" ? "text-primary" : ""}`} />
               </Button>

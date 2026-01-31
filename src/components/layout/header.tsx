@@ -26,7 +26,15 @@ export function Header() {
   const [isMounted, setIsMounted] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
   const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null)
-  const { query, results, isSearching: isSearchingResults, setQuery, clearSearch, search } = useSearchStore()
+  const {
+    query,
+    results,
+    isSearching: isSearchingResults,
+    setQuery,
+    clearSearch,
+    search,
+    setUserContext,
+  } = useSearchStore()
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchAnchorRef = useRef<HTMLDivElement>(null)
   const initialSuggestions = useMemo(
@@ -44,11 +52,6 @@ export function Header() {
   const [recentSearches, setRecentSearches] = useState<string[]>([])
   const [customSearch, setCustomSearch] = useState({ type: "any", min: "", max: "", from: "", to: "" })
 
-  const handleCloseSearch = useCallback(() => {
-    setIsSearching(false)
-    clearSearch()
-  }, [clearSearch])
-
   const addRecentSearch = useCallback((term: string) => {
     if (!term.trim()) return
     setRecentSearches((prev) => {
@@ -57,9 +60,29 @@ export function Header() {
     })
   }, [])
 
+  const handleCloseSearch = useCallback(() => {
+    setIsSearching(false)
+    clearSearch()
+  }, [clearSearch])
+
+  const runImmediateSearch = useCallback(async () => {
+    const normalized = query.trim()
+    if (normalized.length < 2) return
+    addRecentSearch(normalized)
+    await search(normalized, walletAuthHeaders ?? undefined)
+  }, [addRecentSearch, query, search, walletAuthHeaders])
+
   useEffect(() => {
     setIsMounted(true)
   }, [])
+
+  useEffect(() => {
+    if (!isSearching) return
+    if (walletAuthHeaders) return
+    void ensureWalletAuth().catch((error) => {
+      console.warn("Wallet auth not available for search", error)
+    })
+  }, [ensureWalletAuth, isSearching, walletAuthHeaders])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -118,6 +141,10 @@ export function Header() {
     }
   }, [clearSearch, isSearching, query, search, walletAuthHeaders])
 
+  useEffect(() => {
+    setUserContext({ walletAddress: user?.walletAddress ?? null })
+  }, [setUserContext, user?.walletAddress])
+
   const filteredResults = useMemo(() => {
     if (activeFilters.size === 0) return results
     return results.filter((result) => activeFilters.has(result.type))
@@ -143,11 +170,12 @@ export function Header() {
       const viewportWidth = window.innerWidth
       const gutter = 16
       const maxWidth = Math.min(960, viewportWidth - gutter * 2)
+      const verticalShift = -45
 
       if (!anchorRect) {
         const width = maxWidth
         const left = (viewportWidth - width) / 2
-        const top = Math.max(24, window.innerHeight * 0.06)
+        const top = Math.max(8, Math.max(24, window.innerHeight * 0.06) + verticalShift)
         setPanelPosition({ top, left, width })
         return
       }
@@ -155,7 +183,7 @@ export function Header() {
       const width = maxWidth
       const idealLeft = anchorRect.left + anchorRect.width / 2 - width / 2
       const left = clamp(idealLeft, gutter, viewportWidth - width - gutter)
-      const top = Math.round(anchorRect.bottom + 12)
+      const top = Math.max(8, Math.round(anchorRect.bottom + 12 + verticalShift))
       setPanelPosition({ top, left, width })
     }
 
@@ -248,6 +276,12 @@ export function Header() {
               className="h-8 w-full rounded-full border border-primary/60 bg-sidebar/80 pl-10 pr-10 text-sm text-foreground focus-visible:ring-0 focus-visible:border-primary"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  void runImmediateSearch()
+                }
+              }}
               autoFocus
             />
             {query ? (
@@ -322,7 +356,7 @@ export function Header() {
             <div className="rounded-[32px] border border-border/60 bg-sidebar/95 shadow-2xl ring-1 ring-black/5 overflow-hidden max-h-[calc(100vh-96px)]">
               <div className="sticky top-0 z-20 flex flex-col gap-3 border-b border-border/50 bg-sidebar/95 px-5 py-4 backdrop-blur">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-2 text-xs" role="tablist" aria-label="Search filters">
                     {filterOptions.map((option) => {
                       const isActive =
                         option.value === "all"
@@ -339,6 +373,9 @@ export function Header() {
                               ? "border-primary/80 bg-primary/10 text-primary"
                               : "border-border/60 bg-background/40 text-muted-foreground hover:text-foreground",
                           )}
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-pressed={isActive}
                         >
                           {option.label}
                         </button>
@@ -360,6 +397,43 @@ export function Header() {
                     <Button variant="ghost" size="sm" onClick={handleCloseSearch} className="text-muted-foreground">
                       Close
                     </Button>
+                  )}
+                </div>
+
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="Search transactions, accounts, goals..."
+                    className="h-9 w-full rounded-full border border-primary/60 bg-sidebar/80 pl-10 pr-10 text-sm text-foreground focus-visible:ring-0 focus-visible:border-primary"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault()
+                        void runImmediateSearch()
+                      }
+                    }}
+                    autoFocus
+                  />
+                  {query ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full"
+                      onClick={() => {
+                        clearSearch()
+                        searchInputRef.current?.focus()
+                      }}
+                    >
+                      <X className="h-4 w-4" />
+                      <span className="sr-only">Clear search</span>
+                    </Button>
+                  ) : (
+                    <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden h-4 -translate-y-1/2 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[11px] sm:flex">
+                      <span className="text-xs">⌘</span>K
+                    </kbd>
                   )}
                 </div>
               </div>

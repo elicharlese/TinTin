@@ -107,6 +107,8 @@ const defaultSettings: CreditSettings = {
   lastRefresh: null,
 }
 
+const CREDIT_STORAGE_VERSION = 2
+
 export const useCreditStore = create<CreditStore>()(
   persist(
     (set, get) => ({
@@ -162,7 +164,20 @@ export const useCreditStore = create<CreditStore>()(
     }),
     {
       name: "credit-storage",
+      version: CREDIT_STORAGE_VERSION,
+      migrate: (persistedState: unknown, version) => {
+        if (!persistedState || typeof persistedState !== "object") return persistedState
+        if (version >= CREDIT_STORAGE_VERSION) return persistedState
+        return {
+          scores: [],
+          feed: [],
+          factors: [],
+          accounts: [],
+          goals: [],
+          products: [],
+          settings: defaultSettings,
+        }
+      },
     },
   ),
 )
-

@@ -23,7 +23,7 @@ export interface Customer {
   name: string
   email: string
   phone?: string
-  status: 'Prospect' | 'Active' | 'Inactive' | 'Churned'
+  status: 'Prospect' | 'Active' | 'Inactive' | 'Churned' | 'Onboarding' | 'Review'
   signup_date: string
   last_activity?: string
   wallet_address?: string
@@ -42,6 +42,7 @@ export function CustomersPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null)
   const [deleteCustomerId, setDeleteCustomerId] = useState<string | null>(null)
 
@@ -92,7 +93,11 @@ export function CustomersPage() {
   }, [])
 
   const fetchCustomers = useCallback(async () => {
-    if (!user) return
+    if (!user) {
+      setCustomers(generateMockCustomers())
+      setLoading(false)
+      return
+    }
 
     if (!isSupabaseConfigured || !supabaseClient) {
       setCustomers(generateMockCustomers())
@@ -118,6 +123,8 @@ export function CustomersPage() {
       setCustomers(customersData)
     } catch (error) {
       console.error('Error fetching customers:', error)
+      // Fallback to mock data so the UI still renders
+      setCustomers(generateMockCustomers())
       toast({
         title: "Error",
         description: "Failed to load customers",
@@ -128,11 +135,18 @@ export function CustomersPage() {
     }
   }, [generateMockCustomers, supabaseClient, toast, user])
 
+  // Safety: ensure loading state clears even if a fetch gets stuck
   useEffect(() => {
-    if (user && supabaseClient && isSupabaseConfigured) {
-      fetchCustomers()
+    const timeout = setTimeout(() => {
+      setLoading(false)
+    }, 3000)
+    return () => clearTimeout(timeout)
+  }, [])
 
-      // Set up real-time subscription
+  useEffect(() => {
+    fetchCustomers()
+
+    if (user && supabaseClient && isSupabaseConfigured) {
       const subscription = supabaseClient
         .channel('customers_changes')
         .on('postgres_changes', {
@@ -159,7 +173,7 @@ export function CustomersPage() {
         acc[customer.status] = (acc[customer.status] ?? 0) + 1
         return acc
       },
-      { total: 0, Prospect: 0, Active: 0, Inactive: 0, Churned: 0 } as Record<string, number>,
+      { total: 0, Prospect: 0, Active: 0, Inactive: 0, Churned: 0, Onboarding: 0, Review: 0 } as Record<string, number>,
     )
   }, [customers])
 
@@ -177,13 +191,14 @@ export function CustomersPage() {
       return
     }
     try {
-      const { data, error } = await supabaseClient
+      const client = supabaseClient as any
+      const { data, error } = await client
         .from('customers')
-        .insert({
+        .insert([{
           ...formData,
           signup_date: formData.signup_date || new Date().toISOString().split('T')[0],
           user_id: user?.id
-        })
+        }])
         .select()
         .single()
 
@@ -213,7 +228,8 @@ export function CustomersPage() {
       return
     }
     try {
-      const { data, error } = await supabaseClient
+      const client = supabaseClient as any
+      const { data, error } = await client
         .from('customers')
         .update(updates)
         .eq('id', id)
@@ -224,6 +240,9 @@ export function CustomersPage() {
 
       const updated = data as unknown as Customer
       setCustomers(prev => prev.map(customer => customer.id === id ? updated : customer))
+      if (editingCustomer?.id === id) {
+        setEditingCustomer(null)
+      }
       toast({
         title: "Success",
         description: "Customer updated successfully"
@@ -240,8 +259,11 @@ export function CustomersPage() {
 
   const handleDeleteCustomer = async () => {
     if (!deleteCustomerId) return
+    // If Supabase is not configured, fall back to local deletion so UI remains usable.
     if (!supabaseClient || !isSupabaseConfigured) {
-      toast({ title: "Unavailable", description: "Supabase is not configured", variant: "destructive" })
+      setCustomers(prev => prev.filter(customer => customer.id !== deleteCustomerId))
+      setDeleteCustomerId(null)
+      toast({ title: "Deleted locally", description: "Customer removed in this session." })
       return
     }
 
@@ -282,6 +304,25 @@ export function CustomersPage() {
     })
   }
 
+  useEffect(() => {
+    if (editingCustomer) {
+      setFormData({
+        customer_id: editingCustomer.customer_id,
+        name: editingCustomer.name,
+        email: editingCustomer.email,
+        phone: editingCustomer.phone ?? '',
+        status: editingCustomer.status,
+        signup_date: editingCustomer.signup_date?.split('T')[0] ?? '',
+        wallet_address: editingCustomer.wallet_address ?? '',
+        associated_family_id: editingCustomer.associated_family_id ?? ''
+      })
+      setIsEditDialogOpen(true)
+    } else {
+      resetForm()
+      setIsEditDialogOpen(false)
+    }
+  }, [editingCustomer])
+
   const exportToCSV = () => {
     const headers = ['Customer ID', 'Name', 'Email', 'Phone', 'Status', 'Signup Date', 'Wallet Address']
     const csvContent = [
@@ -311,98 +352,49 @@ export function CustomersPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 rounded-3xl border border-border/50 bg-card/60 p-6 shadow-lg md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary/80">CRM cockpit</p>
-          <h1 className="text-3xl font-bold leading-tight">Customer Management</h1>
-          <p className="text-muted-foreground">Search, tag, and triage relationships from a single dashboard.</p>
+    <div className="space-y-4 pl-[25px] pr-[10px] pt-[10px]">
+      <div className="flex flex-col gap-5 rounded-3xl border border-border/50 bg-card/60 p-6 shadow-lg pl-[25px] pt-[10px]">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="pl-[10px]">
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary/80">CRM cockpit</p>
+            <h1 className="text-3xl font-bold leading-tight">Customer Management</h1>
+          </div>
         </div>
-        <div className="flex gap-2 md:ml-auto md:mr-4">
-          <Button
-            variant={viewMode === 'kanban' ? 'default' : 'outline'}
-            size="sm"
-            className="rounded-full"
-            onClick={() => setViewMode('kanban')}
-          >
-            <Grid3X3 className="h-4 w-4 mr-2" />
-            Kanban
-          </Button>
-          <Button
-            variant={viewMode === 'table' ? 'default' : 'outline'}
-            size="sm"
-            className="rounded-full"
-            onClick={() => setViewMode('table')}
-          >
-            <List className="h-4 w-4 mr-2" />
-            Table
-          </Button>
-        </div>
-      </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {[{
-          label: 'Total customers',
-          value: statusCounts.total,
-          description: 'Across every pipeline',
-        }, {
-          label: 'Active accounts',
-          value: statusCounts.Active,
-          description: 'Paying or engaged',
-        }, {
-          label: 'Prospects in flight',
-          value: statusCounts.Prospect,
-          description: 'Need nurturing',
-        }, {
-          label: 'Churn risk',
-          value: statusCounts.Churned,
-          description: 'Follow up today',
-        }].map((stat) => (
-          <Card key={stat.label} className="border-border/60 bg-card/70">
-            <CardHeader className="pb-2">
-              <p className="text-sm text-muted-foreground">{stat.label}</p>
-              <CardTitle className="text-3xl font-semibold">{stat.value ?? 0}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-xs text-muted-foreground">{stat.description}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Search and Filters */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            <div className="relative flex-1">
+        {/* Search and Filters */}
+        <div className="flex flex-col gap-4 w-full">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4 md:justify-between">
+            <div className="relative w-full md:max-w-xl md:flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search customers by name, email, or ID..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
+                className="pl-9 w-full"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="Prospect">Prospect</SelectItem>
-                <SelectItem value="Active">Active</SelectItem>
-                <SelectItem value="Inactive">Inactive</SelectItem>
-                <SelectItem value="Churned">Churned</SelectItem>
-              </SelectContent>
-            </Select>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={exportToCSV}>
+            <div className="flex flex-col gap-3 w-full md:w-auto md:flex-row md:items-center md:justify-end md:gap-3">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full md:w-[180px]">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="Prospect">Prospect</SelectItem>
+                  <SelectItem value="Active">Active</SelectItem>
+                  <SelectItem value="Inactive">Inactive</SelectItem>
+                  <SelectItem value="Churned">Churned</SelectItem>
+                  <SelectItem value="Onboarding">Onboarding</SelectItem>
+                  <SelectItem value="Review">Review</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="sm" className="w-full md:w-auto" onClick={exportToCSV}>
                 <Download className="h-4 w-4 mr-2" />
                 Export CSV
               </Button>
               <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button size="sm">
+                  <Button size="sm" className="w-full md:w-auto">
                     <Plus className="h-4 w-4 mr-2" />
                     Add Customer
                   </Button>
@@ -411,7 +403,7 @@ export function CustomersPage() {
                   <DialogHeader>
                     <DialogTitle>Add New Customer</DialogTitle>
                   </DialogHeader>
-                  <div className="grid gap-4 py-4">
+                  <div className="grid gap-4 pt-4 pb-8">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="customer_id">Customer ID</Label>
@@ -484,22 +476,144 @@ export function CustomersPage() {
                   </div>
                 </DialogContent>
               </Dialog>
+              <Dialog open={isEditDialogOpen} onOpenChange={(open) => { setIsEditDialogOpen(open); if (!open) setEditingCustomer(null) }}>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Edit Customer</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-4 pt-4 pb-8">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="edit_customer_id">Customer ID</Label>
+                        <Input
+                          id="edit_customer_id"
+                          value={formData.customer_id}
+                          onChange={(e) => setFormData(prev => ({ ...prev, customer_id: e.target.value }))}
+                          placeholder="CUST-001"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="edit_name">Name</Label>
+                        <Input
+                          id="edit_name"
+                          value={formData.name}
+                          onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                          placeholder="Customer name"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="edit_email">Email</Label>
+                        <Input
+                          id="edit_email"
+                          type="email"
+                          value={formData.email}
+                          onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                          placeholder="customer@example.com"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="edit_phone">Phone</Label>
+                        <Input
+                          id="edit_phone"
+                          value={formData.phone}
+                          onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                          placeholder="+1 (555) 123-4567"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="edit_status">Status</Label>
+                        <Select value={formData.status} onValueChange={(value) => setFormData(prev => ({ ...prev, status: value as Customer['status'] }))}>
+                          <SelectTrigger id="edit_status">
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Prospect">Prospect</SelectItem>
+                            <SelectItem value="Active">Active</SelectItem>
+                            <SelectItem value="Inactive">Inactive</SelectItem>
+                            <SelectItem value="Churned">Churned</SelectItem>
+                            <SelectItem value="Onboarding">Onboarding</SelectItem>
+                            <SelectItem value="Review">Review</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label htmlFor="edit_signup_date">Signup Date</Label>
+                        <Input
+                          id="edit_signup_date"
+                          type="date"
+                          value={formData.signup_date}
+                          onChange={(e) => setFormData(prev => ({ ...prev, signup_date: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="edit_wallet_address">Wallet Address</Label>
+                      <Input
+                        id="edit_wallet_address"
+                        value={formData.wallet_address}
+                        onChange={(e) => setFormData(prev => ({ ...prev, wallet_address: e.target.value }))}
+                        placeholder="0x..."
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setEditingCustomer(null)}>
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        if (editingCustomer) {
+                          handleUpdateCustomer(editingCustomer.id, {
+                            ...formData,
+                            signup_date: formData.signup_date || editingCustomer.signup_date
+                          })
+                        }
+                      }}
+                    >
+                      Save Changes
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+              <div className="flex flex-col gap-3 md:flex-row md:gap-2">
+                <Button
+                  variant={viewMode === 'kanban' ? 'default' : 'outline'}
+                  size="sm"
+                  className="rounded-full w-full md:w-auto"
+                  onClick={() => setViewMode('kanban')}
+                >
+                  <Grid3X3 className="h-4 w-4 mr-2" />
+                  Kanban
+                </Button>
+                <Button
+                  variant={viewMode === 'table' ? 'default' : 'outline'}
+                  size="sm"
+                  className="rounded-full w-full md:w-auto"
+                  onClick={() => setViewMode('table')}
+                >
+                  <List className="h-4 w-4 mr-2" />
+                  Table
+                </Button>
+              </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Content */}
       {viewMode === 'kanban' ? (
-        <Card className="border-border/50 bg-card/70">
-          <CardContent className="pt-6">
-            <CustomersKanbanBoard
-              customers={filteredCustomers}
-              onUpdateCustomer={handleUpdateCustomer}
-              onDeleteCustomer={(id) => setDeleteCustomerId(id)}
-            />
-          </CardContent>
-        </Card>
+        <div className="pt-[10px]">
+          <CustomersKanbanBoard
+            customers={filteredCustomers}
+            onUpdateCustomer={handleUpdateCustomer}
+            onDeleteCustomer={(id) => setDeleteCustomerId(id)}
+            onEditCustomer={(customer) => setEditingCustomer(customer)}
+          />
+        </div>
       ) : (
         <Card>
           <CardHeader>

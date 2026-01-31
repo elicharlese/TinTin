@@ -537,6 +537,10 @@ export class AutomationEngine {
     return Array.from(this.budgetRules.values());
   }
 
+  deleteBudgetRule(id: string): boolean {
+    return this.budgetRules.delete(id);
+  }
+
   getPortfolioPreferences(): PortfolioPreference[] {
     return Array.from(this.portfolioPreferences.values());
   }

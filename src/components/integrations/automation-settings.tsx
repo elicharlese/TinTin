@@ -71,22 +71,7 @@ interface AutoInvestmentRule {
 }
 
 export default function AutomationSettings() {
-  const [budgetRules, setBudgetRules] = useState<AutoBudgetRule[]>([
-    {
-      id: '1',
-      name: '50/30/20 Budget',
-      type: '50_30_20',
-      isActive: true,
-      schedule: { frequency: 'MONTHLY', nextRun: '2025-08-01T00:00:00Z' }
-    },
-    {
-      id: '2',
-      name: 'Income-Based Allocation',
-      type: 'INCOME_BASED',
-      isActive: false,
-      schedule: { frequency: 'BIWEEKLY' }
-    }
-  ]);
+  const [budgetRules, setBudgetRules] = useState<AutoBudgetRule[]>([]);
 
   const [portfolioPreferences, setPortfolioPreferences] = useState<PortfolioPreference[]>([
     {
@@ -134,10 +119,134 @@ export default function AutomationSettings() {
   const [themeEditorOpen, setThemeEditorOpen] = useState(false);
   const [selectedThemeName, setSelectedThemeName] = useState<string>(() => (typeof window !== 'undefined' ? loadSelectedTheme() : 'light'));
   const [customTheme, setCustomTheme] = useState<ThemeConfig | null>(() => (typeof window !== 'undefined' ? loadCustomTheme() : null));
+  const [activeTab, setActiveTab] = useState<'budgeting' | 'portfolio' | 'investing' | 'integrations'>('budgeting');
+  const [intuitStatus, setIntuitStatus] = useState<'not_connected' | 'connected' | 'error' | 'connecting'>('not_connected');
+  const [intuitMessage, setIntuitMessage] = useState<string>('Not Connected');
+  const [mintStatus, setMintStatus] = useState<'not_connected' | 'connected' | 'error' | 'connecting'>('not_connected');
+  const [mintMessage, setMintMessage] = useState<string>('Not Connected');
+  const [csvStatus, setCsvStatus] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle');
+  const [csvMessage, setCsvMessage] = useState<string>('Drag and drop CSV files here, or click to browse');
+  const [csvFileName, setCsvFileName] = useState<string>('');
+
+  const goToMonarch = () => {
+    setActiveTab('integrations');
+    if (typeof window !== 'undefined') {
+      const el = document.getElementById('monarch-section');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+
+  const handleCsvFile = async (file?: File) => {
+    if (!file) return;
+    setCsvFileName(file.name);
+    setCsvStatus('uploading');
+    setCsvMessage('Uploading...');
+
+    try {
+      const text = await file.text();
+      const res = await fetch('/api/integrations/import/csv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/csv' },
+        body: text,
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body?.error || 'Upload failed');
+      }
+      setCsvStatus('success');
+      setCsvMessage(body?.message || `Imported ${body?.rows ?? 'file'}`);
+    } catch (error: any) {
+      setCsvStatus('error');
+      setCsvMessage(error?.message || 'Upload failed');
+    }
+  };
+
+  const connectMint = async () => {
+    setMintStatus('connecting');
+    setMintMessage('Connecting...');
+    try {
+      const res = await fetch('/api/integrations/mint/connect', { method: 'POST' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body?.error || 'Connection failed');
+      }
+      if (body?.authorizeUrl && typeof window !== 'undefined') {
+        window.location.href = body.authorizeUrl as string;
+      }
+      setMintStatus('connected');
+      setMintMessage(body?.message || 'Redirecting to Mint...');
+    } catch (error: any) {
+      setMintStatus('error');
+      setMintMessage(error?.message || 'Failed to connect');
+    }
+  };
+
+  const fetchMintStatus = async () => {
+    try {
+      const res = await fetch('/api/integrations/mint/status');
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body?.error || 'Status check failed');
+      }
+      setMintStatus(body?.connected ? 'connected' : 'not_connected');
+      setMintMessage(body?.message || (body?.connected ? 'Connected' : 'Not Connected'));
+    } catch (error: any) {
+      setMintStatus('error');
+      setMintMessage(error?.message || 'Status check failed');
+    }
+  };
+
+  const connectIntuit = async () => {
+    setIntuitStatus('connecting');
+    setIntuitMessage('Connecting...');
+    try {
+      const res = await fetch('/api/integrations/intuit/connect', { method: 'POST' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body?.error || 'Connection failed');
+      }
+      if (body?.authorizeUrl) {
+        // Redirect to Intuit OAuth
+        if (typeof window !== 'undefined') {
+          window.location.href = body.authorizeUrl as string;
+        }
+      }
+      setIntuitStatus('connected');
+      setIntuitMessage(body?.message || 'Redirecting to Intuit...');
+    } catch (error: any) {
+      setIntuitStatus('error');
+      setIntuitMessage(error?.message || 'Failed to connect');
+    }
+  };
+
+  const fetchIntuitStatus = async () => {
+    try {
+      const res = await fetch('/api/integrations/intuit/status');
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body?.error || 'Status check failed');
+      }
+      setIntuitStatus(body?.connected ? 'connected' : 'not_connected');
+      setIntuitMessage(body?.message || (body?.connected ? 'Connected' : 'Not Connected'));
+    } catch (error: any) {
+      setIntuitStatus('error');
+      setIntuitMessage(error?.message || 'Status check failed');
+    }
+  };
 
   useEffect(() => {
     setSelectedThemeName(typeof window !== 'undefined' ? loadSelectedTheme() : 'light');
     setCustomTheme(typeof window !== 'undefined' ? loadCustomTheme() : null);
+    fetchMintStatus();
+    fetchIntuitStatus();
+    loadBudgetRules();
+    const interval = setInterval(() => {
+      fetchMintStatus();
+      fetchIntuitStatus();
+    }, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   const getCurrentTheme = useMemo(() => {
@@ -187,19 +296,57 @@ export default function AutomationSettings() {
     );
   };
 
-  const createBudgetRule = () => {
+  const loadBudgetRules = async () => {
+    try {
+      const res = await fetch('/api/automation?type=budget');
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || 'Failed to load rules');
+      setBudgetRules(body?.data || []);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const createBudgetRule = async () => {
     if (!newBudgetRule.name) return;
-    
-    const rule: AutoBudgetRule = {
-      id: Date.now().toString(),
-      name: newBudgetRule.name,
-      type: newBudgetRule.type,
-      isActive: true,
-      schedule: { frequency: newBudgetRule.frequency }
-    };
-    
-    setBudgetRules([...budgetRules, rule]);
-    setNewBudgetRule({ name: '', type: '50_30_20', frequency: 'MONTHLY' });
+    try {
+      const payload = {
+        action: 'create',
+        type: 'budget',
+        data: {
+          name: newBudgetRule.name,
+          type: newBudgetRule.type,
+          rules: {},
+          schedule: { frequency: newBudgetRule.frequency }
+        }
+      };
+      const res = await fetch('/api/automation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || 'Create failed');
+      setBudgetRules((prev) => [...prev, body.data]);
+      setNewBudgetRule({ name: '', type: '50_30_20', frequency: 'MONTHLY' });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const deleteBudgetRule = async (id: string) => {
+    try {
+      const res = await fetch('/api/automation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', type: 'budget', ruleId: id })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || 'Delete failed');
+      setBudgetRules((prev) => prev.filter((r) => r.id !== id));
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const createPortfolioPreference = () => {
@@ -279,7 +426,21 @@ export default function AutomationSettings() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold">Automation & Integrations</h1>
+          <p className="text-muted-foreground">
+            Configure automation rules, portfolio preferences, and connect external data sources.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={goToMonarch}>
+            Connect Monarch
+          </Button>
+        </div>
+      </div>
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-primary">Automation Settings</h1>
@@ -420,7 +581,7 @@ export default function AutomationSettings() {
       </Dialog>
       </div>
 
-      <Tabs defaultValue="budgeting" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as typeof activeTab)} className="space-y-4">
         <TabsList className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-border/50 bg-card/60 p-1">
           <TabsTrigger value="budgeting" className="flex items-center gap-2 rounded-xl px-3 py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <DollarSign className="h-4 w-4" />
@@ -475,6 +636,11 @@ export default function AutomationSettings() {
                           Next: {new Date(rule.schedule.nextRun).toLocaleDateString()}
                         </div>
                       )}
+                    </div>
+                    <div className="mt-3 flex justify-end">
+                      <Button variant="ghost" size="sm" onClick={() => deleteBudgetRule(rule.id)}>
+                        Delete
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -772,7 +938,7 @@ export default function AutomationSettings() {
           </div>
         </TabsContent>
 
-        <TabsContent value="integrations" className="space-y-4">
+        <TabsContent value="integrations" className="space-y-4" id="monarch-section">
           <MonarchDashboard />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Mint Integration */}
@@ -789,10 +955,16 @@ export default function AutomationSettings() {
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm">Status</span>
-                  <Badge variant="secondary">Not Connected</Badge>
+                  <Badge variant={mintStatus === 'connected' ? 'default' : 'secondary'}>
+                    {mintMessage}
+                  </Badge>
                 </div>
-                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  Connect Mint Account
+                <Button
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                  onClick={connectMint}
+                  disabled={mintStatus === 'connecting'}
+                >
+                  {mintStatus === 'connecting' ? 'Connecting…' : 'Connect Mint Account'}
                 </Button>
                 <p className="text-xs text-muted-foreground">
                   Secure OAuth connection to import your financial data from Mint.
@@ -814,10 +986,16 @@ export default function AutomationSettings() {
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm">Status</span>
-                  <Badge variant="secondary">Not Connected</Badge>
+                  <Badge variant={intuitStatus === 'connected' ? 'default' : 'secondary'}>
+                    {intuitMessage}
+                  </Badge>
                 </div>
-                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  Connect Intuit Account
+                <Button
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                  onClick={connectIntuit}
+                  disabled={intuitStatus === 'connecting'}
+                >
+                  {intuitStatus === 'connecting' ? 'Connecting…' : 'Connect Intuit Account'}
                 </Button>
                 <p className="text-xs text-muted-foreground">
                   API integration for comprehensive business and personal finance data.

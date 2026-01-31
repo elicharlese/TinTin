@@ -87,7 +87,7 @@ export const PUT = createApiHandler(async (req: NextRequest, { params }: RoutePa
 
   const { data, error } = await supabaseAdmin()
     .from("autopay_rules")
-    .update(patch)
+    .update(patch as any)
     .eq("id", params.id)
     .eq("user_id", user.id)
     .select("*")

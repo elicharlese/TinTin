@@ -3,12 +3,53 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useWallet } from "@solana/wallet-adapter-react"
+import { resetBudgetStoreForDemo } from '@/hooks/use-budget-store'
 import { WalletConnectionError } from "@solana/wallet-adapter-base"
 import { PublicKey } from "@solana/web3.js"
 import { toast } from "@/components/ui/use-toast"
+import { isDemoMode as envDemoMode } from "@/lib/utils/env"
 
 const WALLET_AUTH_CACHE_KEY = "tintin_wallet_auth"
 const WALLET_AUTH_TTL_MS = 1000 * 60 * 60 * 6
+const AUTH_MESSAGE_TTL_MS = 30 * 60 * 1000 // 30 minutes
+const AUTH_SIGNATURE_TTL_MS = 5 * 60 * 1000 // 5 minutes
+const AUTH_MESSAGE_CACHE_KEY = "tintin_auth_message"
+const WALLET_AUTH_HEADERS_CACHE_KEY = "tintin_wallet_auth_headers"
+const WALLET_AUTH_HEADERS_TTL_MS = 30 * 60 * 1000 // 30 minutes
+const USER_CACHE_KEY = "tintin_user"
+const DEMO_AVATAR_CACHE_KEY = "tintin_demo_avatar"
+
+const readDemoAvatarCache = (): string | undefined => {
+  if (typeof window === "undefined") return undefined
+  try {
+    const fromLocal = localStorage.getItem(DEMO_AVATAR_CACHE_KEY)
+    if (fromLocal) return fromLocal
+  } catch {
+    // ignore
+  }
+  try {
+    const fromSession = sessionStorage.getItem(DEMO_AVATAR_CACHE_KEY)
+    if (fromSession) return fromSession
+  } catch {
+    // ignore
+  }
+  return undefined
+}
+
+const writeDemoAvatarCache = (value: string) => {
+  if (typeof window === "undefined") return
+  try {
+    localStorage.setItem(DEMO_AVATAR_CACHE_KEY, value)
+    return
+  } catch {
+    // ignore and fall back
+  }
+  try {
+    sessionStorage.setItem(DEMO_AVATAR_CACHE_KEY, value)
+  } catch {
+    // ignore
+  }
+}
 
 type User = {
   id: string
@@ -41,10 +82,11 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const initialDemo = envDemoMode()
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [walletAuthHeaders, setWalletAuthHeaders] = useState<Record<string, string> | null>(null)
-  const [isDemoMode, setIsDemoMode] = useState(false)
+  const [isDemoMode, setIsDemoMode] = useState(initialDemo)
   const router = useRouter()
   const { publicKey, connected, disconnect: disconnectWallet, signMessage, wallet } = useWallet()
   const walletHeadersRef = useRef<Record<string, string> | null>(null)
@@ -52,9 +94,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const normalizeUserData = useCallback((incoming: any): User => {
     if (!incoming) return incoming
+    const demoAvatar = readDemoAvatarCache()
     const normalized = {
       ...(incoming as User),
-      avatar: incoming?.avatar ?? incoming?.avatar_url ?? incoming?.avatarUrl ?? undefined,
+      avatar: incoming?.avatar ?? incoming?.avatar_url ?? incoming?.avatarUrl ?? demoAvatar ?? undefined,
       walletAddress: incoming?.walletAddress ?? incoming?.wallet_address ?? publicKey?.toBase58(),
     }
     return normalized
@@ -90,10 +133,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const persistWalletAuthHeaders = useCallback((headers: Record<string, string>) => {
+    if (typeof window === "undefined") return
+    try {
+      localStorage.setItem(
+        WALLET_AUTH_HEADERS_CACHE_KEY,
+        JSON.stringify({ headers, expiresAt: Date.now() + WALLET_AUTH_HEADERS_TTL_MS }),
+      )
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  const readCachedWalletHeaders = useCallback(() => {
+    if (typeof window === "undefined") return null
+    try {
+      const raw = localStorage.getItem(WALLET_AUTH_HEADERS_CACHE_KEY)
+      if (!raw) return null
+      const parsed = JSON.parse(raw) as { headers: Record<string, string>; expiresAt: number }
+      if (!parsed.headers || !parsed.expiresAt) return null
+      if (Date.now() > parsed.expiresAt) return null
+      return parsed.headers
+    } catch {
+      return null
+    }
+  }, [])
+
   const clearCachedWalletAuth = useCallback(() => {
     if (typeof window === "undefined") return
     try {
-      sessionStorage.removeItem(WALLET_AUTH_CACHE_KEY)
+      localStorage.removeItem(WALLET_AUTH_HEADERS_CACHE_KEY)
     } catch {
       // ignore
     }
@@ -216,14 +285,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     writeCachedWalletAuth,
   ])
 
+  const persistUserSafely = useCallback((userValue: User) => {
+    const normalized: User = {
+      ...userValue,
+      walletAddress: userValue.walletAddress ?? publicKey?.toBase58(),
+    }
+    const payload = JSON.stringify(normalized)
+    try {
+      localStorage.setItem(USER_CACHE_KEY, payload)
+    } catch (error) {
+      console.warn("Persisting user to localStorage failed, falling back to sessionStorage", error)
+      try {
+        sessionStorage.setItem(USER_CACHE_KEY, payload)
+      } catch (err) {
+        console.warn("Persisting user to sessionStorage also failed", err)
+      }
+    }
+  }, [publicKey])
+
   const updateUser = useCallback((updates: Partial<User>) => {
     setUser((prev) => {
       if (!prev) return prev
-      const next = { ...prev, ...updates }
-      localStorage.setItem("tintin_user", JSON.stringify(next))
+      const next = {
+        ...prev,
+        ...updates,
+        walletAddress: updates.walletAddress ?? prev.walletAddress ?? publicKey?.toBase58(),
+      }
+      persistUserSafely(next)
+      if (updates.avatar && isDemoMode) {
+        writeDemoAvatarCache(updates.avatar)
+      }
       return next
     })
-  }, [])
+  }, [persistUserSafely, publicKey, isDemoMode])
 
   useEffect(() => {
     walletHeadersRef.current = walletAuthHeaders
@@ -237,12 +331,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (walletHeadersRef.current) {
       return walletHeadersRef.current
     }
+    const cachedHeaders = readCachedWalletHeaders()
+    if (cachedHeaders) {
+      walletHeadersRef.current = cachedHeaders
+      setWalletAuthHeaders(cachedHeaders)
+      return cachedHeaders
+    }
     await ensureWalletAuth()
     if (!walletHeadersRef.current) {
       throw new Error("Wallet authorization required")
     }
     return walletHeadersRef.current
-  }, [ensureWalletAuth])
+  }, [ensureWalletAuth, readCachedWalletHeaders])
 
   // Authenticate user with connected wallet
   const authenticateWithWallet = useCallback(async () => {
@@ -282,9 +382,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const userData = await response.json()
       const normalizedUser = normalizeUserData(userData)
-      
-      setUser(normalizedUser)
-      localStorage.setItem("tintin_user", JSON.stringify(normalizedUser))
+      const avatarToKeep = normalizedUser.avatar ?? user?.avatar
+      const normalizedWithAvatar: User = {
+        ...normalizedUser,
+        avatar: avatarToKeep,
+      }
+
+      setUser(normalizedWithAvatar)
+      persistUserSafely(normalizedWithAvatar)
 
       toast({
         title: "Authenticated",
@@ -312,7 +417,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }, [ensureWalletAuth, fromBase64, getWalletAuthHeaders, normalizeUserData, publicKey])
+  }, [
+    ensureWalletAuth,
+    fromBase64,
+    getWalletAuthHeaders,
+    normalizeUserData,
+    persistUserSafely,
+    publicKey,
+    user?.avatar,
+  ])
 
   // Handle wallet connection for authentication
   useEffect(() => {
@@ -320,13 +433,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Check if user is logged in from localStorage
       const storedUser = localStorage.getItem("tintin_user")
       const storedDemo = localStorage.getItem("tintin_demo_mode")
-      if (storedDemo === "1") {
+      if (storedDemo === "1" || initialDemo) {
         setIsDemoMode(true)
       }
 
       const cached = readCachedWalletAuth()
       if (cached) {
         setWalletAuthHeaders(cached.headers)
+      }
+
+      const cachedHeaders = readCachedWalletHeaders()
+      if (cachedHeaders) {
+        setWalletAuthHeaders(cachedHeaders)
+        walletHeadersRef.current = cachedHeaders
       }
 
       if (storedUser) {
@@ -341,6 +460,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else if (connected && publicKey && (userData.plan ?? "").toLowerCase().includes("free")) {
           await authenticateWithWallet()
         }
+      } else if (isDemoMode) {
+        resetBudgetStoreForDemo()
+        const cachedDemoAvatar = readDemoAvatarCache()
+        const demoUser: User = {
+          id: "demo-user",
+          name: "Demo User",
+          email: "demo@tintin.app",
+          plan: "Demo Plan",
+          avatar: cachedDemoAvatar ?? undefined,
+        }
+        setUser(demoUser)
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify(demoUser))
+        const demoHeaders = {
+          "x-wallet-address": "demo-wallet",
+          "x-wallet-message-b64": textToBase64("TinTin Demo Mode"),
+          "x-wallet-signature": textToBase64("demo-signature"),
+        }
+        walletHeadersRef.current = demoHeaders
+        setWalletAuthHeaders(demoHeaders)
+        persistWalletAuthHeaders(demoHeaders)
+        setIsLoading(false)
+        return
       } else if (connected && publicKey) {
         // Wallet connected but no user session, authenticate
         await authenticateWithWallet()
@@ -350,7 +491,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     initAuth()
-  }, [authenticateWithWallet, connected, normalizeUserData, publicKey, readCachedWalletAuth])
+  }, [
+    authenticateWithWallet,
+    connected,
+    normalizeUserData,
+    publicKey,
+    readCachedWalletAuth,
+    readCachedWalletHeaders,
+    initialDemo,
+    isDemoMode,
+    textToBase64,
+    persistWalletAuthHeaders,
+  ])
 
   const login = async (email: string, password: string) => {
     setIsLoading(true)
@@ -427,7 +579,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/")
   }
 
-
   return (
     <AuthContext.Provider
       value={{
@@ -459,4 +610,3 @@ export function useAuth() {
   }
   return context
 }
-

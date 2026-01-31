@@ -101,12 +101,12 @@ export function RecurringPage() {
     <>
       {viewMode === "list" ? (
         <div className="space-y-4">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap justify-between items-center gap-3">
             <h2 className="text-lg font-medium flex items-center gap-2">
               <ChevronDown className="h-5 w-5" />
               Upcoming
             </h2>
-            <div className="grid grid-cols-4 gap-4 text-sm text-gray-500 w-3/4 max-md:hidden">
+            <div className="grid grid-cols-4 gap-4 text-sm text-gray-500 w-full md:w-3/4 max-md:hidden">
               <div>Date</div>
               <div>Payment Account</div>
               <div>Category</div>
@@ -159,26 +159,41 @@ export function RecurringPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {upcomingTransactions.slice(0, 4).map((transaction) => (
-            <div
-              key={transaction.id}
-              className="rounded-2xl border border-border/40 px-4 py-3 hover:border-primary/60 transition-colors"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium">{transaction.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {format(transaction.nextDate, "EEE, MMM d")} • {transaction.account || "Not selected"}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold">{formatCurrency(transaction.amount)}</p>
-                  <p className="text-xs text-muted-foreground capitalize">{transaction.frequency}</p>
-                </div>
-              </div>
+        <div className="mt-6">
+          {upcomingTransactions.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border/50 bg-background/60 p-4 text-sm text-muted-foreground text-center">
+              No autopays scheduled yet.
             </div>
-          ))}
+          ) : viewMode === "list" ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {upcomingTransactions.slice(0, 6).map((transaction) => (
+                <div
+                  key={transaction.id}
+                  className="rounded-2xl border border-border/40 px-4 py-3 hover:border-primary/60 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-medium">{transaction.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {format(transaction.nextDate, "EEE, MMM d")} • {transaction.account || "Not selected"}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold">{formatCurrency(transaction.amount)}</p>
+                      <p className="text-xs text-muted-foreground capitalize">{transaction.frequency}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <RecurringCalendar
+              transactions={recurringTransactions}
+              currentMonth={currentMonth}
+              onMoveTransaction={handleMoveTransaction}
+              onSelectTransaction={handleEditTransaction}
+            />
+          )}
         </div>
       </div>
 
@@ -308,7 +323,7 @@ export function RecurringPage() {
         <div>
           <p className="text-sm text-muted-foreground">Choose a time horizon</p>
           <Tabs defaultValue="recurring" className="mt-2 w-fit" onValueChange={setActiveTab}>
-            <TabsList className="rounded-xl border border-border/40 bg-muted/20 px-1.5 py-1 shadow-sm">
+            <TabsList className="flex flex-wrap gap-2 rounded-xl border border-border/40 bg-muted/20 px-1.5 py-1 shadow-sm">
               <TabsTrigger
                 value="recurring"
                 className="rounded-md px-4 py-2 text-sm font-medium text-emerald-800 data-[state=active]:bg-background data-[state=active]:shadow data-[state=active]:text-emerald-900 hover:text-emerald-900"

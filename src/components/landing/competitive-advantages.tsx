@@ -114,7 +114,8 @@ export default function CompetitiveAdvantages() {
             )}
             style={{ animationDelay: `${index * 100}ms`, animationFillMode: "both" }}
           >
-            <div className="pixel-wave-layer" />
+            <div className="pointer-events-none absolute inset-0 bg-white/5 backdrop-blur-[3px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-0" />
+            <div className="pixel-wave-layer z-0" />
             {[
               { top: "10%", left: "14%", variant: "up", delay: "0ms" },
               { top: "22%", right: "12%", variant: "down", delay: "80ms" },

@@ -1,12 +1,15 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
   Bell,
   CalendarClock,
   CreditCard,
   Crown,
+  FilePlus2,
+  Plus,
   MessageCircle,
   PiggyBank,
   Target,
@@ -26,6 +29,22 @@ import { useGoalsStore } from "@/hooks/use-goals-store"
 import { useAlertsStore } from "@/hooks/use-alerts-store"
 import type { AutopayRule } from "@/lib/schemas"
 import { FinancialAssistantPanel } from "@/components/FinancialAssistantWidget"
+import { getActiveSheet, useSheetsStore, type SheetViewMode } from "@/hooks/use-sheets-store"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Dialog as BaseDialog,
+  DialogContent as BaseDialogContent,
+  DialogHeader as BaseDialogHeader,
+  DialogTitle as BaseDialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { BudgetMonthly } from "@/components/features/budget/budget-monthly"
+import { BudgetYearlySpreadsheet } from "@/components/features/budget/budget-yearly-spreadsheet"
 
 type LinkButtonProps = {
   href: string
@@ -54,6 +73,7 @@ type PanelKey =
   | "upcoming"
   | "alerts"
   | "renewal"
+  | "sheets"
 
 type NavItem = {
   key: PanelKey
@@ -69,15 +89,20 @@ const RIGHT_ITEMS: NavItem[] = [
   { key: "goals", label: "Goals", Icon: Target },
   { key: "upcoming", label: "Upcoming", Icon: CalendarClock },
   { key: "alerts", label: "Alerts", Icon: Bell },
+  { key: "sheets", label: "Sheets", Icon: FilePlus2 },
 ]
 
 export function BottomQuickNav() {
   const { getWalletAuthHeaders, isAuthenticated } = useAuth()
+  const router = useRouter()
 
   const { accounts, categories, budgets, transactions, settings } = useBudgetStore()
   const { wallets: cryptoWallets, assets: cryptoAssets } = useCryptoStore()
   const { goals } = useGoalsStore()
   const { alerts, unreadCount } = useAlertsStore()
+  const sheetsStore = useSheetsStore()
+  const activeSheet = getActiveSheet(sheetsStore)
+  const [sheetPreviewOpen, setSheetPreviewOpen] = useState(false)
 
   const [activePanel, setActivePanel] = useState<PanelKey | null>(null)
 
@@ -160,6 +185,8 @@ export function BottomQuickNav() {
     switch (activePanel) {
       case "assistant":
         return "Chat Assistant"
+      case "sheets":
+        return "Sheets"
       case "wallets":
         return "Wallets"
       case "accounts":
@@ -178,6 +205,63 @@ export function BottomQuickNav() {
         return ""
     }
   }, [activePanel])
+
+  const handleAddSheet = () => {
+    setAddName("")
+    setAddViewMode("monthly")
+    setAddDialogOpen(true)
+  }
+
+  const [renameDialogOpen, setRenameDialogOpen] = useState(false)
+  const [sheetToRename, setSheetToRename] = useState<string | null>(null)
+  const [renameValue, setRenameValue] = useState("")
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [sheetToDelete, setSheetToDelete] = useState<string | null>(null)
+  const [addDialogOpen, setAddDialogOpen] = useState(false)
+  const [addName, setAddName] = useState("")
+  const [addViewMode, setAddViewMode] = useState<SheetViewMode>("monthly")
+
+  const handleRenameSheet = (id: string) => {
+    const current = sheetsStore.sheets.find((s) => s.id === id)
+    setSheetToRename(id)
+    setRenameValue(current?.name ?? "")
+    setRenameDialogOpen(true)
+  }
+
+  const handleDeleteSheet = (id: string) => {
+    setSheetToDelete(id)
+    setDeleteDialogOpen(true)
+  }
+
+  const submitRename = () => {
+    if (!sheetToRename) return
+    if (!renameValue.trim()) {
+      setRenameDialogOpen(false)
+      return
+    }
+    sheetsStore.renameSheet(sheetToRename, renameValue.trim())
+    setRenameDialogOpen(false)
+    setSheetToRename(null)
+  }
+
+  const confirmDelete = () => {
+    if (!sheetToDelete) return
+    sheetsStore.deleteSheet(sheetToDelete)
+    setSheetToDelete(null)
+    setDeleteDialogOpen(false)
+  }
+
+  const submitAdd = () => {
+    const name = addName.trim() || `Sheet ${sheetsStore.sheets.length + 1}`
+    const newId = sheetsStore.addSheet({ name, viewMode: addViewMode })
+    sheetsStore.setActiveSheetId(newId)
+    setAddDialogOpen(false)
+  }
+
+  const handleSetView = (view: SheetViewMode) => {
+    if (!activeSheet) return
+    sheetsStore.setViewMode(activeSheet.id, view)
+  }
 
   return (
     <TooltipProvider delayDuration={80}>
@@ -277,6 +361,129 @@ export function BottomQuickNav() {
               {activePanel === "assistant" && (
                 <div className="mx-auto w-full max-w-3xl">
                   <FinancialAssistantPanel onRequestClose={() => setActivePanel(null)} />
+                </div>
+              )}
+
+              {activePanel === "sheets" && (
+                <div className="mx-auto w-full max-w-3xl space-y-4">
+                  <Card className="border-border/60 bg-card/80">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm">Sheets</CardTitle>
+                      <CardDescription>Switch sheets or add a new one</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                        {sheetsStore.sheets.map((sheet) => {
+                          const isActive = sheet.id === sheetsStore.activeSheetId
+                          return (
+                            <div key={sheet.id} className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2 py-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  sheetsStore.setActiveSheetId(sheet.id)
+                                  setSheetPreviewOpen(true)
+                                }}
+                                className={cn(
+                                  "whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium transition",
+                                  isActive
+                                    ? "bg-primary/10 text-primary shadow-sm"
+                                    : "text-muted-foreground hover:text-foreground",
+                                )}
+                                aria-pressed={isActive}
+                              >
+                                {sheet.name}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRenameSheet(sheet.id)}
+                                className="rounded-full p-1 text-muted-foreground transition hover:text-foreground"
+                                aria-label={`Rename ${sheet.name}`}
+                              >
+                                <span className="text-[11px] font-semibold">✎</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteSheet(sheet.id)}
+                                className="rounded-full p-1 text-muted-foreground transition hover:text-destructive"
+                                aria-label={`Delete ${sheet.name}`}
+                              >
+                                <span className="text-[11px] font-semibold">×</span>
+                              </button>
+                            </div>
+                          )
+                        })}
+                        <button
+                          type="button"
+                          onClick={handleAddSheet}
+                          className="inline-flex items-center gap-1 rounded-full border border-dashed border-border/70 px-3 py-1 text-sm font-medium text-foreground transition hover:border-primary/60 hover:text-primary"
+                        >
+                          <Plus className="h-4 w-4" />
+                          Add sheet
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm text-muted-foreground">View mode</span>
+                        <div className="inline-flex rounded-full border border-border/70 bg-background/80 p-1">
+                          {(["monthly", "yearly"] as SheetViewMode[]).map((mode) => {
+                            const isActive = activeSheet?.viewMode === mode
+                            return (
+                              <button
+                                key={mode}
+                                type="button"
+                                onClick={() => handleSetView(mode)}
+                                className={cn(
+                                  "rounded-full px-3 py-1 text-sm font-medium capitalize transition",
+                                  isActive
+                                    ? "bg-primary/10 text-primary shadow-sm"
+                                    : "text-muted-foreground hover:text-foreground",
+                                )}
+                                aria-pressed={isActive}
+                              >
+                                {mode}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3 rounded-2xl border border-dashed border-border/60 bg-background/60 p-4 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-muted-foreground">Active sheet</div>
+                          <div className="font-semibold text-foreground">{activeSheet?.name ?? "None"}</div>
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {activeSheet
+                            ? `View: ${activeSheet.viewMode === "monthly" ? "Monthly" : "Yearly"}`
+                            : "Create a sheet to get started."}
+                        </div>
+                      </div>
+
+                      <div className="grid gap-3 md:grid-cols-2">
+                        <Card className="border-border/50 bg-card/70">
+                          <CardHeader className="pb-2">
+                            <CardTitle className="text-sm">{activeSheet?.viewMode === "yearly" ? "Yearly" : "Monthly"} overview</CardTitle>
+                            <CardDescription>Placeholder for {activeSheet?.viewMode ?? "monthly"} data.</CardDescription>
+                          </CardHeader>
+                          <CardContent className="text-sm text-muted-foreground">
+                            Connect real metrics (budgets, balances, KPIs) here.
+                          </CardContent>
+                        </Card>
+
+                        <Card className="border-border/50 bg-card/70">
+                          <CardHeader className="pb-2">
+                            <CardTitle className="text-sm">Actions</CardTitle>
+                            <CardDescription>Hook up save/export once backend is ready.</CardDescription>
+                          </CardHeader>
+                          <CardContent className="text-sm text-muted-foreground space-y-1">
+                            <div>• Create sheets for Monthly or Yearly planning.</div>
+                            <div>• Rename or delete to organize.</div>
+                            <div>• Switch view mode to change layout.</div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               )}
 
@@ -628,6 +835,121 @@ export function BottomQuickNav() {
           </div>
         </SheetContent>
       </Sheet>
+      <Dialog open={renameDialogOpen} onOpenChange={setRenameDialogOpen}>
+        <DialogContent hideOverlay className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Rename sheet</DialogTitle>
+            <DialogDescription>Give this sheet a clear, memorable name.</DialogDescription>
+          </DialogHeader>
+          <Input
+            autoFocus
+            value={renameValue}
+            onChange={(e) => setRenameValue(e.target.value)}
+            placeholder="e.g. 2025 Planning"
+          />
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setRenameDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={submitRename} disabled={!renameValue.trim()}>
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent hideOverlay className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete sheet?</DialogTitle>
+            <DialogDescription>This action will remove the sheet from your list. You can add a new one anytime.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete}>
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <BaseDialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
+        <BaseDialogContent hideOverlay className="max-w-sm">
+          <BaseDialogHeader>
+            <BaseDialogTitle>Create a new sheet</BaseDialogTitle>
+            <DialogDescription>Name your sheet and choose a view mode.</DialogDescription>
+          </BaseDialogHeader>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-foreground">New name</label>
+            <Input
+                autoFocus
+                value={addName}
+                onChange={(e) => setAddName(e.target.value)}
+                placeholder="e.g. 2026 Budget"
+              />
+            <div className="space-y-1">
+              <label className="text-sm font-medium text-foreground">View mode</label>
+              <div className="inline-flex rounded-full border border-border/70 bg-background/80 p-1">
+                {(["monthly", "yearly"] as SheetViewMode[]).map((mode) => {
+                  const isActive = addViewMode === mode
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setAddViewMode(mode)}
+                      className={cn(
+                        "rounded-full px-3 py-1 text-sm font-medium capitalize transition",
+                        isActive ? "bg-primary/10 text-primary shadow-sm" : "text-muted-foreground hover:text-foreground",
+                      )}
+                      aria-pressed={isActive}
+                    >
+                      {mode}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setAddDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={submitAdd}>Create</Button>
+          </DialogFooter>
+        </BaseDialogContent>
+      </BaseDialog>
+
+      <Dialog open={sheetPreviewOpen} onOpenChange={setSheetPreviewOpen}>
+        <DialogContent className="max-w-6xl w-full gap-4 p-0">
+          <DialogHeader className="border-b border-border/60 px-6 py-4">
+            <DialogTitle className="flex items-center justify-between gap-3 text-lg">
+              <span>{activeSheet?.name ?? "Sheet"}</span>
+              <div className="inline-flex rounded-full border border-border/70 bg-background/80 p-1">
+                {(["monthly", "yearly"] as SheetViewMode[]).map((mode) => {
+                  const isActive = activeSheet?.viewMode === mode
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => handleSetView(mode)}
+                      className={cn(
+                        "rounded-full px-3 py-1 text-sm font-medium capitalize transition",
+                        isActive ? "bg-primary/10 text-primary shadow-sm" : "text-muted-foreground hover:text-foreground",
+                      )}
+                      aria-pressed={isActive}
+                    >
+                      {mode}
+                    </button>
+                  )
+                })}
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="h-[70vh] overflow-y-auto px-6 pb-6">
+            {activeSheet?.viewMode === "yearly" ? <BudgetYearlySpreadsheet variant="overview-only" /> : <BudgetMonthly />}
+          </div>
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   )
 }

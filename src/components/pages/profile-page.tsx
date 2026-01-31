@@ -208,7 +208,7 @@ function ProfileContent() {
         | { success: true; data: { treasuryAddress: string; priceLamports: number } }
         | { success?: false; error?: string }
 
-      if (!configRes.ok || !configJson || (configJson as any).success !== true) {
+      if (!configRes.ok || !configJson || configJson.success !== true) {
         toast({
           title: "Pro upgrade unavailable",
           description: "Billing is not configured on this environment.",
@@ -327,11 +327,12 @@ function ProfileContent() {
       return
     }
 
-    if (file.size > 2 * 1024 * 1024) {
+    const MAX_AVATAR_BYTES = 5 * 1024 * 1024
+    if (file.size > MAX_AVATAR_BYTES) {
       toast({
         variant: "destructive",
         title: "File too large",
-        description: "Please choose an image under 2MB.",
+        description: "Please choose an image under 5MB.",
       })
       event.target.value = ""
       return
@@ -399,7 +400,7 @@ function ProfileContent() {
   const profileNavItems: { value: string; label: string; icon: LucideIcon }[] = [
     { value: "personal", label: "Personal Info", icon: User },
     { value: "security", label: "Security", icon: Shield },
-    { value: "payment", label: "Payment Methods", icon: CreditCard },
+    { value: "payment", label: "Payment", icon: CreditCard },
     { value: "notifications", label: "Notifications", icon: Bell },
     { value: "privacy", label: "Privacy", icon: Eye },
     { value: "billing", label: "Billing", icon: Wallet2 },
@@ -800,7 +801,7 @@ function ProfileContent() {
               {tab === "payment" && (
                 <div className="flex flex-col">
                   <CardHeader>
-                    <CardTitle>Payment Methods</CardTitle>
+                    <CardTitle>Payment</CardTitle>
                     <CardDescription>Manage how you pay for TinTin services</CardDescription>
                   </CardHeader>
                   <CardContent className="flex-1 overflow-auto no-scrollbar space-y-6">

@@ -53,7 +53,7 @@ export function RetirementMetricsDashboard() {
   return (
     <div className="space-y-6">
       {/* Status Overview */}
-      <Card>
+      <Card className="shadow-none">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -113,7 +113,7 @@ export function RetirementMetricsDashboard() {
 
       {/* Detailed Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
+        <Card className="shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <DollarSign className="h-5 w-5" />
@@ -138,7 +138,7 @@ export function RetirementMetricsDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sprout className="h-5 w-5" />
@@ -165,7 +165,7 @@ export function RetirementMetricsDashboard() {
       </div>
 
       {/* Action Items */}
-      <Card>
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5" />
@@ -183,7 +183,7 @@ export function RetirementMetricsDashboard() {
                 <div>
                   <p className="font-medium text-red-800">Increase Savings Rate</p>
                   <p className="text-sm text-red-700">
-                    You're currently spending more than you earn. Focus on reducing expenses or increasing income.
+                    You&apos;re currently spending more than you earn. Focus on reducing expenses or increasing income.
                   </p>
                 </div>
               </div>
@@ -219,7 +219,7 @@ export function RetirementMetricsDashboard() {
                 <div>
                   <p className="font-medium text-green-800">Excellent Progress!</p>
                   <p className="text-sm text-green-700">
-                    You're on track for early retirement. Consider advanced strategies like tax optimization.
+                    You&apos;re on track for early retirement. Consider advanced strategies like tax optimization.
                   </p>
                 </div>
               </div>

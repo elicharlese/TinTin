@@ -1,5 +1,5 @@
 "use client"
-import { useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { RecentTransactions } from "@/components/recent-transactions"
@@ -9,7 +9,7 @@ import { GoalsSummary } from "@/components/goals-summary"
 import { PropertiesPage } from "@/components/pages/properties-page"
 import { useAuth } from "@/hooks/use-auth"
 import { useToast } from "@/components/ui/use-toast"
-import { useBudgetStore } from "@/hooks/use-budget-store"
+import { useBudgetStore, type AccountType } from "@/hooks/use-budget-store"
 import {
   BarChart,
   Bar,
@@ -49,17 +49,53 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { cn } from "@/lib/utils"
+import { TransactionDialog } from "@/components/forms/transaction-dialog"
 import { Input } from "@/components/ui/input"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { format, subDays, startOfMonth, endOfMonth, subMonths } from "date-fns"
 import { useRouter } from "next/navigation"
 
+const glassTooltipProps = {
+  contentStyle: {
+    backgroundColor: "rgba(255,255,255,0.06)",
+    border: "1px solid rgba(255,255,255,0.12)",
+    borderRadius: 12,
+    backdropFilter: "blur(10px)",
+    boxShadow: "0 12px 30px rgba(0,0,0,0.25)",
+    color: "hsl(var(--foreground))",
+    padding: "12px 14px",
+  },
+  labelStyle: {
+    color: "hsl(var(--foreground))",
+    fontWeight: 600,
+    marginBottom: 6,
+  },
+  itemStyle: {
+    color: "hsl(var(--foreground))",
+  },
+  wrapperStyle: {
+    outline: "none",
+  },
+} as const
+
 export function DashboardPage() {
+  const [isMounted, setIsMounted] = useState(false)
   const { user } = useAuth()
-  const { transactions, accounts, categories } = useBudgetStore()
+  const { transactions, accounts, categories, addAccount } = useBudgetStore()
   const hasCorporateAccess = user?.plan === "Corporate" || user?.plan === "TinTin"
   const hasFamilyAccess = user?.plan === "Family" || user?.plan === "TinTin"
   const router = useRouter()
   const { toast } = useToast()
+  const [isTransactionOpen, setIsTransactionOpen] = useState(false)
+  const [isAccountOpen, setIsAccountOpen] = useState(false)
+  const [accountName, setAccountName] = useState("")
+  const [accountType, setAccountType] = useState<AccountType>("checking")
+  const [accountBalance, setAccountBalance] = useState("")
+  const [accountInstitution, setAccountInstitution] = useState("")
+  const [accountColor, setAccountColor] = useState("#3b82f6")
 
   const openReportsGenerator = () => router.push("/reports")
   const handleCorporateExport = async () => {
@@ -74,6 +110,36 @@ export function DashboardPage() {
         variant: "destructive",
       })
     }
+  }
+
+  const handleQuickAddAccount = (e: React.FormEvent) => {
+    e.preventDefault()
+    const balanceValue = Number.parseFloat(accountBalance || "0")
+    if (Number.isNaN(balanceValue)) {
+      toast({ variant: "destructive", title: "Invalid balance", description: "Please enter a valid number" })
+      return
+    }
+
+    if (!accountName.trim()) {
+      toast({ variant: "destructive", title: "Name required", description: "Please add an account name" })
+      return
+    }
+
+    addAccount({
+      name: accountName.trim(),
+      type: accountType,
+      balance: balanceValue,
+      institution: accountInstitution.trim(),
+      color: accountColor,
+    })
+
+    setAccountName("")
+    setAccountBalance("")
+    setAccountInstitution("")
+    setAccountType("checking")
+    setAccountColor("#3b82f6")
+    setIsAccountOpen(false)
+    toast({ title: "Account added", description: "Your account was added." })
   }
 
   const handleNewDeal = () => {
@@ -102,6 +168,7 @@ export function DashboardPage() {
     // If not signed in, show no transactions
     if (!user) return []
     return transactions.filter((transaction) => {
+      if (!transaction.date) return false
       const date = new Date(transaction.date)
       return date >= currentMonthRange.start && date <= currentMonthRange.end
     })
@@ -149,6 +216,7 @@ export function DashboardPage() {
   const incomeVsExpenseData = useMemo(() => {
     return monthBuckets.map((bucket) => {
       const monthTransactions = transactions.filter((transaction) => {
+        if (!transaction.date) return false
         const date = new Date(transaction.date)
         return date >= bucket.start && date <= bucket.end
       })
@@ -246,10 +314,24 @@ export function DashboardPage() {
     }
   }
 
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  if (!isMounted) return null
+
   return (
-    <div className="flex-1 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="flex-1 space-y-6 pt-[10px] px-[10px]">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="default" className="rounded-full" onClick={() => setIsTransactionOpen(true)}>
+            + Add Transaction
+          </Button>
+          <Button size="sm" variant="outline" className="rounded-full" onClick={() => setIsAccountOpen(true)}>
+            + Add Account
+          </Button>
+        </div>
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
@@ -399,7 +481,7 @@ export function DashboardPage() {
                 <CardTitle className="gradient-text-primary">Financial Goals</CardTitle>
                 <CardDescription>Track your progress towards your goals.</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pb-12">
                 <GoalsSummary />
               </CardContent>
             </Card>
@@ -601,7 +683,7 @@ export function DashboardPage() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
                     <YAxis />
-                    <Tooltip formatter={(value) => `$${value}`} />
+                    <Tooltip formatter={(value) => `$${value}`} {...glassTooltipProps} />
                     <Bar dataKey="amount" fill="hsl(var(--primary))" />
                   </BarChart>
                 </ResponsiveContainer>
@@ -626,7 +708,7 @@ export function DashboardPage() {
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
                     <YAxis />
-                    <Tooltip formatter={(value) => `$${value}`} />
+                    <Tooltip formatter={(value) => `$${value}`} {...glassTooltipProps} />
                     <Legend />
                     <Line type="monotone" dataKey="income" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
                     <Line type="monotone" dataKey="expenses" stroke="hsl(var(--muted-foreground))" />
@@ -666,7 +748,7 @@ export function DashboardPage() {
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => `$${value}`} />
+                    <Tooltip formatter={(value) => `$${value}`} {...glassTooltipProps} />
                   </PieChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -1009,6 +1091,80 @@ export function DashboardPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <TransactionDialog open={isTransactionOpen} onOpenChange={setIsTransactionOpen} />
+
+      <Dialog open={isAccountOpen} onOpenChange={setIsAccountOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Account</DialogTitle>
+            <DialogDescription>Quickly add a new account to start tracking balances.</DialogDescription>
+          </DialogHeader>
+          <form className="space-y-4" onSubmit={handleQuickAddAccount}>
+            <div className="space-y-2">
+              <Label htmlFor="account-name">Name</Label>
+              <Input
+                id="account-name"
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                placeholder="e.g., Checking"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="account-type">Type</Label>
+              <Select value={accountType} onValueChange={(val) => setAccountType(val as AccountType)}>
+                <SelectTrigger id="account-type" className="bg-background">
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="checking">Checking</SelectItem>
+                  <SelectItem value="savings">Savings</SelectItem>
+                  <SelectItem value="credit">Credit</SelectItem>
+                  <SelectItem value="investment">Investment</SelectItem>
+                  <SelectItem value="crypto">Crypto</SelectItem>
+                  <SelectItem value="loan">Loan</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="account-balance">Starting Balance</Label>
+              <Input
+                id="account-balance"
+                type="number"
+                inputMode="decimal"
+                value={accountBalance}
+                onChange={(e) => setAccountBalance(e.target.value)}
+                placeholder="0.00"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="account-institution">Institution</Label>
+              <Input
+                id="account-institution"
+                value={accountInstitution}
+                onChange={(e) => setAccountInstitution(e.target.value)}
+                placeholder="Bank name (optional)"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="account-color">Color</Label>
+              <Input
+                id="account-color"
+                type="color"
+                value={accountColor}
+                onChange={(e) => setAccountColor(e.target.value)}
+                className="h-10"
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="outline" type="button" onClick={() => setIsAccountOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Add Account</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

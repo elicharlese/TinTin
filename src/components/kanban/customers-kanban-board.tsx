@@ -17,7 +17,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { Customer } from "@/components/customers-page"
+import { Customer } from "@/components/pages/customers-page"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -27,12 +27,15 @@ interface CustomersKanbanBoardProps {
   customers: Customer[]
   onUpdateCustomer: (id: string, updates: Partial<Customer>) => void
   onDeleteCustomer: (id: string) => void
+  onEditCustomer?: (customer: Customer) => void
 }
 
 const columns = [
   { id: 'Prospect', title: 'Prospect', color: 'bg-blue-100' },
   { id: 'Active', title: 'Active', color: 'bg-green-100' },
+  { id: 'Onboarding', title: 'Onboarding', color: 'bg-teal-100' },
   { id: 'Inactive', title: 'Inactive', color: 'bg-yellow-100' },
+  { id: 'Review', title: 'Review', color: 'bg-purple-100' },
   { id: 'Churned', title: 'Churned', color: 'bg-red-100' },
 ]
 
@@ -63,7 +66,7 @@ function SortableCustomerCard({ customer, onEdit, onDelete }: { customer: Custom
       {...listeners}
     >
       <div className="flex justify-between items-start mb-2">
-        <h4 className="font-semibold text-sm truncate">{customer.name}</h4>
+        <h4 className="font-semibold text-sm truncate text-slate-900">{customer.name}</h4>
         <div className="flex gap-1">
           <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); onEdit(customer) }}>
             <Edit className="h-3 w-3" />
@@ -95,7 +98,7 @@ function SortableCustomerCard({ customer, onEdit, onDelete }: { customer: Custom
         )}
 
         <div className="flex items-center justify-between">
-          <Badge variant="outline" className="text-xs">
+          <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-700 border border-slate-200">
             {customer.customer_id}
           </Badge>
           <span className="text-xs text-gray-500">
@@ -113,7 +116,7 @@ function SortableCustomerCard({ customer, onEdit, onDelete }: { customer: Custom
   )
 }
 
-export function CustomersKanbanBoard({ customers, onUpdateCustomer, onDeleteCustomer }: CustomersKanbanBoardProps) {
+export function CustomersKanbanBoard({ customers, onUpdateCustomer, onDeleteCustomer, onEditCustomer }: CustomersKanbanBoardProps) {
   const [activeCustomer, setActiveCustomer] = useState<Customer | null>(null)
 
   const sensors = useSensors(
@@ -172,40 +175,42 @@ export function CustomersKanbanBoard({ customers, onUpdateCustomer, onDeleteCust
       onDragEnd={handleDragEnd}
       collisionDetection={closestCorners}
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {groupedCustomers.map((column) => (
-          <div key={column.id} className="space-y-4">
-            <Card className={`${column.color} border-2`}>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium flex items-center justify-between">
-                  {column.title}
-                  <Badge variant="secondary" className="text-xs">
-                    {column.customers.length}
-                  </Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <DroppableColumn id={column.id}>
-                  <div className="min-h-[400px] space-y-3">
-                    <SortableContext
-                      items={column.customers.map(customer => customer.id)}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      {column.customers.map((customer) => (
-                        <SortableCustomerCard
-                          key={customer.id}
-                          customer={customer}
-                          onEdit={() => {}} // Will be handled by parent
-                          onDelete={onDeleteCustomer}
-                        />
-                      ))}
-                    </SortableContext>
-                  </div>
-                </DroppableColumn>
-              </CardContent>
-            </Card>
-          </div>
-        ))}
+      <div className="overflow-x-auto pb-2">
+        <div className="flex gap-6 min-w-fit">
+          {groupedCustomers.map((column) => (
+            <div key={column.id} className="space-y-4 w-[280px] flex-shrink-0">
+              <Card className={`${column.color} border-2`}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-semibold flex items-center justify-between text-slate-900">
+                    {column.title}
+                    <Badge variant="secondary" className="text-xs text-slate-900 bg-white/80">
+                      {column.customers.length}
+                    </Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <DroppableColumn id={column.id}>
+                    <div className="min-h-[400px] space-y-3">
+                      <SortableContext
+                        items={column.customers.map(customer => customer.id)}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {column.customers.map((customer) => (
+                          <SortableCustomerCard
+                            key={customer.id}
+                            customer={customer}
+                            onEdit={(cust) => onEditCustomer?.(cust)}
+                            onDelete={onDeleteCustomer}
+                          />
+                        ))}
+                      </SortableContext>
+                    </div>
+                  </DroppableColumn>
+                </CardContent>
+              </Card>
+            </div>
+          ))}
+        </div>
       </div>
 
       <DragOverlay>

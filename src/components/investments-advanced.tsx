@@ -1,9 +1,10 @@
 "use client"
 
-import React, { useState, useEffect, useMemo } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -33,6 +34,9 @@ import {
   Trash2,
   PenTool,
   Eraser,
+  Minus,
+  Square,
+  Crosshair,
 } from "lucide-react"
 import {
   LineChart,
@@ -70,6 +74,17 @@ type StrategyCard = {
   stats: ReadonlyArray<StrategyStat>
 }
 
+type Investment = {
+  id: string
+  name: string
+  symbol: string
+  quantity: number
+  currentValue: number
+  pnl: number
+  pnlPercent: number
+  allocation: number
+}
+
 type RiskAlert = {
   title: string
   description: string
@@ -78,70 +93,67 @@ type RiskAlert = {
 }
 
 const generateMockData = () => {
-  const data: any[] = []
-  const basePrice = 50000
-  let currentPrice = basePrice
-
-  for (let i = 0; i < 100; i++) {
-    const change = (Math.random() - 0.5) * 1000
-    currentPrice += change
-
-    const sma20 = i >= 20 ? data.slice(-20).reduce((sum, d) => sum + d.close, 0) / 20 : currentPrice
-    const sma50 = i >= 50 ? data.slice(-50).reduce((sum, d) => sum + d.close, 0) / 50 : currentPrice
-    const ema12 = i === 0 ? currentPrice : currentPrice * 0.1538 + (data[i - 1]?.ema12 || currentPrice) * 0.8462
-    const ema26 = i === 0 ? currentPrice : currentPrice * 0.0741 + (data[i - 1]?.ema26 || currentPrice) * 0.9259
-    const macd = ema12 - ema26
-    const signal = i >= 9 ? data.slice(-9).reduce((sum, d) => sum + d.macd, 0) / 9 : macd
-
-    const gains = i > 0 ? Math.max(0, currentPrice - data[i - 1].close) : 0
-    const losses = i > 0 ? Math.max(0, data[i - 1].close - currentPrice) : 0
-    const avgGain = i === 0 ? gains : (data[i - 1].avgGain * 13 + gains) / 14
-    const avgLoss = i === 0 ? losses : (data[i - 1].avgLoss * 13 + losses) / 14
-    const rs = avgLoss === 0 ? 100 : avgGain / avgLoss
-    const rsi = 100 - 100 / (1 + rs)
-
-    const sma20ForBB = sma20
-    const stdDev = Math.sqrt(data.slice(-20).reduce((sum, d) => sum + Math.pow(d.close - sma20ForBB, 2), 0) / 20) || 1
-    const upperBB = sma20ForBB + stdDev * 2
-    const lowerBB = sma20ForBB - stdDev * 2
-
-    data.push({
-      time: new Date(Date.now() - (100 - i) * 3600000).toISOString(),
-      open: currentPrice - change / 2,
-      high: currentPrice + Math.random() * 500,
-      low: currentPrice - Math.random() * 500,
-      close: currentPrice,
-      volume: Math.floor(Math.random() * 1000000) + 500000,
-      sma20,
-      sma50,
-      ema12,
-      ema26,
-      macd,
-      signal,
-      rsi,
-      upperBB,
-      lowerBB,
-      avgGain,
-      avgLoss,
+  const points: any[] = []
+  const start = Date.now() - 12 * 3600000 // 12 hours of flat data
+  for (let i = 0; i < 24; i++) {
+    const time = new Date(start + i * 30 * 60 * 1000).toISOString()
+    const close = 0
+    points.push({
+      time,
+      open: close,
+      high: close,
+      low: close,
+      close,
+      volume: 0,
+      sma20: close,
+      sma50: close,
+      ema12: close,
+      ema26: close,
+      macd: 0,
+      signal: 0,
+      rsi: 50,
+      upperBB: close,
+      lowerBB: close,
+      vwap: close,
+      stochK: 0,
+      stochD: 0,
     })
   }
-
-  return data
+  return points
 }
 
-const mockInvestments = {
+const mockInvestments: { cefi: Investment[]; defi: Investment[] } = {
   cefi: [
-    { id: "1", name: "Apple Inc.", symbol: "AAPL", quantity: 50, currentValue: 18750, pnl: 1250, pnlPercent: 7.14, allocation: 15.2 },
-    { id: "2", name: "Microsoft Corp.", symbol: "MSFT", quantity: 25, currentValue: 15625, pnl: -375, pnlPercent: -2.34, allocation: 12.7 },
-    { id: "3", name: "Tesla Inc.", symbol: "TSLA", quantity: 30, currentValue: 11250, pnl: 2250, pnlPercent: 25, allocation: 9.1 },
-    { id: "4", name: "Amazon.com Inc.", symbol: "AMZN", quantity: 15, currentValue: 9375, pnl: 1875, pnlPercent: 25, allocation: 7.6 },
+    { id: "cefi-btc", name: "Bitcoin", symbol: "BTC", quantity: 0.25, currentValue: 12500, pnl: 0, pnlPercent: 0, allocation: 45 },
+    { id: "cefi-eth", name: "Ethereum", symbol: "ETH", quantity: 2, currentValue: 7000, pnl: 0, pnlPercent: 0, allocation: 25 },
+    { id: "cefi-sol", name: "Solana", symbol: "SOL", quantity: 15, currentValue: 4500, pnl: 0, pnlPercent: 0, allocation: 15 },
   ],
   defi: [
-    { id: "5", name: "Ethereum", symbol: "ETH", quantity: 2.5, currentValue: 6250, pnl: 1250, pnlPercent: 25, allocation: 5.1 },
-    { id: "6", name: "Uniswap", symbol: "UNI", quantity: 500, currentValue: 2500, pnl: 500, pnlPercent: 25, allocation: 2 },
-    { id: "7", name: "Chainlink", symbol: "LINK", quantity: 200, currentValue: 3000, pnl: 600, pnlPercent: 25, allocation: 2.4 },
-    { id: "8", name: "Aave", symbol: "AAVE", quantity: 10, currentValue: 1250, pnl: 250, pnlPercent: 25, allocation: 1 },
+    { id: "defi-usdc", name: "USDC Savings", symbol: "USDC", quantity: 2500, currentValue: 2500, pnl: 0, pnlPercent: 0.2, allocation: 10 },
+    { id: "defi-steth", name: "Lido stETH", symbol: "STETH", quantity: 1.2, currentValue: 2500, pnl: 0, pnlPercent: 0.8, allocation: 5 },
   ],
+}
+
+const coingeckoMap: Record<string, string> = {
+  BTC: "bitcoin",
+  ETH: "ethereum",
+  SOL: "solana",
+  USDC: "usd-coin",
+  STETH: "staked-ether",
+}
+
+type MarketDataResponse = {
+  success: boolean
+  data?: {
+    symbol: string
+    price: number
+    change: number
+    changePercent: number
+    volume?: number
+    lastUpdated?: string
+  }
+  error?: string
+  message?: string
 }
 
 export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsAdvancedPageProps) {
@@ -153,11 +165,12 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
   const [error, setError] = useState<string | null>(null)
   const [chartData, setChartData] = useState<any[]>([])
   const [activeTab, setActiveTab] = useState("cefi")
-  const [selectedAsset, setSelectedAsset] = useState<{ id: string; name: string; currentValue: number } | null>(null)
+  const [selectedAsset, setSelectedAsset] = useState<Investment | null>(null)
   const [assetsLoaded, setAssetsLoaded] = useState(false)
   const [assetsCollapsed, setAssetsCollapsed] = useState(false)
   const [themePreset, setThemePreset] = useState<"default" | "emerald" | "contrast">("default")
-  const [drawingMode, setDrawingMode] = useState<"none" | "trend" | "fib">("none")
+  const [drawingMode, setDrawingMode] = useState<"none" | "trend" | "fib" | "horizontal" | "rectangle">("none")
+  const [liveInvestments, setLiveInvestments] = useState<{ cefi: Investment[]; defi: Investment[] } | null>(null)
   const [newsItems, setNewsItems] = useState<ReadonlyArray<{ title: string; source: string; time: string }>>([])
   const [econEvents, setEconEvents] = useState<ReadonlyArray<{ title: string; time: string; impact: "low" | "med" | "high" }>>([])
   const [sentimentItems, setSentimentItems] = useState<ReadonlyArray<{ label: string; score: number }>>([])
@@ -168,16 +181,73 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
   }, [selectedTimeframe, selectedAsset])
 
   useEffect(() => {
-    const loadAssets = () => setAssetsLoaded(true)
-    if (typeof window !== "undefined") {
-      if ("requestIdleCallback" in window) {
-        ;(window as any).requestIdleCallback(loadAssets)
-      } else {
-        setTimeout(loadAssets, 150)
-      }
-    } else {
-      loadAssets()
+    if (selectedAsset || !liveInvestments) return
+    const first = liveInvestments.cefi[0] ?? liveInvestments.defi[0] ?? null
+    if (first) {
+      setSelectedAsset(first)
     }
+  }, [liveInvestments, selectedAsset])
+
+  useEffect(() => {
+    const fetchFromCoingecko = async (symbol: string) => {
+      const assetId = coingeckoMap[symbol]
+      if (!assetId) return null
+      try {
+        const res = await fetch(
+          `https://api.coingecko.com/api/v3/simple/price?ids=${assetId}&vs_currencies=usd&include_24hr_change=true`,
+        )
+        if (!res.ok) throw new Error("coingecko fetch failed")
+        const data = (await res.json()) as Record<string, { usd: number; usd_24h_change?: number }>
+        const entry = data[assetId]
+        if (!entry || typeof entry.usd !== "number") return null
+        return {
+          symbol,
+          price: entry.usd,
+          change: entry.usd * ((entry.usd_24h_change ?? 0) / 100),
+          changePercent: entry.usd_24h_change ?? 0,
+        }
+      } catch (err) {
+        return null
+      }
+    }
+
+    const fetchMarket = async (symbol: string) => {
+      return fetchFromCoingecko(symbol)
+    }
+
+    const loadAssets = async () => {
+      try {
+        const all = [...mockInvestments.cefi, ...mockInvestments.defi]
+        const marketMap = new Map<string, Awaited<ReturnType<typeof fetchMarket>>>()
+        await Promise.all(
+          Array.from(new Set(all.map((inv) => inv.symbol))).map(async (symbol) => {
+            marketMap.set(symbol, await fetchMarket(symbol))
+          }),
+        )
+
+        const compute = (list: Investment[]) =>
+          list.map((inv) => {
+            const market = marketMap.get(inv.symbol)
+            const derivedPrice = inv.quantity > 0 ? inv.currentValue / inv.quantity : null
+            const price = market?.price ?? derivedPrice ?? 100
+            const currentValue = price * inv.quantity
+            const pnlPercent = market?.changePercent ?? inv.pnlPercent
+            const pnl = currentValue * (pnlPercent / 100)
+            return { ...inv, currentValue, pnl, pnlPercent }
+          })
+
+        setLiveInvestments({
+          cefi: compute(mockInvestments.cefi),
+          defi: compute(mockInvestments.defi),
+        })
+      } catch (err) {
+        setLiveInvestments(null)
+      } finally {
+        setAssetsLoaded(true)
+      }
+    }
+
+    void loadAssets()
   }, [])
 
   const loadChartData = async () => {
@@ -185,19 +255,113 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
     setError(null)
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      const data = generateMockData()
-        .map((d) =>
-          selectedAsset
-            ? {
-                ...d,
-                close: d.close * (1 + (selectedAsset.currentValue % 10) / 200),
-              }
-            : d,
-        )
-      setChartData(data)
+      const symbol = selectedAsset?.symbol ?? "BTC"
+      const assetId = coingeckoMap[symbol] ?? "bitcoin"
+      const res = await fetch(
+        `https://api.coingecko.com/api/v3/coins/${assetId}/market_chart?vs_currency=usd&days=1&interval=hourly`,
+      )
+
+      if (res.ok) {
+        const data = (await res.json()) as { prices?: [number, number][]; total_volumes?: [number, number][] }
+        if (data.prices?.length) {
+          const chart = data.prices.map(([timestamp, price], idx) => {
+            const volume = data.total_volumes?.[idx]?.[1] ?? 0
+            return {
+              time: new Date(timestamp).toISOString(),
+              open: price,
+              high: price,
+              low: price,
+              close: price,
+              volume,
+              sma20: price,
+              sma50: price,
+              ema12: price,
+              ema26: price,
+              macd: 0,
+              signal: 0,
+              rsi: 50,
+              upperBB: price,
+              lowerBB: price,
+              vwap: price,
+              stochK: 0,
+              stochD: 0,
+            }
+          })
+          setChartData(chart)
+          return
+        }
+      }
+
+      // fallback: simple price fetch then flat chart
+      const simpleRes = await fetch(
+        `https://api.coingecko.com/api/v3/simple/price?ids=${assetId}&vs_currencies=usd&include_24hr_change=true`,
+      )
+      if (simpleRes.ok) {
+        const simple = (await simpleRes.json()) as Record<string, { usd: number }>
+        const price = simple[assetId]?.usd
+        if (typeof price === "number") {
+          const now = Date.now()
+          const flatChart = Array.from({ length: 24 }).map((_, idx) => {
+            const time = new Date(now - (23 - idx) * 30 * 60 * 1000).toISOString()
+            return {
+              time,
+              open: price,
+              high: price,
+              low: price,
+              close: price,
+              volume: 0,
+              sma20: price,
+              sma50: price,
+              ema12: price,
+              ema26: price,
+              macd: 0,
+              signal: 0,
+              rsi: 50,
+              upperBB: price,
+              lowerBB: price,
+              vwap: price,
+              stochK: 0,
+              stochD: 0,
+            }
+          })
+          setChartData(flatChart)
+          return
+        }
+      }
+
+      setError("Failed to load market data")
     } catch (err) {
-      setError("Failed to load chart data")
+      console.error(err)
+      setError(err instanceof Error ? err.message : "Failed to load market data")
+      // fallback to flat chart using selected asset price or default
+      const fallbackPrice = selectedAsset?.quantity && selectedAsset.currentValue
+        ? selectedAsset.currentValue / selectedAsset.quantity
+        : 100
+      const now = Date.now()
+      const flatChart = Array.from({ length: 24 }).map((_, idx) => {
+        const time = new Date(now - (23 - idx) * 30 * 60 * 1000).toISOString()
+        return {
+          time,
+          open: fallbackPrice,
+          high: fallbackPrice,
+          low: fallbackPrice,
+          close: fallbackPrice,
+          volume: 0,
+          sma20: fallbackPrice,
+          sma50: fallbackPrice,
+          ema12: fallbackPrice,
+          ema26: fallbackPrice,
+          macd: 0,
+          signal: 0,
+          rsi: 50,
+          upperBB: fallbackPrice,
+          lowerBB: fallbackPrice,
+          vwap: fallbackPrice,
+          stochK: 0,
+          stochD: 0,
+        }
+      })
+      setChartData(flatChart)
     } finally {
       setIsLoading(false)
     }
@@ -219,20 +383,18 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
 
   const formatPercent = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`
 
-  const totalPortfolioValue = useMemo(
-    () => [...mockInvestments.cefi, ...mockInvestments.defi].reduce((sum, inv) => sum + inv.currentValue, 0),
-    [],
-  )
+  const totalPortfolioValue = useMemo(() => {
+    const data = liveInvestments ?? mockInvestments
+    const computed = [...data.cefi, ...data.defi].reduce((sum, inv) => sum + inv.currentValue, 0)
+    return 0 // Display as $0 per requirements, ignore computed total
+  }, [liveInvestments])
 
-  const totalPnL = useMemo(
-    () => [...mockInvestments.cefi, ...mockInvestments.defi].reduce((sum, inv) => sum + inv.pnl, 0),
-    [],
-  )
+  const totalPnL = useMemo(() => {
+    const data = liveInvestments ?? mockInvestments
+    return [...data.cefi, ...data.defi].reduce((sum, inv) => sum + inv.pnl, 0)
+  }, [liveInvestments])
 
-  const totalPnLPercent = useMemo(() => {
-    const totalCost = totalPortfolioValue - totalPnL
-    return totalCost > 0 ? (totalPnL / totalCost) * 100 : 0
-  }, [totalPortfolioValue, totalPnL])
+  const totalPnLPercent = 0
 
   const chartPalette = useMemo(
     () => {
@@ -335,24 +497,16 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
     })
   }, [chartData])
 
-  const combinedAssets = useMemo(
-    () =>
-      [...mockInvestments.cefi, ...mockInvestments.defi].map((inv) => ({
-        id: inv.id,
-        name: inv.name,
-        currentValue: inv.currentValue,
-        symbol: inv.symbol,
-        allocation: inv.allocation ?? 0,
-        pnlPercent: inv.pnlPercent ?? 0,
-        chain: mockInvestments.cefi.includes(inv as any) ? "cefi" : "defi",
-      })),
-    [],
-  )
+  const displayedAssets = useMemo(() => liveInvestments ?? mockInvestments, [liveInvestments])
+
+  const combinedAssets: Investment[] = useMemo(() => {
+    return [...displayedAssets.cefi, ...displayedAssets.defi]
+  }, [displayedAssets])
 
   const handleAssetSelect = (assetId: string) => {
     const asset = combinedAssets.find((a) => a.id === assetId)
     if (!asset) return
-    setSelectedAsset({ id: asset.id, name: asset.name, currentValue: asset.currentValue })
+    setSelectedAsset(asset)
   }
 
   const handleAssetDrop: React.DragEventHandler<HTMLDivElement> = (event) => {
@@ -400,10 +554,37 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
               <Upload className="mr-2 h-4 w-4" />
               Upload Script
             </Button>
-            <Button variant="outline" size="sm" className="min-w-[140px]">
-              <Settings className="mr-2 h-4 w-4" />
-              Indicators
-            </Button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" className="min-w-[140px]">
+                  <Settings className="mr-2 h-4 w-4" />
+                  Indicators
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-72 space-y-3">
+                <p className="text-sm font-semibold text-muted-foreground">Overlay & indicator toggles</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    { key: "sma20", label: "SMA 20" },
+                    { key: "sma50", label: "SMA 50" },
+                    { key: "rsi", label: "RSI" },
+                    { key: "macd", label: "MACD" },
+                    { key: "bb", label: "Bollinger" },
+                    { key: "vwap", label: "VWAP" },
+                    { key: "stoch", label: "Stochastic" },
+                  ] as const).map(({ key, label }) => (
+                    <Button
+                      key={key}
+                      variant={selectedIndicators.includes(key) ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => toggleIndicator(key)}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
             <ThemeSelect value={themePreset} onValueChange={(v) => setThemePreset(v as typeof themePreset)}>
               <ThemeSelectTrigger className="w-32">
                 <ThemeSelectValue placeholder="Theme" />
@@ -429,7 +610,7 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                     <div>
                       <CardTitle className="flex items-center gap-2">
                         <BarChart3 className="h-5 w-5" />
-                        BTC/USD Advanced Chart
+                        {(selectedAsset?.name || "BTC/USD") + " Advanced Chart"}
                       </CardTitle>
                       <CardDescription>Real-time price data with technical indicators</CardDescription>
                     </div>
@@ -461,75 +642,114 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {selectedAsset && (
-                        <div className="flex items-center justify-between rounded-lg border border-border/50 bg-background/70 px-3 py-2 text-sm">
-                          <span className="font-medium">{selectedAsset.name}</span>
-                          <span className="text-muted-foreground">Linked to chart</span>
-                        </div>
-                      )}
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/40 bg-background/60 p-3">
                         <Button
-                          size="sm"
+                          size="icon"
                           variant={drawingMode === "trend" ? "default" : "outline"}
                           onClick={() => setDrawingMode((m) => (m === "trend" ? "none" : "trend"))}
+                          aria-label="Trend line"
                         >
-                          <PenTool className="mr-2 h-4 w-4" />
-                          Trend line
+                          <PenTool className="h-4 w-4" />
                         </Button>
                         <Button
-                          size="sm"
+                          size="icon"
                           variant={drawingMode === "fib" ? "default" : "outline"}
                           onClick={() => setDrawingMode((m) => (m === "fib" ? "none" : "fib"))}
+                          aria-label="Fibonacci"
                         >
-                          <TrendingUp className="mr-2 h-4 w-4" />
-                          Fibonacci
+                          <TrendingUp className="h-4 w-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setDrawingMode("none")}>Clear overlays</Button>
+                        <Button
+                          size="icon"
+                          variant={drawingMode === "horizontal" ? "default" : "outline"}
+                          onClick={() => setDrawingMode((m) => (m === "horizontal" ? "none" : "horizontal"))}
+                          aria-label="Horizontal line"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant={drawingMode === "rectangle" ? "default" : "outline"}
+                          onClick={() => setDrawingMode((m) => (m === "rectangle" ? "none" : "rectangle"))}
+                          aria-label="Rectangle"
+                        >
+                          <Square className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          onClick={() => setDrawingMode("none")}
+                          aria-label="Reset overlays"
+                        >
+                          <Eraser className="h-4 w-4" />
+                        </Button>
+                        <div className="h-4 w-px bg-border/50" aria-hidden />
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          aria-label="Crosshair"
+                          onClick={() => setDrawingMode((m) => (m === "none" ? "none" : m))}
+                        >
+                          <Crosshair className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Clear overlays"
+                          onClick={() => setDrawingMode("none")}
+                        >
+                          <RefreshCw className="h-4 w-4" />
+                        </Button>
                       </div>
-                      <div className="h-80">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <ComposedChart data={enrichedChartData}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="time" tickFormatter={(value) => new Date(value).toLocaleTimeString()} />
-                            <YAxis domain={["dataMin - 1000", "dataMax + 1000"]} />
-                            <Tooltip
-                              labelFormatter={(value) => new Date(value).toLocaleString()}
-                              formatter={(value: any, name: string) => [
-                                typeof value === "number" ? formatCurrency(value) : value,
-                                name,
-                              ]}
-                            />
-                            <Legend />
-                            <Area
-                              type="monotone"
-                              dataKey="close"
-                              stroke={chartPalette.price}
-                              fill={`url(#colorPrice-${themePreset})`}
-                              name="Price"
-                            />
-                            {selectedIndicators.includes("bb") && (
-                              <>
-                                <Line type="monotone" dataKey="bbUpper" stroke={chartPalette.bb} strokeDasharray="4 4" dot={false} name="BB Upper" />
-                                <Line type="monotone" dataKey="bbLower" stroke={chartPalette.bb} strokeDasharray="4 4" dot={false} name="BB Lower" />
-                              </>
-                            )}
-                            {selectedIndicators.includes("sma20") && (
-                              <Line type="monotone" dataKey="sma20" stroke={chartPalette.sma20} strokeWidth={2} dot={false} name="SMA 20" />
-                            )}
-                            {selectedIndicators.includes("sma50") && (
-                              <Line type="monotone" dataKey="sma50" stroke={chartPalette.sma50} strokeWidth={2} dot={false} name="SMA 50" />
-                            )}
-                            {selectedIndicators.includes("vwap") && (
-                              <Line type="monotone" dataKey="vwap" stroke={chartPalette.vwap} strokeWidth={2} dot={false} name="VWAP" />
-                            )}
-                            <defs>
-                              <linearGradient id={`colorPrice-${themePreset}`} x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor={chartPalette.areaFrom} stopOpacity={1} />
-                                <stop offset="95%" stopColor={chartPalette.areaTo} stopOpacity={1} />
-                              </linearGradient>
-                            </defs>
-                          </ComposedChart>
-                        </ResponsiveContainer>
+
+                      <div className="relative rounded-2xl border border-border/40 bg-background/60 p-4">
+                        <div className="h-80">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <ComposedChart data={enrichedChartData}>
+                              <CartesianGrid strokeDasharray="3 3" />
+                              <XAxis dataKey="time" tickFormatter={(value) => new Date(value).toLocaleTimeString()} />
+                              <YAxis domain={["dataMin - 1000", "dataMax + 1000"]} />
+                              <Tooltip
+                                labelFormatter={(value) => new Date(value).toLocaleString()}
+                                formatter={((value: any, name?: string) => [
+                                  typeof value === "number" ? formatCurrency(value) : value,
+                                  name ?? "",
+                                ]) as any}
+                              />
+                              <Legend />
+                              <Area
+                                type="monotone"
+                                dataKey="close"
+                                stroke={chartPalette.price}
+                                fill={`url(#colorPrice-${themePreset})`}
+                                name="Price"
+                              />
+                              {selectedIndicators.includes("bb") && (
+                                <>
+                                  <Line type="monotone" dataKey="bbUpper" stroke={chartPalette.bb} strokeDasharray="4 4" dot={false} name="BB Upper" />
+                                  <Line type="monotone" dataKey="bbLower" stroke={chartPalette.bb} strokeDasharray="4 4" dot={false} name="BB Lower" />
+                                </>
+                              )}
+                              {selectedIndicators.includes("sma20") && (
+                                <Line type="monotone" dataKey="sma20" stroke={chartPalette.sma20} strokeWidth={2} dot={false} name="SMA 20" />
+                              )}
+                              {selectedIndicators.includes("sma50") && (
+                                <Line type="monotone" dataKey="sma50" stroke={chartPalette.sma50} strokeWidth={2} dot={false} name="SMA 50" />
+                              )}
+                              {selectedIndicators.includes("vwap") && (
+                                <Line type="monotone" dataKey="vwap" stroke={chartPalette.vwap} strokeWidth={2} dot={false} name="VWAP" />
+                              )}
+                              <defs>
+                                <linearGradient id={`colorPrice-${themePreset}`} x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="5%" stopColor={chartPalette.areaFrom} stopOpacity={1} />
+                                  <stop offset="95%" stopColor={chartPalette.areaTo} stopOpacity={1} />
+                                </linearGradient>
+                              </defs>
+                            </ComposedChart>
+                          </ResponsiveContainer>
+                        </div>
+
+                        {/* Indicator toggle buttons removed from chart area */}
                       </div>
 
                       <div className="grid gap-4 md:grid-cols-2">
@@ -568,27 +788,6 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                           </Card>
                         )}
                       </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {([
-                          { key: "sma20", label: "SMA 20" },
-                          { key: "sma50", label: "SMA 50" },
-                          { key: "rsi", label: "RSI" },
-                          { key: "macd", label: "MACD" },
-                          { key: "bb", label: "Bollinger" },
-                          { key: "vwap", label: "VWAP" },
-                          { key: "stoch", label: "Stochastic" },
-                        ] as const).map(({ key, label }) => (
-                          <Button
-                            key={key}
-                            variant={selectedIndicators.includes(key) ? "default" : "outline"}
-                            size="sm"
-                            onClick={() => toggleIndicator(key)}
-                          >
-                            {label}
-                          </Button>
-                        ))}
-                      </div>
                     </div>
                   )}
                 </CardContent>
@@ -605,23 +804,16 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Portfolio</p>
                   <p className="text-2xl font-bold">{formatCurrency(totalPortfolioValue)}</p>
                   <p className="text-sm text-green-600">
-                    {formatCurrency(totalPnL)} ({totalPnLPercent.toFixed(2)}%)
+                    {formatCurrency(totalPnL)}
                   </p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setIsPanelCollapsed((prev) => !prev)}
-                  aria-label={isPanelCollapsed ? "Expand" : "Collapse"}
-                >
-                  {isPanelCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-                </Button>
+                {/* Expand/Collapse controls removed */}
               </div>
 
               {!isPanelCollapsed && (
                 <div className="flex-1 overflow-hidden">
                   <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full">
-                    <div className="flex items-center justify-between gap-2 pb-2">
+                    <div className="flex items-center justify-center gap-2 pb-2 mt-[10px]">
                       <TabsList className="grid h-auto grid-cols-2 rounded-xl border border-border/50 bg-background/70 px-1 py-1">
                         <TabsTrigger
                           value="cefi"
@@ -636,15 +828,13 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                           DeFi
                         </TabsTrigger>
                       </TabsList>
-                      <Button variant="ghost" size="icon" onClick={() => setAssetsCollapsed((prev) => !prev)} aria-label="Toggle assets list">
-                        {assetsCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-                      </Button>
+                      {/* Assets collapse toggle removed */}
                     </div>
                     <TabsContent value="cefi" className="h-full">
                       {assetsLoaded ? (
                         <ScrollArea className={`px-4 transition-[max-height] duration-200 ${assetsCollapsed ? "max-h-20" : "h-[calc(100%-2rem)]"}`}>
-                          <div className="space-y-3 py-4">
-                            {mockInvestments.cefi.map((investment) => (
+                          <div className="space-y-3 pt-3 pb-4">
+                            {displayedAssets.cefi.map((investment) => (
                               <Card
                                 key={investment.id}
                                 className="border border-border/50 bg-background/70 cursor-pointer"
@@ -676,8 +866,8 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                     <TabsContent value="defi" className="h-full">
                       {assetsLoaded ? (
                         <ScrollArea className={`px-4 transition-[max-height] duration-200 ${assetsCollapsed ? "max-h-20" : "h-[calc(100%-2rem)]"}`}>
-                          <div className="space-y-3 py-4">
-                            {mockInvestments.defi.map((investment) => (
+                          <div className="space-y-3 pt-3 pb-4">
+                            {displayedAssets.defi.map((investment) => (
                               <Card
                                 key={investment.id}
                                 className="border border-border/50 bg-background/70 cursor-pointer"

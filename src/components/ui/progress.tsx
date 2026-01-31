@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Card } from "@/components/ui/card"
 import * as ProgressPrimitive from "@radix-ui/react-progress"
 
 import { cn } from "@/lib/utils"

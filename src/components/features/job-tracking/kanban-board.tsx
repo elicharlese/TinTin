@@ -33,6 +33,10 @@ interface KanbanBoardProps {
   addJob: (job: Omit<Job, 'id' | 'createdAt' | 'updatedAt'>) => string
   updateJob: (id: string, job: Partial<Omit<Job, 'id' | 'createdAt' | 'updatedAt'>>) => boolean
   deleteJob: (id: string) => boolean
+  searchQuery?: string
+  onSearchChange?: (value: string) => void
+  hideControls?: boolean
+  registerAddJobTrigger?: (fn: () => void) => void
 }
 
 const columns: JobColumn[] = [
@@ -74,11 +78,11 @@ function SortableJobCard({ job, onEdit, onDelete }: { job: Job; onEdit: (job: Jo
   )
 }
 
-export function KanbanBoard({ jobs, addJob, updateJob, deleteJob }: KanbanBoardProps) {
+export function KanbanBoard({ jobs, addJob, updateJob, deleteJob, searchQuery, onSearchChange, hideControls = false, registerAddJobTrigger }: KanbanBoardProps) {
   const [activeJob, setActiveJob] = useState<Job | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingJob, setEditingJob] = useState<Job | null>(null)
-  const [searchQuery, setSearchQuery] = useState("")
+  const [internalSearchQuery, setInternalSearchQuery] = useState("")
   const [deleteJobId, setDeleteJobId] = useState<string | null>(null)
 
   const sensors = useSensors(
@@ -90,6 +94,9 @@ export function KanbanBoard({ jobs, addJob, updateJob, deleteJob }: KanbanBoardP
   )
 
   // Group jobs by status
+  const effectiveSearchQuery = searchQuery ?? internalSearchQuery
+  const handleSearchChange = onSearchChange ?? setInternalSearchQuery
+
   const groupedJobs = columns.map(column => ({
     ...column,
     jobs: jobs.filter(job => job.status === column.id)
@@ -99,10 +106,10 @@ export function KanbanBoard({ jobs, addJob, updateJob, deleteJob }: KanbanBoardP
   const filteredJobs = groupedJobs.map(column => ({
     ...column,
     jobs: column.jobs.filter(job =>
-      job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.status.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.priority.toLowerCase().includes(searchQuery.toLowerCase())
+      job.title.toLowerCase().includes(effectiveSearchQuery.toLowerCase()) ||
+      job.company.toLowerCase().includes(effectiveSearchQuery.toLowerCase()) ||
+      job.status.toLowerCase().includes(effectiveSearchQuery.toLowerCase()) ||
+      job.priority.toLowerCase().includes(effectiveSearchQuery.toLowerCase())
     )
   }))
 
@@ -156,6 +163,10 @@ export function KanbanBoard({ jobs, addJob, updateJob, deleteJob }: KanbanBoardP
     setIsModalOpen(true)
   }
 
+  if (registerAddJobTrigger) {
+    registerAddJobTrigger(handleAddJob)
+  }
+
   const handleEditJob = (job: Job) => {
     setEditingJob(job)
     setIsModalOpen(true)
@@ -184,24 +195,25 @@ export function KanbanBoard({ jobs, addJob, updateJob, deleteJob }: KanbanBoardP
 
   return (
     <div className="space-y-4">
-      {/* Search and Add Button */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/40 bg-muted/20 p-3 shadow-sm md:flex-row md:items-center">
-        <div className="relative flex-1 w-full">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search jobs by title, company, status, or priority..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
-          />
+      {!hideControls && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-border/40 bg-muted/20 p-3 shadow-sm md:flex-row md:items-center">
+          <div className="relative flex-1 w-full">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search jobs by title, company, status, or priority..."
+              value={effectiveSearchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <div className="flex justify-end md:justify-start">
+            <Button onClick={handleAddJob} size="sm" className="w-full md:w-auto">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Job
+            </Button>
+          </div>
         </div>
-        <div className="flex justify-end md:justify-start">
-          <Button onClick={handleAddJob} size="sm" className="w-full md:w-auto">
-            <Plus className="h-4 w-4 mr-2" />
-            Add Job
-          </Button>
-        </div>
-      </div>
+      )}
 
       {/* Kanban Board */}
       <DndContext

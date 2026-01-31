@@ -4,6 +4,7 @@ import { create } from "zustand"
 import { persist, createJSONStorage } from "zustand/middleware"
 import { toast } from "@/components/ui/use-toast"
 import { useAuth } from "@/hooks/use-auth"
+import { isDemoMode as envDemoMode } from "@/lib/utils/env"
 
 export type CategoryType = "income" | "expense"
 export type AccountType = "checking" | "savings" | "credit" | "investment" | "cash" | "loan" | "other"
@@ -286,6 +287,7 @@ interface BudgetStore {
 
   // Budget actions
   addBudget: (budget: Omit<Budget, "id">) => Promise<string>
+  loadBudgets: (headers?: HeadersInit) => Promise<void>
   updateBudget: (id: string, budget: Partial<Omit<Budget, "id">>) => boolean
   deleteBudget: (id: string) => boolean
 
@@ -303,6 +305,8 @@ interface BudgetStore {
   resetData: () => void
   updateForecastCategoryValue: (section: "income" | "expenses", category: string, month: string, value: number) => void
   addForecastCategory: (section: "income" | "expenses", name: string) => void
+  renameMonthlyBudgetRow: (section: MonthlyBudgetSection, oldRowId: string, newRowId: string) => void
+  deleteMonthlyBudgetRow: (section: MonthlyBudgetSection, rowId: string) => void
 
   setMonthlyBudgetAllocation: (payload: {
     year: string
@@ -342,16 +346,110 @@ const defaultBudgetPeriods: BudgetPeriod[] = [
 
 // Default budgets
 const defaultBudgets: Budget[] = []
-
 // Default settings
 const defaultSettings: UserSettings = {
   currency: "USD",
   dateFormat: "MM/dd/yyyy",
-  theme: "dark",
+  timezone: "UTC",
+  language: "en",
   defaultAccount: null,
   defaultView: "transactions",
+  // Display
+  theme: "light",
+  fontSize: "medium",
+  compactMode: false,
+  sidebarCollapsed: false,
+  animationsEnabled: true,
   hideZeroTransactions: false,
   showRunningBalance: true,
+  // Accessibility
+  highContrast: false,
+  reducedMotion: false,
+  screenReaderOptimized: false,
+  keyboardNavigation: true,
+  // Notifications
+  emailNotifications: false,
+  pushNotifications: false,
+  budgetAlerts: false,
+  transactionAlerts: false,
+  alertThresholds: {
+    budgetWarning: 80,
+    budgetCritical: 95,
+    lowBalance: 100,
+  },
+  // Privacy
+  analyticsEnabled: false,
+  dataSharing: false,
+  cookieConsent: false,
+  // Security
+  sessionTimeout: 30,
+  twoFactorEnabled: false,
+  // Integrations
+  integrations: {
+    monarch: {
+      enabled: false,
+      autoSync: false,
+      syncFrequency: "manual",
+    },
+    automation: {
+      enabled: false,
+      rules: false,
+    },
+  },
+  // Budget
+  budgetSettings: {
+    defaultPeriod: "monthly",
+    autoCarryover: false,
+    showProgressBars: true,
+    alertOnOverspend: true,
+  },
+  // Transactions
+  transactionSettings: {
+    defaultCategory: null,
+    autoCategorization: false,
+    duplicateDetection: true,
+    requireNotes: false,
+    defaultTags: [],
+  },
+  // Reports
+  reportSettings: {
+    defaultDateRange: "last30days",
+    chartType: "bar",
+    showTrends: true,
+    exportFormat: "csv",
+  },
+  // Charts
+  chartSettings: {
+    defaultColors: [],
+    animations: true,
+    gridLines: true,
+    legend: true,
+    tooltips: true,
+  },
+  // Performance
+  performanceSettings: {
+    autoSave: false,
+    autoSaveInterval: 60,
+    cacheEnabled: true,
+    dataRetention: 30,
+  },
+  // Backup
+  backupSettings: {
+    autoBackup: false,
+    backupFrequency: "weekly",
+    retentionPeriod: 30,
+    cloudBackup: false,
+  },
+  // Family/Corporate
+  multiUserSettings: {
+    role: "admin",
+    permissions: {
+      canEditTransactions: true,
+      canEditBudgets: true,
+      canViewReports: true,
+      canManageUsers: true,
+    },
+  },
 }
 
 const defaultSavedTransactionViews: SavedTransactionView[] = []
@@ -373,6 +471,12 @@ const forecastMonths = [
 ]
 
 const monthlyKeys = forecastMonths.filter((month) => month !== "YTD")
+
+// Helper to clear all budget data for demo mode
+export const resetBudgetStoreForDemo = () => {
+  const store = useBudgetStore.getState()
+  store.resetData()
+}
 
 const emptyForecastRecord = (initial: ForecastValue = 0): ForecastRecord => {
   const record: ForecastRecord = { YTD: initial }
@@ -403,8 +507,19 @@ const defaultForecastData: ForecastData = {
 
 // Sample transactions
 const sampleTransactions: Transaction[] = []
-const demoTransactionDescriptions = new Set<string>()
-const demoAccountNames = new Set<string>()
+const demoTransactionDescriptions = new Set<string>([
+  "Ad Spend",
+  "Sell Mouse",
+  "App Store",
+  "Salary",
+  "Groceries",
+  "Rent",
+])
+const demoAccountNames = new Set<string>([
+  "Capital One",
+  "Chase",
+  "Wells Fargo",
+])
 const demoCategoryIds = new Set([
   "salary",
   "freelance",
@@ -425,19 +540,19 @@ const demoCategoryIds = new Set([
   "personal",
   "clothing",
 ])
-const STORAGE_VERSION = 6
+const STORAGE_VERSION = 8
 
 export const useBudgetStore = create<BudgetStore>()(
   persist(
     (set, get) => ({
-      transactions: sampleTransactions,
-      categories: defaultCategories,
-      accounts: defaultAccounts,
-      tags: defaultTags,
-      budgetPeriods: defaultBudgetPeriods,
-      budgets: defaultBudgets,
+      transactions: [],
+      categories: [],
+      accounts: [],
+      tags: [],
+      budgetPeriods: [],
+      budgets: [],
       settings: defaultSettings,
-      savedTransactionViews: defaultSavedTransactionViews,
+      savedTransactionViews: [],
       isLoading: false,
       error: null,
       forecastData: structuredClone(defaultForecastData),
@@ -472,6 +587,45 @@ export const useBudgetStore = create<BudgetStore>()(
             [month]: nextEntry,
           }
 
+          return { monthlyBudgetAllocations: next }
+        })
+      },
+
+      renameMonthlyBudgetRow: (section, oldRowId, newRowId) => {
+        if (!oldRowId || !newRowId || oldRowId === newRowId) return
+        set((state) => {
+          const next = structuredClone(state.monthlyBudgetAllocations ?? {})
+          Object.keys(next).forEach((yearKey) => {
+            const months = next[yearKey]
+            Object.keys(months ?? {}).forEach((monthKey) => {
+              const entry = months[monthKey]
+              if (!entry?.[section]?.[oldRowId]) return
+              const sectionMap = { ...(entry[section] ?? {}) }
+              const existing = Number.isFinite(sectionMap[newRowId]) ? (sectionMap[newRowId] as number) : 0
+              const moving = Number.isFinite(sectionMap[oldRowId]) ? (sectionMap[oldRowId] as number) : 0
+              sectionMap[newRowId] = existing + moving
+              delete sectionMap[oldRowId]
+              months[monthKey] = { ...entry, [section]: sectionMap }
+            })
+          })
+          return { monthlyBudgetAllocations: next }
+        })
+      },
+
+      deleteMonthlyBudgetRow: (section, rowId) => {
+        if (!rowId) return
+        set((state) => {
+          const next = structuredClone(state.monthlyBudgetAllocations ?? {})
+          Object.keys(next).forEach((yearKey) => {
+            const months = next[yearKey]
+            Object.keys(months ?? {}).forEach((monthKey) => {
+              const entry = months[monthKey]
+              const sectionMap = { ...(entry?.[section] ?? {}) }
+              if (!(rowId in sectionMap)) return
+              delete sectionMap[rowId]
+              months[monthKey] = { ...entry, [section]: sectionMap }
+            })
+          })
           return { monthlyBudgetAllocations: next }
         })
       },
@@ -1062,6 +1216,35 @@ export const useBudgetStore = create<BudgetStore>()(
       },
 
       // Budget actions
+      loadBudgets: async (headers) => {
+        try {
+          set({ isLoading: true, error: null })
+
+          const response = await fetch("/api/budgets", {
+            headers: headers ?? {},
+          })
+
+          if (!response.ok) {
+            const errorBody = await response.json().catch(() => null)
+            throw new Error(errorBody?.error?.message || `Failed to load budgets (HTTP ${response.status})`)
+          }
+
+          const result = await response.json()
+          set((state) => ({
+            budgets: Array.isArray(result.data) ? result.data : state.budgets,
+          }))
+        } catch (error) {
+          set({ error: "Failed to load budgets" })
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: error instanceof Error ? error.message : "Failed to load budgets",
+          })
+        } finally {
+          set({ isLoading: false })
+        }
+      },
+
       addBudget: async (budget) => {
         try {
           set({ isLoading: true })
@@ -1341,14 +1524,16 @@ export const useBudgetStore = create<BudgetStore>()(
       resetData: () => {
         try {
           set({
-            transactions: sampleTransactions,
-            categories: defaultCategories,
-            accounts: defaultAccounts,
-            tags: defaultTags,
-            budgetPeriods: defaultBudgetPeriods,
-            budgets: defaultBudgets,
+            transactions: [],
+            categories: [],
+            accounts: [],
+            tags: [],
+            budgetPeriods: [],
+            budgets: [],
             settings: defaultSettings,
             forecastData: structuredClone(defaultForecastData),
+            monthlyBudgetAllocations: {},
+            savedTransactionViews: [],
             error: null,
           })
 
@@ -1378,6 +1563,19 @@ export const useBudgetStore = create<BudgetStore>()(
       storage: createJSONStorage(() => localStorage),
       migrate: (persistedState: unknown, version) => {
         if (!persistedState || typeof persistedState !== "object") return persistedState
+        if (envDemoMode()) {
+          return {
+            transactions: [],
+            categories: defaultCategories,
+            accounts: defaultAccounts,
+            tags: defaultTags,
+            budgetPeriods: defaultBudgetPeriods,
+            budgets: defaultBudgets,
+            settings: defaultSettings,
+            monthlyBudgetAllocations: {},
+            savedTransactionViews: defaultSavedTransactionViews,
+          }
+        }
         const typedState = persistedState as Partial<BudgetStore>
         if (version < STORAGE_VERSION) {
           const filteredTransactions =
@@ -1410,7 +1608,7 @@ export const useBudgetStore = create<BudgetStore>()(
             transactions: filteredTransactions,
             accounts: filteredAccounts,
             categories: filteredCategories,
-            monthlyBudgetAllocations: typedState.monthlyBudgetAllocations ?? {},
+            monthlyBudgetAllocations: {},
             savedTransactionViews: typedState.savedTransactionViews ?? defaultSavedTransactionViews,
           }
         }

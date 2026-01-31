@@ -34,41 +34,7 @@ export interface CorporateAccount {
   updated_at: string
 }
 
-const createMockAccounts = (assignedUserId?: string): CorporateAccount[] => {
-  const now = new Date().toISOString()
-  return [
-    {
-      id: "mock-1",
-      account_id: "ACC-001",
-      name: "Atlas Holdings",
-      email: "ops@atlas.com",
-      status: "Active",
-      assigned_user_id: assignedUserId,
-      wallet_address: "0xATLAS",
-      phone: "+1 (555) 111-2222",
-      company: "Atlas Holdings",
-      notes: "Demo corporate account",
-      todos: [],
-      created_at: now,
-      updated_at: now,
-    },
-    {
-      id: "mock-2",
-      account_id: "ACC-002",
-      name: "Zephyr Manufacturing",
-      email: "finance@zephyr.io",
-      status: "Pending",
-      assigned_user_id: assignedUserId,
-      wallet_address: "0xZEPHYR",
-      phone: "+1 (555) 222-3333",
-      company: "Zephyr Manufacturing",
-      notes: "Awaiting KYC",
-      todos: [],
-      created_at: now,
-      updated_at: now,
-    },
-  ]
-}
+const createMockAccounts = (): CorporateAccount[] => []
 
 export function CorporateAccountsPage() {
   const { user } = useAuth()
@@ -97,7 +63,7 @@ export function CorporateAccountsPage() {
 
   const fetchAccounts = useCallback(async () => {
     if (!supabaseClient) {
-      setAccounts(createMockAccounts(user?.id))
+      setAccounts(createMockAccounts())
       setLoading(false)
       return
     }
@@ -168,26 +134,7 @@ export function CorporateAccountsPage() {
 
   const handleCreateAccount = async () => {
     if (!supabaseClient) {
-      const now = new Date().toISOString()
-      const mockAccount: CorporateAccount = {
-        id: crypto.randomUUID?.() ?? `mock-${Date.now()}`,
-        account_id: formData.account_id || `ACC-${Math.floor(Math.random() * 900 + 100)}`,
-        name: formData.name || "Untitled Account",
-        email: formData.email || "unknown@demo.com",
-        phone: formData.phone,
-        company: formData.company,
-        wallet_address: formData.wallet_address,
-        notes: formData.notes,
-        status: formData.status,
-        assigned_user_id: user?.id,
-        todos: [],
-        created_at: now,
-        updated_at: now,
-      }
-      setAccounts(prev => [mockAccount, ...prev])
-      setIsCreateDialogOpen(false)
-      resetForm()
-      toast({ title: "Demo mode", description: "Account added locally." })
+      toast({ title: "Unavailable", description: "Corporate accounts require the backend. Connect Supabase to add." })
       return
     }
 
@@ -222,8 +169,7 @@ export function CorporateAccountsPage() {
 
   const handleUpdateAccount = async (id: string, updates: Partial<CorporateAccount>) => {
     if (!supabaseClient) {
-      setAccounts(prev => prev.map(account => (account.id === id ? { ...account, ...updates, updated_at: new Date().toISOString() } : account)))
-      toast({ title: "Demo mode", description: "Account updated locally." })
+      toast({ title: "Unavailable", description: "Connect Supabase to update corporate accounts." })
       return
     }
 
@@ -256,9 +202,8 @@ export function CorporateAccountsPage() {
     if (!deleteAccountId) return
 
     if (!supabaseClient) {
-      setAccounts(prev => prev.filter(account => account.id !== deleteAccountId))
       setDeleteAccountId(null)
-      toast({ title: "Demo mode", description: "Account deleted locally." })
+      toast({ title: "Unavailable", description: "Connect Supabase to delete corporate accounts." })
       return
     }
 
@@ -337,7 +282,7 @@ export function CorporateAccountsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pl-[10px]">
       <div className="flex flex-col gap-4 rounded-3xl border border-border/50 bg-card/60 p-6 shadow-lg md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-primary/80">Relationship desk</p>

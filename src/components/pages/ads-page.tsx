@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect, useMemo, useCallback } from "react"
-import { isSupabaseConfigured, supabase } from "@/lib/supabase"
+import { isSupabaseConfigured, supabase, type TypedSupabaseClient } from "@/lib/supabase"
+import type { Database } from "@/lib/supabase"
 import { useAuth } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,20 +19,9 @@ import { Plus, Search, Download, Upload, Grid3X3, List, Edit, Trash2 } from "luc
 import { AdsKanbanBoard } from "@/components/kanban/ads-kanban-board"
 import { useToast } from "@/hooks/use-toast"
 
-export interface Ad {
-  id: string
-  ad_id: string
-  title: string
-  description?: string
-  campaign_name: string
-  budget: number
-  currency: string
-  status: 'Draft' | 'Pending Approval' | 'Active' | 'Paused' | 'Completed'
-  targeting_categories: string[]
-  owner_id: string
-  created_at: string
-  updated_at: string
-}
+export type Ad = Database["public"]["Tables"]["ads"]["Row"]
+type AdInsert = Database["public"]["Tables"]["ads"]["Insert"]
+type AdUpdate = Database["public"]["Tables"]["ads"]["Update"]
 
 export function AdsPage() {
   const { user } = useAuth()
@@ -42,6 +32,7 @@ export function AdsPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [editingAd, setEditingAd] = useState<Ad | null>(null)
   const [deleteAdId, setDeleteAdId] = useState<string | null>(null)
 
@@ -57,7 +48,10 @@ export function AdsPage() {
     targeting_categories: [] as string[]
   })
 
-  const supabaseClient = useMemo(() => (isSupabaseConfigured ? supabase() : null), [])
+  const supabaseClient = useMemo<TypedSupabaseClient | null>(
+    () => (isSupabaseConfigured ? supabase() : null),
+    []
+  )
 
   const generateMockAds = useCallback((): Ad[] => {
     return [
@@ -168,14 +162,17 @@ export function AdsPage() {
       toast({ title: "Unavailable", description: "Supabase is not configured", variant: "destructive" })
       return
     }
+    const client = supabaseClient as any
     try {
-      const { data, error } = await supabaseClient
+      const payload: AdInsert = {
+        ...formData,
+        budget: parseFloat(formData.budget),
+        owner_id: user?.id || "",
+      }
+
+      const { data, error } = await client
         .from('ads')
-        .insert({
-          ...formData,
-          budget: parseFloat(formData.budget),
-          owner_id: user?.id
-        })
+        .insert([payload] as AdInsert[])
         .select()
         .single()
 
@@ -200,10 +197,20 @@ export function AdsPage() {
   }
 
   const handleUpdateAd = async (id: string, updates: Partial<Ad>) => {
+    if (!supabaseClient || !isSupabaseConfigured) {
+      toast({ title: "Unavailable", description: "Supabase is not configured", variant: "destructive" })
+      return
+    }
+    const client = supabaseClient as any
     try {
-      const { data, error } = await supabase
+      const payload: AdUpdate = {
+        ...updates,
+        updated_at: new Date().toISOString(),
+      }
+
+      const { data, error } = await client
         .from('ads')
-        .update(updates)
+        .update(payload as AdUpdate)
         .eq('id', id)
         .select()
         .single()
@@ -211,6 +218,9 @@ export function AdsPage() {
       if (error) throw error
 
       setAds(prev => prev.map(ad => ad.id === id ? data : ad))
+      if (editingAd?.id === id) {
+        setEditingAd(null)
+      }
       toast({
         title: "Success",
         description: "Ad updated successfully"
@@ -269,6 +279,25 @@ export function AdsPage() {
     })
   }
 
+  useEffect(() => {
+    if (editingAd) {
+      setFormData({
+        ad_id: editingAd.ad_id ?? '',
+        title: editingAd.title ?? '',
+        description: editingAd.description ?? '',
+        campaign_name: editingAd.campaign_name ?? '',
+        budget: editingAd.budget?.toString() ?? '',
+        currency: editingAd.currency ?? 'USD',
+        status: editingAd.status ?? 'Draft',
+        targeting_categories: editingAd.targeting_categories ?? []
+      })
+      setIsEditDialogOpen(true)
+    } else {
+      resetForm()
+      setIsEditDialogOpen(false)
+    }
+  }, [editingAd])
+
   const exportToCSV = () => {
     const headers = ['Ad ID', 'Title', 'Campaign', 'Budget', 'Currency', 'Status', 'Created Date']
     const csvContent = [
@@ -298,9 +327,9 @@ export function AdsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pl-[10px] pr-[10px]">
       <div className="flex justify-between items-center">
-        <div>
+        <div className="pl-[10px]">
           <h1 className="text-3xl font-bold">Ads Management</h1>
           <p className="text-muted-foreground">Manage your advertising campaigns</p>
         </div>
@@ -443,6 +472,112 @@ export function AdsPage() {
                   </div>
                 </DialogContent>
               </Dialog>
+              <Dialog open={isEditDialogOpen} onOpenChange={(open) => { setIsEditDialogOpen(open); if (!open) setEditingAd(null) }}>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Edit Ad</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="edit_ad_id">Ad ID</Label>
+                        <Input
+                          id="edit_ad_id"
+                          value={formData.ad_id}
+                          onChange={(e) => setFormData(prev => ({ ...prev, ad_id: e.target.value }))}
+                          placeholder="AD-001"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="edit_title">Title</Label>
+                        <Input
+                          id="edit_title"
+                          value={formData.title}
+                          onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                          placeholder="Ad title"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="edit_description">Description</Label>
+                      <Textarea
+                        id="edit_description"
+                        value={formData.description}
+                        onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                        placeholder="Ad description"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="edit_campaign_name">Campaign Name</Label>
+                        <Input
+                          id="edit_campaign_name"
+                          value={formData.campaign_name}
+                          onChange={(e) => setFormData(prev => ({ ...prev, campaign_name: e.target.value }))}
+                          placeholder="Campaign name"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label htmlFor="edit_budget">Budget</Label>
+                          <Input
+                            id="edit_budget"
+                            type="number"
+                            value={formData.budget}
+                            onChange={(e) => setFormData(prev => ({ ...prev, budget: e.target.value }))}
+                            placeholder="1000"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="edit_currency">Currency</Label>
+                          <Select value={formData.currency} onValueChange={(value) => setFormData(prev => ({ ...prev, currency: value }))}>
+                            <SelectTrigger id="edit_currency">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="USD">USD</SelectItem>
+                              <SelectItem value="EUR">EUR</SelectItem>
+                              <SelectItem value="GBP">GBP</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="edit_status">Status</Label>
+                      <Select value={formData.status} onValueChange={(value) => setFormData(prev => ({ ...prev, status: value as Ad['status'] }))}>
+                        <SelectTrigger id="edit_status">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Draft">Draft</SelectItem>
+                          <SelectItem value="Pending Approval">Pending Approval</SelectItem>
+                          <SelectItem value="Active">Active</SelectItem>
+                          <SelectItem value="Paused">Paused</SelectItem>
+                          <SelectItem value="Completed">Completed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setEditingAd(null)}>
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        if (editingAd) {
+                          handleUpdateAd(editingAd.id, {
+                            ...formData,
+                            budget: parseFloat(formData.budget || '0')
+                          })
+                        }
+                      }}
+                    >
+                      Save Changes
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
         </CardContent>
@@ -454,14 +589,15 @@ export function AdsPage() {
           ads={filteredAds}
           onUpdateAd={handleUpdateAd}
           onDeleteAd={(id) => setDeleteAdId(id)}
+          onEditAd={(ad) => setEditingAd(ad)}
         />
       ) : (
-        <Card>
-          <CardHeader>
+        <Card className="border border-border/40 bg-background/90">
+          <CardHeader className="px-6 py-4">
             <CardTitle>Ads Table</CardTitle>
           </CardHeader>
-          <CardContent>
-            <Table>
+          <CardContent className="p-0">
+            <Table className="w-full">
               <TableHeader>
                 <TableRow>
                   <TableHead>Ad ID</TableHead>

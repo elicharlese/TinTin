@@ -1,26 +1,28 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getEnvVar, isEnvConfigured } from './utils/env'
 
 const supabaseUrl = getEnvVar('NEXT_PUBLIC_SUPABASE_URL', 'https://placeholder.supabase.co')
 const supabaseAnonKey = getEnvVar('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'placeholder-anon-key')
 const supabaseServiceKey = getEnvVar('SUPABASE_SERVICE_ROLE_KEY', 'placeholder-service-key')
 
+export type TypedSupabaseClient = SupabaseClient<Database, "public">
+
 // Lazy initialization to avoid URL validation during build
-let supabaseClient: ReturnType<typeof createClient> | null = null
-let supabaseAdminClient: ReturnType<typeof createClient> | null = null
+let supabaseClient: TypedSupabaseClient | null = null
+let supabaseAdminClient: TypedSupabaseClient | null = null
 
 // Client for browser/frontend
-export const supabase = () => {
+export const supabase = (): TypedSupabaseClient => {
   if (!supabaseClient) {
-    supabaseClient = createClient(supabaseUrl, supabaseAnonKey)
+    supabaseClient = createClient<Database, "public">(supabaseUrl, supabaseAnonKey)
   }
   return supabaseClient
 }
 
 // Admin client for server-side operations
-export const supabaseAdmin = () => {
+export const supabaseAdmin = (): TypedSupabaseClient => {
   if (!supabaseAdminClient) {
-    supabaseAdminClient = createClient(supabaseUrl, supabaseServiceKey, {
+    supabaseAdminClient = createClient<Database, "public">(supabaseUrl, supabaseServiceKey, {
       auth: {
         autoRefreshToken: false,
         persistSession: false,
@@ -36,21 +38,81 @@ export const isSupabaseConfigured = isEnvConfigured()
 export type Database = {
   public: {
     Tables: {
+      ads: {
+        Row: {
+          id: string
+          ad_id: string
+          title: string
+          description: string | null
+          campaign_name: string
+          budget: number
+          currency: string
+          status: 'Draft' | 'Pending Approval' | 'Active' | 'Paused' | 'Completed'
+          targeting_categories: string[]
+          owner_id: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          ad_id: string
+          title: string
+          description?: string | null
+          campaign_name: string
+          budget: number
+          currency: string
+          status: 'Draft' | 'Pending Approval' | 'Active' | 'Paused' | 'Completed'
+          targeting_categories: string[]
+          owner_id: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          ad_id?: string
+          title?: string
+          description?: string | null
+          campaign_name?: string
+          budget?: number
+          currency?: string
+          status?: 'Draft' | 'Pending Approval' | 'Active' | 'Paused' | 'Completed'
+          targeting_categories?: string[]
+          owner_id?: string
+          updated_at?: string
+        }
+      }
       users: {
         Row: {
           id: string
           email: string
+          wallet_address: string
+          name: string
+          plan: string
+          last_login: string
+          has_onboarded: boolean
+          profile_complete_percentage: number
           created_at: string
           updated_at: string
         }
         Insert: {
           id: string
           email: string
+          wallet_address?: string
+          name?: string
+          plan?: string
+          last_login?: string
+          has_onboarded?: boolean
+          profile_complete_percentage?: number
           created_at?: string
           updated_at?: string
         }
         Update: {
           email?: string
+          wallet_address?: string
+          name?: string
+          plan?: string
+          last_login?: string
+          has_onboarded?: boolean
+          profile_complete_percentage?: number
           updated_at?: string
         }
       }
@@ -346,6 +408,53 @@ export type Database = {
           is_staked?: boolean
           staking_apy?: number | null
           last_updated?: string
+          updated_at?: string
+        }
+      }
+      autopay_rules: {
+        Row: {
+          id: string
+          name: string
+          description: string | null
+          amount: number
+          account_id: string
+          category_id: string
+          frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly' | 'custom'
+          custom_days: number | null
+          next_date: string
+          end_date: string | null
+          is_active: boolean
+          user_id: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          description?: string | null
+          amount: number
+          account_id: string
+          category_id: string
+          frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly' | 'custom'
+          custom_days?: number | null
+          next_date: string
+          end_date?: string | null
+          is_active?: boolean
+          user_id: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          name?: string
+          description?: string | null
+          amount?: number
+          account_id?: string
+          category_id?: string
+          frequency?: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly' | 'custom'
+          custom_days?: number | null
+          next_date?: string
+          end_date?: string | null
+          is_active?: boolean
           updated_at?: string
         }
       }

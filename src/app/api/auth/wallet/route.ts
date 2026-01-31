@@ -97,14 +97,14 @@ export async function POST(request: NextRequest) {
     if (existingUser) {
       // Update last login and plan if eligible for TinTin access
       const updateData: any = { last_login: new Date().toISOString() }
-      if (hasTinTinAccess && existingUser.plan !== "TinTin") {
+      if (hasTinTinAccess && (existingUser as any).plan !== "TinTin") {
         updateData.plan = "TinTin"
       }
 
-      const { data: updatedUser, error: updateError } = await supabaseAdmin()
+      const { data: updatedUser, error: updateError } = await (supabaseAdmin() as any)
         .from('users')
         .update(updateData)
-        .eq('id', existingUser.id)
+        .eq('id', (existingUser as any).id)
         .select('*')
         .single()
 
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
       const userEmail = `${normalizedWalletAddress.slice(0, 8)}@tintin.app`
       const userName = `User ${normalizedWalletAddress.slice(0, 4)}...${normalizedWalletAddress.slice(-4)}`
 
-      const { data: newUser, error: createError } = await supabaseAdmin()
+      const { data: newUser, error: createError } = await (supabaseAdmin() as any)
         .from('users')
         .insert({
           id: userId,

@@ -76,7 +76,7 @@ function DroppableColumn<T extends KanbanItem>({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border border-border/40 bg-muted/20 p-4 shadow-sm",
+        "relative rounded-2xl border border-border/40 bg-muted/20 p-4",
         column.color
       )}
     >
@@ -145,16 +145,22 @@ function SortableKanbanCard<T extends KanbanItem>({
     high: 'border-red-300 text-red-700'
   }
 
+  const priorityAccent = item.priority === 'high'
+    ? 'border-l-4 border-l-red-500'
+    : item.priority === 'medium'
+      ? 'border-l-4 border-l-yellow-500'
+      : item.priority === 'low'
+        ? 'border-l-4 border-l-green-500'
+        : ''
+
   if (renderItem) {
     return (
       <div
         ref={setNodeRef}
         style={style}
-        className={`cursor-pointer transition-all duration-200 hover:shadow-md border-l-4 ${
-          isDragging ? "opacity-50 rotate-2 shadow-lg" : "opacity-100"
-        } ${
-          item.priority ? `border-l-${item.priority === 'high' ? 'red' : item.priority === 'medium' ? 'yellow' : 'green'}-500` : 'border-l-primary'
-        }`}
+        className={`cursor-pointer transition-all duration-200 ${
+          isDragging ? "opacity-50 rotate-2" : "opacity-100"
+        } ${priorityAccent}`}
         {...attributes}
         {...listeners}
       >
@@ -167,7 +173,7 @@ function SortableKanbanCard<T extends KanbanItem>({
     <Card
       ref={setNodeRef}
       style={style}
-      className={`cursor-pointer rounded-2xl border border-border/50 bg-background/90 transition-all duration-200 hover:shadow-md ${
+      className={`cursor-pointer rounded-2xl border border-border/50 bg-background/90 transition-all duration-200 ${
         isDragging ? "opacity-60 scale-[0.99]" : "opacity-100"
       }`}
       {...attributes}
@@ -390,28 +396,29 @@ export function KanbanBoard<T extends KanbanItem>({
         onDragEnd={handleDragEnd}
         collisionDetection={closestCorners}
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="flex gap-6 overflow-x-auto pb-1 pl-[10px] pr-[10px]">
           {columns.map((column) => (
-            <DroppableColumn
-              key={column.id}
-              column={column}
-              onAddItem={onAddItem}
-            >
-              <SortableContext
-                items={column.items.map(item => item.id)}
-                strategy={verticalListSortingStrategy}
+            <div key={column.id} className="w-[300px] flex-shrink-0">
+              <DroppableColumn
+                column={column}
+                onAddItem={onAddItem}
               >
-                {column.items.map((item) => (
-                  <SortableKanbanCard
-                    key={item.id}
-                    item={item}
-                    onEdit={onItemEdit}
-                    onDelete={onItemDelete}
-                    renderItem={renderItem}
-                  />
-                ))}
-              </SortableContext>
-            </DroppableColumn>
+                <SortableContext
+                  items={column.items.map(item => item.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {column.items.map((item) => (
+                    <SortableKanbanCard
+                      key={item.id}
+                      item={item}
+                      onEdit={onItemEdit}
+                      onDelete={onItemDelete}
+                      renderItem={renderItem}
+                    />
+                  ))}
+                </SortableContext>
+              </DroppableColumn>
+            </div>
           ))}
         </div>
 

@@ -2,6 +2,7 @@
 
 import type React from "react"
 
+import Image from "next/image"
 import { useState } from "react"
 import {
   Search,
@@ -35,11 +36,13 @@ const categories = [
   { id: "retirement", name: "Retirement Planning", icon: Target },
 ]
 
+const fallbackImage = "/placeholder.jpg"
+
 const featuredArticle = {
   id: 1,
   title: "The Ultimate Guide to Early Retirement: Strategies That Work",
   summary: "Discover proven methods to accelerate your path to financial independence and retire earlier than you thought possible.",
-  image: "/api/placeholder/800/400",
+  image: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80",
   author: "Sarah Johnson",
   date: "2024-01-15",
   tags: ["Advanced", "Retirement Planning"],
@@ -51,7 +54,7 @@ const articles = [
     id: 2,
     title: "Zero-Based Budgeting: A Beginner's Guide",
     excerpt: "Learn how to create a budget where every dollar has a job, ensuring your money works for you.",
-    image: "/api/placeholder/400/200",
+    image: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=800&q=80",
     author: "Mike Chen",
     date: "2024-01-10",
     tags: ["Beginner", "Budgeting"],
@@ -61,7 +64,7 @@ const articles = [
     id: 3,
     title: "Index Funds vs. ETFs: Which is Right for You?",
     excerpt: "Understanding the differences between these popular investment vehicles and how to choose.",
-    image: "/api/placeholder/400/200",
+    image: "https://images.unsplash.com/photo-1454165205744-3b78555e5572?auto=format&fit=crop&w=800&q=80",
     author: "Lisa Rodriguez",
     date: "2024-01-08",
     tags: ["Intermediate", "Investing"],
@@ -71,7 +74,7 @@ const articles = [
     id: 4,
     title: "Building an Emergency Fund: How Much Do You Really Need?",
     excerpt: "Calculate the right emergency fund size for your situation and learn strategies to build it quickly.",
-    image: "/api/placeholder/400/200",
+    image: "/placeholder.jpg",
     author: "David Kim",
     date: "2024-01-05",
     tags: ["Beginner", "Saving Strategies"],
@@ -81,7 +84,7 @@ const articles = [
     id: 5,
     title: "Debt Snowball vs. Debt Avalanche: Which Method Wins?",
     excerpt: "Compare two popular debt payoff strategies and find out which one might work best for you.",
-    image: "/api/placeholder/400/200",
+    image: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=800&q=80",
     author: "Emma Thompson",
     date: "2024-01-03",
     tags: ["Intermediate", "Debt Management"],
@@ -91,13 +94,37 @@ const articles = [
     id: 6,
     title: "Maximizing Your 401(k): Tips for Early Retirees",
     excerpt: "Advanced strategies for leveraging retirement accounts to achieve financial independence sooner.",
-    image: "/api/placeholder/400/200",
+    image: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=800&q=80",
     author: "Robert Wilson",
     date: "2024-01-01",
     tags: ["Advanced", "Retirement Planning"],
     category: "retirement",
   },
 ]
+
+type ImageWithFallbackProps = {
+  src: string
+  alt: string
+  sizes?: string
+  priority?: boolean
+  className?: string
+}
+
+function ImageWithFallback({ src, alt, sizes, priority, className }: ImageWithFallbackProps) {
+  const [hasError, setHasError] = useState(false)
+
+  return (
+    <Image
+      src={hasError ? fallbackImage : src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      className={className}
+      priority={priority}
+      onError={() => setHasError(true)}
+    />
+  )
+}
 
 const resources = [
   {
@@ -216,11 +243,15 @@ export function AdvicePage({ variant = "standalone" }: AdvicePageProps) {
           <Card className="overflow-hidden bg-gradient-to-r from-primary to-primary/70 text-primary-foreground">
             <div className="md:flex">
               <div className="md:flex-shrink-0">
-                <img
-                  className="h-48 w-full object-cover md:h-full md:w-48"
-                  src={featuredArticle.image}
-                  alt={featuredArticle.title}
-                />
+                <div className="relative h-48 w-full md:h-full md:w-48">
+                  <ImageWithFallback
+                    src={featuredArticle.image}
+                    alt={featuredArticle.title}
+                    sizes="(max-width: 768px) 100vw, 240px"
+                    className="object-cover"
+                    priority
+                  />
+                </div>
               </div>
               <div className="p-8 space-y-3">
                 <div className="flex items-center space-x-2 mb-2">
@@ -258,11 +289,14 @@ export function AdvicePage({ variant = "standalone" }: AdvicePageProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {filteredArticles.map((article) => (
                 <Card key={article.id} className="overflow-hidden hover:shadow-lg transition-shadow bg-card border-border/60">
-                  <img
-                    className="h-48 w-full object-cover"
-                    src={article.image}
-                    alt={article.title}
-                  />
+                  <div className="relative h-48 w-full">
+                    <ImageWithFallback
+                      src={article.image}
+                      alt={article.title}
+                      sizes="(max-width: 768px) 100vw, 600px"
+                      className="object-cover"
+                    />
+                  </div>
                   <CardHeader>
                     <div className="flex items-center justify-between mb-2">
                       <Badge variant="outline" className="text-xs">

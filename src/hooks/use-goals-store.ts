@@ -34,7 +34,7 @@ interface GoalsStore {
 
 const defaultGoals: Goal[] = []
 
-const STORAGE_VERSION = 2
+const STORAGE_VERSION = 4
 
 export const useGoalsStore = create<GoalsStore>()(
   persist(
@@ -153,24 +153,31 @@ export const useGoalsStore = create<GoalsStore>()(
       migrate: (persistedState: unknown, version) => {
         if (!persistedState || typeof persistedState !== "object") return persistedState
         const typedState = persistedState as Partial<GoalsStore>
-        if (version < STORAGE_VERSION) {
-          const nextGoals = Array.isArray(typedState.goals)
-            ? typedState.goals.filter(
-                (goal) =>
-                  goal &&
-                  typeof goal === "object" &&
-                  !("imageUrl" in goal && typeof (goal as Goal).imageUrl === "string" && (goal as Goal).imageUrl?.includes("/placeholder.svg")) &&
-                  !("id" in goal && typeof (goal as Goal).id === "string" && ["emergency-fund", "vacation", "investment"].includes((goal as Goal).id)),
+        const demoNames = new Set(["Car", "Airbnb", "House", "Apartment"])
+        const demoIds = new Set(["emergency-fund", "vacation", "investment"])
+
+        const stripDemo = (goals: Goal[] | undefined) =>
+          Array.isArray(goals)
+            ? goals.filter((goal) =>
+                goal &&
+                typeof goal === "object" &&
+                !demoIds.has((goal as Goal).id) &&
+                !demoNames.has((goal as Goal).name) &&
+                !("imageUrl" in goal && typeof (goal as Goal).imageUrl === "string" && (goal as Goal).imageUrl?.includes("/placeholder.svg")),
               )
             : []
 
+        if (version < STORAGE_VERSION) {
           return {
             ...typedState,
-            goals: nextGoals,
+            goals: [],
           }
         }
 
-        return typedState
+        return {
+          ...typedState,
+          goals: stripDemo(typedState.goals as Goal[] | undefined),
+        }
       },
       partialize: (state) => ({
         goals: state.goals,

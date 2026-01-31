@@ -65,99 +65,9 @@ interface LegalDoc {
 }
 
 export function PropertiesPage() {
-  const [properties, setProperties] = useState<Property[]>([
-    {
-      id: "1",
-      name: "Primary Residence",
-      address: "123 Main St, Anytown, USA",
-      type: "Single Family Home",
-      value: 450000,
-      status: "healthy",
-      pointsOfContact: [
-        {
-          name: "John Smith",
-          role: "Property Manager",
-          phone: "(555) 123-4567",
-          email: "john.smith@example.com",
-        },
-        {
-          name: "Jane Doe",
-          role: "Maintenance Contact",
-          phone: "(555) 987-6543",
-          email: "jane.doe@example.com",
-        },
-      ],
-      lastInspection: "2024-01-15",
-      nextMaintenance: "2024-06-15",
-    },
-    {
-      id: "2",
-      name: "Investment Property",
-      address: "456 Oak Ave, Somewhere, USA",
-      type: "Apartment Building",
-      value: 750000,
-      status: "needs-attention",
-      pointsOfContact: [
-        {
-          name: "Bob Johnson",
-          role: "Tenant Liaison",
-          phone: "(555) 456-7890",
-          email: "bob.johnson@example.com",
-        },
-      ],
-      lastInspection: "2023-11-20",
-      nextMaintenance: "2024-04-20",
-    },
-    {
-      id: "3",
-      name: "Vacation Home",
-      address: "789 Beach Rd, Coast City, USA",
-      type: "Condo",
-      value: 325000,
-      status: "critical",
-      pointsOfContact: [
-        {
-          name: "Alice Brown",
-          role: "Property Caretaker",
-          phone: "(555) 321-0987",
-          email: "alice.brown@example.com",
-        },
-      ],
-      lastInspection: "2023-08-10",
-      nextMaintenance: "2024-02-10",
-    },
-  ])
+  const [properties, setProperties] = useState<Property[]>([])
 
-  const [legalDocs] = useState<LegalDoc[]>([
-    {
-      id: "1",
-      title: "Deed - Primary Residence",
-      type: "Property Deed",
-      date: "2020-03-15",
-      status: "Active",
-    },
-    {
-      id: "2",
-      title: "Mortgage Agreement - Primary Residence",
-      type: "Loan Document",
-      date: "2020-03-15",
-      status: "Active",
-    },
-    {
-      id: "3",
-      title: "Insurance Policy - Primary Residence",
-      type: "Insurance",
-      date: "2024-01-01",
-      status: "Active",
-    },
-    {
-      id: "4",
-      title: "Tax Assessment - Investment Property",
-      type: "Tax Document",
-      date: "2023-12-31",
-      status: "Filed",
-    },
-  ])
+  const [legalDocs] = useState<LegalDoc[]>([])
 
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [condensedView, setCondensedView] = useState(false)
@@ -337,7 +247,7 @@ export function PropertiesPage() {
                   </div>
                   <CardDescription>{column.description}</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="pb-6">
                   <ScrollArea className="h-96 scrollarea-hide-scrollbar" hideScrollbar>
                     <div className="space-y-3">
                       {column.items.map((property) => (

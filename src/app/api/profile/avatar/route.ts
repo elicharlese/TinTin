@@ -3,7 +3,7 @@ import { getUserFromRequest } from "@/lib/auth-utils"
 import { ApiError } from "@/lib/api-utils"
 import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase"
 
-const MAX_FILE_SIZE = 2 * 1024 * 1024
+const MAX_FILE_SIZE = 5 * 1024 * 1024
 const FALLBACK_AVATARS = new Map<string, string>()
 const STORAGE_BUCKET = process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET ?? "avatars"
 
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 })
     }
 
-    const formData = await request.formData()
+    const formData = (await request.formData()) as unknown as globalThis.FormData
     const file = formData.get("avatar")
 
     if (!(file instanceof File)) {
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Only image uploads are supported" }, { status: 400 })
     }
     if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ success: false, error: "Image must be under 2MB" }, { status: 400 })
+      return NextResponse.json({ success: false, error: "Image must be under 5MB" }, { status: 400 })
     }
 
     const arrayBuffer = await file.arrayBuffer()
@@ -50,8 +50,8 @@ export async function POST(request: NextRequest) {
       const avatarUrl = publicUrlData.publicUrl
 
       const { error: updateError } = await client
-        .from("users")
-        .update({ avatar_url: avatarUrl })
+        .from("users" as never)
+        .update({ avatar_url: avatarUrl } as never)
         .eq("id", user.id)
 
       if (updateError) {

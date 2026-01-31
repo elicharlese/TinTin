@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -16,8 +16,18 @@ import {
   PieChart,
   BarChart3,
   Eye,
-  AlertCircle
+  AlertCircle,
+  Link as LinkIcon,
+  ShieldCheck,
+  Loader2
 } from 'lucide-react';
+
+const BROKER_OPTIONS = [
+  { value: 'SURF', label: 'Surf (Broker API)' },
+  { value: 'SWELL', label: 'Swell (Broker API)' },
+  { value: 'SEAS', label: 'Seas (Broker API)' },
+  { value: 'STORAGE', label: 'Storage / Data' },
+];
 
 interface MonarchAccount {
   id: string;
@@ -62,6 +72,11 @@ export default function MonarchDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [isConnected, setIsConnected] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isTesting, setIsTesting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string>('');
+  const [brokerType, setBrokerType] = useState<string>('SURF');
+  const [credentialsJson, setCredentialsJson] = useState<string>('');
 
   useEffect(() => {
     loadMonarchData();
@@ -69,12 +84,27 @@ export default function MonarchDashboard() {
 
   const loadMonarchData = async () => {
     setIsLoading(true);
+    setConnectError(null);
     try {
-      // TODO: Implement actual Monarch API integration
-      setIsConnected(false);
+      const res = await fetch('/api/integrations/monarch/accounts');
+      if (!res.ok) {
+        setIsConnected(false);
+        const body = await res.json();
+        setConnectError(body?.error || 'Unable to connect to Monarch');
+        return;
+      }
+
+      const body = await res.json();
+      setAccounts(body.data || []);
+      // Placeholder portfolio/positions until API is wired fully
+      setPortfolio(null);
+      setPositions([]);
+      setIsConnected(true);
+      setStatusMessage('Connected to Monarch');
     } catch (error) {
       console.error('Failed to load Monarch data:', error);
       setIsConnected(false);
+      setConnectError('Failed to load Monarch data');
     } finally {
       setIsLoading(false);
     }
@@ -82,16 +112,83 @@ export default function MonarchDashboard() {
 
   const syncAccounts = async () => {
     setIsSyncing(true);
+    setStatusMessage('Syncing accounts...');
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      const res = await fetch('/api/integrations/monarch/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sync' })
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        throw new Error(body?.error || 'Sync failed');
+      }
+      setStatusMessage(body?.message || 'Accounts synced');
       await loadMonarchData();
     } catch (error) {
       console.error('Failed to sync accounts:', error);
+      setStatusMessage('Sync failed');
     } finally {
       setIsSyncing(false);
     }
   };
+
+  const testConnection = async () => {
+    setIsTesting(true);
+    setStatusMessage('Testing connection...');
+    try {
+      const res = await fetch('/api/integrations/monarch/accounts');
+      if (!res.ok) {
+        const body = await res.json();
+        setStatusMessage(body?.error || 'Connection failed');
+        setIsConnected(false);
+        return;
+      }
+      setStatusMessage('Connection successful');
+      setIsConnected(true);
+    } catch (error) {
+      console.error(error);
+      setStatusMessage('Connection failed');
+      setIsConnected(false);
+    } finally {
+      setIsTesting(false);
+    }
+  };
+
+  const connectBroker = async () => {
+    setStatusMessage('Connecting broker...');
+    try {
+      let creds: any = {};
+      if (credentialsJson.trim()) {
+        try {
+          creds = JSON.parse(credentialsJson);
+        } catch (err) {
+          setStatusMessage('Invalid credentials JSON');
+          return;
+        }
+      }
+
+      const res = await fetch('/api/integrations/monarch/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'connect', brokerType, credentials: creds })
+      });
+
+      const body = await res.json();
+      if (!res.ok) {
+        throw new Error(body?.error || body?.message || 'Failed to connect broker');
+      }
+
+      setStatusMessage(body?.message || 'Broker connected');
+      setCredentialsJson('');
+      await loadMonarchData();
+    } catch (error) {
+      console.error(error);
+      setStatusMessage(error instanceof Error ? error.message : 'Broker connection failed');
+    }
+  };
+
+  const brokerLabel = useMemo(() => BROKER_OPTIONS.find((b) => b.value === brokerType)?.label ?? brokerType, [brokerType]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -134,10 +231,38 @@ export default function MonarchDashboard() {
           <p className="text-muted-foreground mb-4">
             Connect your Monarch account to view portfolio data and broker connections.
           </p>
-          <Button onClick={loadMonarchData}>
-            <Settings className="h-4 w-4 mr-2" />
-            Setup Monarch Integration
-          </Button>
+          {connectError && <p className="text-sm text-red-500 mb-3">{connectError}</p>}
+          <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            <Button onClick={testConnection} disabled={isTesting}>
+              {isTesting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
+              {isTesting ? 'Testing...' : 'Test Connection'}
+            </Button>
+            <Button onClick={connectBroker} variant="outline">
+              <Settings className="h-4 w-4 mr-2" />
+              Setup Monarch Integration
+            </Button>
+          </div>
+          {statusMessage && <p className="text-xs text-muted-foreground mt-2">{statusMessage}</p>}
+          <div className="mt-4 space-y-2 text-left max-w-md mx-auto">
+            <label className="text-sm font-medium text-left block">Broker</label>
+            <select
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              value={brokerType}
+              onChange={(e) => setBrokerType(e.target.value)}
+            >
+              {BROKER_OPTIONS.map((b) => (
+                <option key={b.value} value={b.value}>{b.label}</option>
+              ))}
+            </select>
+            <label className="text-sm font-medium text-left block mt-2">Credentials (JSON)</label>
+            <textarea
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              rows={3}
+              placeholder='{"apiKey":"..."}'
+              value={credentialsJson}
+              onChange={(e) => setCredentialsJson(e.target.value)}
+            />
+          </div>
         </div>
       </Card>
     );
@@ -158,12 +283,23 @@ export default function MonarchDashboard() {
             <RefreshCw className={`h-4 w-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
             {isSyncing ? 'Syncing...' : 'Sync All'}
           </Button>
+          <Button variant="outline" onClick={testConnection} disabled={isTesting} className="gradient-border">
+            {isTesting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2" />}
+            {isTesting ? 'Testing...' : 'Test Connection'}
+          </Button>
           <Button variant="outline" className="gradient-border">
             <Settings className="h-4 w-4 mr-2" />
             Settings
           </Button>
         </div>
       </div>
+
+      {statusMessage && (
+        <div className="rounded-lg border border-border/60 bg-muted/30 px-4 py-3 text-sm flex items-center gap-2">
+          <LinkIcon className="h-4 w-4" />
+          <span>{statusMessage}</span>
+        </div>
+      )}
 
       {/* Portfolio Overview */}
       {portfolio && (

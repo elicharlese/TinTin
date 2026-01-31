@@ -386,7 +386,7 @@ export function FundingPage() {
         <TabsList className="grid w-full max-w-md grid-cols-2 gap-2">
           <TabsTrigger value="contributions" className="flex items-center gap-2 truncate">
             <Icon name="Person" size={16} />
-            <span className="truncate">Individual Contributions</span>
+            <span className="truncate">Contributions</span>
           </TabsTrigger>
           <TabsTrigger value="valuations" className="flex items-center gap-2 truncate">
             <Icon name="TrendingUp" size={16} />
@@ -398,7 +398,7 @@ export function FundingPage() {
           <Card className="shadow-none ring-1 ring-emerald-500/10 dark:ring-emerald-400/15">
             <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <CardTitle>Individual Contributions</CardTitle>
+                <CardTitle>Contributions</CardTitle>
                 <CardDescription>All funding contributions from individuals and institutions</CardDescription>
               </div>
               <Button size="sm" onClick={() => handleContributionDialog()}>

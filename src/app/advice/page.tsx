@@ -13,7 +13,7 @@ export default function AdviceRoute() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted to-background">
       <div className="container mx-auto px-4 py-8">
-        <div className="rounded-[34px] border border-border/50 bg-card/90 shadow-[0_30px_120px_-60px_rgba(0,0,0,0.8)] backdrop-blur-xl px-6 py-10 sm:px-10 lg:px-14">
+        <div className="px-0 sm:px-2 lg:px-4 rounded-3xl shadow-none">
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-foreground mb-4">
@@ -27,7 +27,7 @@ export default function AdviceRoute() {
 
         {/* Main Content */}
         <Tabs defaultValue="metrics" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-4 rounded-xl border border-border/50 bg-card/60">
             <TabsTrigger value="metrics" className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4" />
               Your Progress
@@ -78,7 +78,7 @@ export default function AdviceRoute() {
             <CardContent className="pt-6">
               <div className="text-center">
                 <div className="text-3xl font-bold text-green-600 mb-2">25x</div>
-                <div className="text-sm text-muted-foreground">Annual Expenses (FIRE Number)</div>
+                <div className="text-sm text-muted-foreground">Annual Expenses (GRASS Number)</div>
               </div>
             </CardContent>
           </Card>
