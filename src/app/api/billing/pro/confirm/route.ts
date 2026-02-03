@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
       }
 
-      const { error } = await supabaseAdmin()
+      const { error } = await (supabaseAdmin() as any)
         .from("users")
         .update({ plan: "Pro" })
         .eq("id", user.id)

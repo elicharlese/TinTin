@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Palette, Settings, Check, Sparkles } from "lucide-react"
+import { Palette, Settings, Check, Sparkles, Pencil } from "lucide-react"
 import { ThemeConfig, predefinedThemes, applyThemeToCSS, saveSelectedTheme, loadSelectedTheme, loadCustomTheme, saveCustomTheme } from "@/lib/themes"
 import { ThemeEditor } from "@/components/theme-editor"
 import { useTheme } from "next-themes"
@@ -183,9 +183,12 @@ export function ThemeSelector() {
                     <div className="text-xs text-muted-foreground">{theme.description}</div>
                   </div>
                 </div>
-                {selectedThemeName === theme.name && (
-                  <Check className="h-4 w-4 text-primary" />
-                )}
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Pencil className="h-4 w-4" aria-hidden />
+                  {selectedThemeName === theme.name && (
+                    <Check className="h-4 w-4 text-primary" />
+                  )}
+                </div>
               </DropdownMenuItem>
             ))}
           </div>

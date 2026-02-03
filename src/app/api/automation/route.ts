@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAutomationEngine } from '@/lib/automation/engine';
 import { z } from 'zod';
 
+// Ensure Node runtime so node-cron/node-schedule work (not supported in Edge runtime)
+export const runtime = 'nodejs';
+
 // Validation schemas
 const CreateBudgetRuleSchema = z.object({
   name: z.string().min(1),
@@ -89,14 +92,20 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('Automation API Error:', error);
-    
+    // Fall back to empty data instead of propagating 500/HTML to the client
     return NextResponse.json(
-      { 
-        error: 'Failed to fetch automation rules', 
+      {
+        success: true,
+        data: {
+          budgetRules: [],
+          portfolioPreferences: [],
+          investmentRules: []
+        },
+        error: 'Failed to fetch automation rules',
         message: error.message,
         timestamp: new Date().toISOString()
       },
-      { status: 500 }
+      { status: 200 }
     );
   }
 }

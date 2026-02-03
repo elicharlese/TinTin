@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
     // Update user plan in database
     if (isSupabaseConfigured) {
       const supabase = getSupabaseClient()
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('users')
         .update({
           plan: 'Family',

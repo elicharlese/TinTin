@@ -122,18 +122,6 @@ const generateMockData = () => {
   return points
 }
 
-const mockInvestments: { cefi: Investment[]; defi: Investment[] } = {
-  cefi: [
-    { id: "cefi-btc", name: "Bitcoin", symbol: "BTC", quantity: 0.25, currentValue: 12500, pnl: 0, pnlPercent: 0, allocation: 45 },
-    { id: "cefi-eth", name: "Ethereum", symbol: "ETH", quantity: 2, currentValue: 7000, pnl: 0, pnlPercent: 0, allocation: 25 },
-    { id: "cefi-sol", name: "Solana", symbol: "SOL", quantity: 15, currentValue: 4500, pnl: 0, pnlPercent: 0, allocation: 15 },
-  ],
-  defi: [
-    { id: "defi-usdc", name: "USDC Savings", symbol: "USDC", quantity: 2500, currentValue: 2500, pnl: 0, pnlPercent: 0.2, allocation: 10 },
-    { id: "defi-steth", name: "Lido stETH", symbol: "STETH", quantity: 1.2, currentValue: 2500, pnl: 0, pnlPercent: 0.8, allocation: 5 },
-  ],
-}
-
 const coingeckoMap: Record<string, string> = {
   BTC: "bitcoin",
   ETH: "ethereum",
@@ -216,32 +204,37 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
     }
 
     const loadAssets = async () => {
+      const all: Investment[] = []
+      const marketMap = new Map<string, Awaited<ReturnType<typeof fetchMarket>>>()
+
+      const compute = (list: Investment[]) =>
+        list.map((inv) => {
+          const market = marketMap.get(inv.symbol)
+          const derivedPrice = inv.quantity > 0 ? inv.currentValue / inv.quantity : null
+          const price = market?.price ?? derivedPrice ?? 100
+          const currentValue = price * inv.quantity
+          const pnlPercent = market?.changePercent ?? inv.pnlPercent
+          const pnl = currentValue * (pnlPercent / 100)
+          return { ...inv, currentValue, pnl, pnlPercent }
+        })
+
       try {
-        const all = [...mockInvestments.cefi, ...mockInvestments.defi]
-        const marketMap = new Map<string, Awaited<ReturnType<typeof fetchMarket>>>()
         await Promise.all(
           Array.from(new Set(all.map((inv) => inv.symbol))).map(async (symbol) => {
             marketMap.set(symbol, await fetchMarket(symbol))
           }),
         )
 
-        const compute = (list: Investment[]) =>
-          list.map((inv) => {
-            const market = marketMap.get(inv.symbol)
-            const derivedPrice = inv.quantity > 0 ? inv.currentValue / inv.quantity : null
-            const price = market?.price ?? derivedPrice ?? 100
-            const currentValue = price * inv.quantity
-            const pnlPercent = market?.changePercent ?? inv.pnlPercent
-            const pnl = currentValue * (pnlPercent / 100)
-            return { ...inv, currentValue, pnl, pnlPercent }
-          })
-
         setLiveInvestments({
-          cefi: compute(mockInvestments.cefi),
-          defi: compute(mockInvestments.defi),
+          cefi: compute([]),
+          defi: compute([]),
         })
       } catch (err) {
-        setLiveInvestments(null)
+        setError("Showing cached portfolio while market data is offline")
+        setLiveInvestments({
+          cefi: compute([]),
+          defi: compute([]),
+        })
       } finally {
         setAssetsLoaded(true)
       }
@@ -254,10 +247,51 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
     setIsLoading(true)
     setError(null)
 
+    const fallbackPrice = selectedAsset?.quantity && selectedAsset.currentValue
+      ? selectedAsset.currentValue / selectedAsset.quantity
+      : 100
+
+    const buildFlatChart = (price: number) => {
+      const now = Date.now()
+      return Array.from({ length: 24 }).map((_, idx) => {
+        const time = new Date(now - (23 - idx) * 30 * 60 * 1000).toISOString()
+        return {
+          time,
+          open: price,
+          high: price,
+          low: price,
+          close: price,
+          volume: 0,
+          sma20: price,
+          sma50: price,
+          ema12: price,
+          ema26: price,
+          macd: 0,
+          signal: 0,
+          rsi: 50,
+          upperBB: price,
+          lowerBB: price,
+          vwap: price,
+          stochK: 0,
+          stochD: 0,
+        }
+      })
+    }
+
+    const safeFetch = async (url: string, timeoutMs = 12000) => {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), timeoutMs)
+      try {
+        return await fetch(url, { signal: controller.signal })
+      } finally {
+        clearTimeout(timer)
+      }
+    }
+
     try {
       const symbol = selectedAsset?.symbol ?? "BTC"
       const assetId = coingeckoMap[symbol] ?? "bitcoin"
-      const res = await fetch(
+      const res = await safeFetch(
         `https://api.coingecko.com/api/v3/coins/${assetId}/market_chart?vs_currency=usd&days=1&interval=hourly`,
       )
 
@@ -290,78 +324,34 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
           setChartData(chart)
           return
         }
+      } else {
+        setError(`Market feed unavailable (status ${res.status} ${res.statusText || ""}). Showing fallback data.`)
       }
 
       // fallback: simple price fetch then flat chart
-      const simpleRes = await fetch(
+      const simpleRes = await safeFetch(
         `https://api.coingecko.com/api/v3/simple/price?ids=${assetId}&vs_currencies=usd&include_24hr_change=true`,
       )
       if (simpleRes.ok) {
         const simple = (await simpleRes.json()) as Record<string, { usd: number }>
         const price = simple[assetId]?.usd
         if (typeof price === "number") {
-          const now = Date.now()
-          const flatChart = Array.from({ length: 24 }).map((_, idx) => {
-            const time = new Date(now - (23 - idx) * 30 * 60 * 1000).toISOString()
-            return {
-              time,
-              open: price,
-              high: price,
-              low: price,
-              close: price,
-              volume: 0,
-              sma20: price,
-              sma50: price,
-              ema12: price,
-              ema26: price,
-              macd: 0,
-              signal: 0,
-              rsi: 50,
-              upperBB: price,
-              lowerBB: price,
-              vwap: price,
-              stochK: 0,
-              stochD: 0,
-            }
-          })
-          setChartData(flatChart)
+          setChartData(buildFlatChart(price))
           return
         }
+      } else {
+        setError(`Market feed unavailable (status ${simpleRes.status} ${simpleRes.statusText || ""}). Showing fallback data.`)
       }
 
-      setError("Failed to load market data")
+      setError("Failed to load market data; showing fallback")
+      setChartData(buildFlatChart(fallbackPrice))
     } catch (err) {
-      console.error(err)
-      setError(err instanceof Error ? err.message : "Failed to load market data")
-      // fallback to flat chart using selected asset price or default
-      const fallbackPrice = selectedAsset?.quantity && selectedAsset.currentValue
-        ? selectedAsset.currentValue / selectedAsset.quantity
-        : 100
-      const now = Date.now()
-      const flatChart = Array.from({ length: 24 }).map((_, idx) => {
-        const time = new Date(now - (23 - idx) * 30 * 60 * 1000).toISOString()
-        return {
-          time,
-          open: fallbackPrice,
-          high: fallbackPrice,
-          low: fallbackPrice,
-          close: fallbackPrice,
-          volume: 0,
-          sma20: fallbackPrice,
-          sma50: fallbackPrice,
-          ema12: fallbackPrice,
-          ema26: fallbackPrice,
-          macd: 0,
-          signal: 0,
-          rsi: 50,
-          upperBB: fallbackPrice,
-          lowerBB: fallbackPrice,
-          vwap: fallbackPrice,
-          stochK: 0,
-          stochD: 0,
-        }
-      })
-      setChartData(flatChart)
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("Market feed request timed out. Showing cached data.")
+      } else {
+        setError(err instanceof Error ? err.message : "Failed to load market data; showing fallback")
+      }
+      setChartData(buildFlatChart(fallbackPrice))
     } finally {
       setIsLoading(false)
     }
@@ -381,20 +371,30 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
       maximumFractionDigits: 0,
     }).format(value)
 
+  const formatCurrencyCompact = (value: number) =>
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(value)
+
   const formatPercent = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`
 
   const totalPortfolioValue = useMemo(() => {
-    const data = liveInvestments ?? mockInvestments
-    const computed = [...data.cefi, ...data.defi].reduce((sum, inv) => sum + inv.currentValue, 0)
-    return 0 // Display as $0 per requirements, ignore computed total
+    if (!liveInvestments) return 0
+    return [...liveInvestments.cefi, ...liveInvestments.defi].reduce((sum, inv) => sum + inv.currentValue, 0)
   }, [liveInvestments])
 
   const totalPnL = useMemo(() => {
-    const data = liveInvestments ?? mockInvestments
-    return [...data.cefi, ...data.defi].reduce((sum, inv) => sum + inv.pnl, 0)
+    if (!liveInvestments) return 0
+    return [...liveInvestments.cefi, ...liveInvestments.defi].reduce((sum, inv) => sum + inv.pnl, 0)
   }, [liveInvestments])
 
-  const totalPnLPercent = 0
+  const totalPnLPercent = useMemo(() => {
+    if (totalPortfolioValue === 0) return 0
+    return (totalPnL / totalPortfolioValue) * 100
+  }, [totalPnL, totalPortfolioValue])
 
   const chartPalette = useMemo(
     () => {
@@ -497,7 +497,9 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
     })
   }, [chartData])
 
-  const displayedAssets = useMemo(() => liveInvestments ?? mockInvestments, [liveInvestments])
+  const hasChart = enrichedChartData.length > 0 || chartData.length > 0
+
+  const displayedAssets = useMemo(() => liveInvestments ?? { cefi: [], defi: [] }, [liveInvestments])
 
   const combinedAssets: Investment[] = useMemo(() => {
     return [...displayedAssets.cefi, ...displayedAssets.defi]
@@ -507,6 +509,8 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
     const asset = combinedAssets.find((a) => a.id === assetId)
     if (!asset) return
     setSelectedAsset(asset)
+    // refresh chart for newly selected asset
+    void loadChartData()
   }
 
   const handleAssetDrop: React.DragEventHandler<HTMLDivElement> = (event) => {
@@ -630,7 +634,7 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={handleAssetDrop}
                 >
-                  {error ? (
+                  {!hasChart && error ? (
                     <Alert>
                       <AlertTriangle className="h-4 w-4" />
                       <AlertDescription>{error}</AlertDescription>
@@ -642,6 +646,12 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                     </div>
                   ) : (
                     <div className="space-y-4">
+                      {error && (
+                        <div className="flex items-center gap-2 rounded-md border border-border/50 bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+                          <AlertTriangle className="h-4 w-4" />
+                          Showing cached data while market feed is offline.
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/40 bg-background/60 p-3">
                         <Button
                           size="icon"
@@ -708,7 +718,7 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                             <ComposedChart data={enrichedChartData}>
                               <CartesianGrid strokeDasharray="3 3" />
                               <XAxis dataKey="time" tickFormatter={(value) => new Date(value).toLocaleTimeString()} />
-                              <YAxis domain={["dataMin - 1000", "dataMax + 1000"]} />
+                              <YAxis domain={["dataMin - 1000", "dataMax + 1000"]} tickFormatter={formatCurrencyCompact} />
                               <Tooltip
                                 labelFormatter={(value) => new Date(value).toLocaleString()}
                                 formatter={((value: any, name?: string) => [

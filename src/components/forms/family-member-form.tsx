@@ -118,9 +118,6 @@ export function FamilyMemberForm({ member, onSubmit, onCancel, isLoading }: Fami
 
   return (
     <Card className="w-full max-w-2xl">
-      <CardHeader>
-        <CardTitle>{member?.id ? "Edit Family Member" : "Add Family Member"}</CardTitle>
-      </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Profile Image */}

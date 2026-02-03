@@ -72,7 +72,7 @@ export const PUT = createApiHandler(async (req: NextRequest, { params }: RoutePa
     throw new ApiError("customDays required for custom frequency", 400, "VALIDATION_ERROR")
   }
 
-  const patch: Record<string, unknown> = {}
+  const patch: any = {}
 
   if (updateData.name !== undefined) patch.name = updateData.name
   if (updateData.description !== undefined) patch.description = updateData.description ?? null
@@ -85,9 +85,9 @@ export const PUT = createApiHandler(async (req: NextRequest, { params }: RoutePa
   if (updateData.endDate !== undefined) patch.end_date = updateData.endDate ?? null
   if (updateData.isActive !== undefined) patch.is_active = updateData.isActive
 
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await (supabaseAdmin() as any)
     .from("autopay_rules")
-    .update(patch as any)
+    .update(patch)
     .eq("id", params.id)
     .eq("user_id", user.id)
     .select("*")

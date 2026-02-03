@@ -51,6 +51,20 @@ const writeDemoAvatarCache = (value: string) => {
   }
 }
 
+const clearDemoAvatarCache = () => {
+  if (typeof window === "undefined") return
+  try {
+    localStorage.removeItem(DEMO_AVATAR_CACHE_KEY)
+  } catch {
+    // ignore
+  }
+  try {
+    sessionStorage.removeItem(DEMO_AVATAR_CACHE_KEY)
+  } catch {
+    // ignore
+  }
+}
+
 type User = {
   id: string
   name: string
@@ -94,14 +108,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const normalizeUserData = useCallback((incoming: any): User => {
     if (!incoming) return incoming
-    const demoAvatar = readDemoAvatarCache()
+    const demoAvatar = isDemoMode ? readDemoAvatarCache() : undefined
     const normalized = {
       ...(incoming as User),
       avatar: incoming?.avatar ?? incoming?.avatar_url ?? incoming?.avatarUrl ?? demoAvatar ?? undefined,
       walletAddress: incoming?.walletAddress ?? incoming?.wallet_address ?? publicKey?.toBase58(),
     }
     return normalized
-  }, [publicKey])
+  }, [isDemoMode, publicKey])
 
   const readCachedWalletAuth = useCallback(() => {
     if (typeof window === "undefined") return null
@@ -471,7 +485,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           avatar: cachedDemoAvatar ?? undefined,
         }
         setUser(demoUser)
-        localStorage.setItem(USER_CACHE_KEY, JSON.stringify(demoUser))
+        persistUserSafely(demoUser)
         const demoHeaders = {
           "x-wallet-address": "demo-wallet",
           "x-wallet-message-b64": textToBase64("TinTin Demo Mode"),
@@ -502,6 +516,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isDemoMode,
     textToBase64,
     persistWalletAuthHeaders,
+    persistUserSafely,
   ])
 
   const login = async (email: string, password: string) => {
@@ -564,6 +579,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setWalletAuthHeaders(null)
     clearCachedWalletAuth()
     localStorage.removeItem("tintin_user")
+    sessionStorage.removeItem("tintin_user")
+    clearDemoAvatarCache()
 
     // Disconnect wallet
     if (connected) {

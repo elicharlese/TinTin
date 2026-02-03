@@ -51,6 +51,9 @@ import {
   TrendingDown as TrendingDownIcon,
   TrendingUp as TrendingUpIcon,
   Visibility as VisibilityIcon,
+  DesktopWindows as DesktopWindowsIcon,
+  Smartphone as SmartphoneIcon,
+  SmartToy as SmartToyIcon,
 } from "@mui/icons-material"
 
 type IconComponent = ComponentType<{ className?: string; sx?: SxProps<Theme> }>
@@ -103,6 +106,9 @@ const ICONS = {
   TrendingDown: TrendingDownIcon,
   TrendingUp: TrendingUpIcon,
   Visibility: VisibilityIcon,
+  DesktopWindows: DesktopWindowsIcon,
+  Smartphone: SmartphoneIcon,
+  SmartToy: SmartToyIcon,
 } satisfies Record<string, IconComponent>
 
 export type IconName = keyof typeof ICONS

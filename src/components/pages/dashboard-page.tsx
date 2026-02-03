@@ -837,7 +837,7 @@ export function DashboardPage() {
 
           <div className="grid gap-4 md:grid-cols-3">
             <Card
-              className="cursor-pointer hover:shadow-md transition-shadow"
+              className="cursor-pointer transition-shadow hover:shadow-none"
               onClick={openReportsGenerator}
               role="button"
               tabIndex={0}
@@ -858,7 +858,7 @@ export function DashboardPage() {
             </Card>
 
             <Card
-              className="cursor-pointer hover:shadow-md transition-shadow"
+              className="cursor-pointer transition-shadow hover:shadow-none"
               onClick={openReportsGenerator}
               role="button"
               tabIndex={0}
@@ -879,7 +879,7 @@ export function DashboardPage() {
             </Card>
 
             <Card
-              className="cursor-pointer hover:shadow-md transition-shadow"
+              className="cursor-pointer transition-shadow hover:shadow-none"
               onClick={openReportsGenerator}
               role="button"
               tabIndex={0}

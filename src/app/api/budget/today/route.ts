@@ -88,23 +88,23 @@ export async function GET(request: NextRequest) {
     }
 
     // Calculate today's totals
-    const todayIncome = todayTransactions
-      ?.filter(t => t.type === 'income')
+    const todayIncome = (todayTransactions as any[])
+      ?.filter(t => t.amount > 0)
       .reduce((sum, t) => sum + (Number(t.amount) || 0), 0) || 0
 
-    const todayExpense = todayTransactions
-      ?.filter(t => t.type === 'expense')
+    const todayExpense = (todayTransactions as any[])
+      ?.filter(t => t.amount < 0)
       .reduce((sum, t) => sum + Math.abs(Number(t.amount) || 0), 0) || 0
 
     const todayTotal = todayIncome - todayExpense
 
     // Calculate yesterday's totals for trend
-    const yesterdayIncome = yesterdayTransactions
-      ?.filter(t => t.type === 'income')
+    const yesterdayIncome = (yesterdayTransactions as any[])
+      ?.filter(t => t.amount > 0)
       .reduce((sum, t) => sum + (Number(t.amount) || 0), 0) || 0
 
-    const yesterdayExpense = yesterdayTransactions
-      ?.filter(t => t.type === 'expense')
+    const yesterdayExpense = (yesterdayTransactions as any[])
+      ?.filter(t => t.amount < 0)
       .reduce((sum, t) => sum + Math.abs(Number(t.amount) || 0), 0) || 0
 
     // Calculate trends (percentage change from yesterday)

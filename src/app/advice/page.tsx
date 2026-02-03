@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { RetirementMetricsDashboard } from "@/components/retirement-metrics-dashboard"
@@ -10,9 +10,19 @@ import { AdvicePage } from "@/components/pages/advice-page"
 import { Target, BookOpen, TrendingUp, Calculator } from "lucide-react"
 
 export default function AdviceRoute() {
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted) {
+    return null
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted to-background">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-muted to-background">
+      <div className="container mx-auto flex-1 px-4 py-8">
         <div className="px-0 sm:px-2 lg:px-4 rounded-3xl shadow-none">
         {/* Header */}
         <div className="text-center mb-8">

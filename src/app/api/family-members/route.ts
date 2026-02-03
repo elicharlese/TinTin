@@ -3,7 +3,8 @@ import {
   CreateFamilyMemberSchema,
   UpdateFamilyMemberSchema,
   type SuccessResponse,
-  type FamilyMember
+  type FamilyMember,
+  type PaginatedResponse
 } from '@/lib/schemas'
 import { createApiHandler, validateQuery, validateBody, ApiError } from '@/lib/api-utils'
 import { getUserFromRequest } from '@/lib/auth-utils'
@@ -29,8 +30,8 @@ export const GET = createApiHandler(async (req: NextRequest) => {
 
   const query = validateQuery(FamilyMemberQuerySchema, req.nextUrl.searchParams)
 
-  const page = query.page
-  const limit = query.limit
+  const page = query.page || 1
+  const limit = query.limit || 20
 
   let supabaseQuery = supabaseAdmin()
     .from('family_members')
@@ -39,7 +40,7 @@ export const GET = createApiHandler(async (req: NextRequest) => {
       group:family_groups(*)
     `, { count: 'exact' })
     .eq('user_id', user.id)
-    .order(query.sortBy, { ascending: query.sortOrder === 'asc' })
+    .order((query.sortBy as any), { ascending: query.sortOrder === 'asc' })
     .range((page - 1) * limit, page * limit - 1)
 
   // Apply filters

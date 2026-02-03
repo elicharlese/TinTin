@@ -51,12 +51,21 @@ export function JobCard({ job, onEdit, onDelete }: JobCardProps) {
   return (
     <Card
       className={cn(
-        "relative transition-all duration-200 hover:shadow-md cursor-pointer border-l-4",
+        "group relative transition-all duration-200 hover:shadow-md cursor-pointer border-l-4",
         priorityColors[job.priority],
         isHovered && "shadow-lg"
       )}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={() => onEdit(job)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onEdit(job)
+        }
+      }}
     >
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between">
@@ -71,7 +80,7 @@ export function JobCard({ job, onEdit, onDelete }: JobCardProps) {
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="h-6 w-6 p-0 opacity-70 transition-opacity hover:opacity-100"
               onClick={(e) => {
                 e.stopPropagation()
                 onEdit(job)
@@ -82,7 +91,7 @@ export function JobCard({ job, onEdit, onDelete }: JobCardProps) {
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive"
+              className="h-6 w-6 p-0 opacity-70 transition-opacity hover:opacity-100 text-destructive hover:text-destructive"
               onClick={(e) => {
                 e.stopPropagation()
                 onDelete(job.id)

@@ -111,7 +111,7 @@ export const POST = createApiHandler(async (req: NextRequest) => {
     throw new ApiError("customDays required for custom frequency", 400, "VALIDATION_ERROR")
   }
 
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await (supabaseAdmin() as any)
     .from("autopay_rules")
     .insert({
       name: autopayData.name,

@@ -34,6 +34,7 @@ export default function Sidebar({ className }: SidebarProps) {
     analysis: true,
     corporate: true,
     settings: true,
+    app: true,
   })
 
   // Close the mobile sidebar when navigating
@@ -115,19 +116,21 @@ export default function Sidebar({ className }: SidebarProps) {
           )}
           {(isCollapsed || sectionOpen.overview) && (
             <div className="space-y-1">
-              <NavItem
-                href="/dashboard"
-                icon={<Icon name="Dashboard" size={16} />}
-                label="Dashboard"
-                isCollapsed={isCollapsed}
-                match="exact"
-              />
-              <NavItem href="/transactions" icon={<Icon name="ReceiptLong" size={16} />} label="Transactions" isCollapsed={isCollapsed} />
-              <NavItem href="/credit" icon={<Icon name="CreditScore" size={16} />} label="Credit" isCollapsed={isCollapsed} />
-              <NavItem href="/accounts" icon={<Icon name="Wallet" size={16} />} label="Accounts" isCollapsed={isCollapsed} match="exact" />
-              <NavItem href="/budget" icon={<Icon name="PieChart" size={16} />} label="Budget" isCollapsed={isCollapsed} />
+               <NavItem
+                 href="/dashboard"
+                 icon={<Icon name="Dashboard" size={16} />}
+                 label="Dashboard"
+                 isCollapsed={isCollapsed}
+                 match="exact"
+               />
+               <NavItem href="/ai" icon={<Icon name="SmartToy" size={16} />} label="AI Assistant" isCollapsed={isCollapsed} />
+               <NavItem href="/transactions" icon={<Icon name="ReceiptLong" size={16} />} label="Transactions" isCollapsed={isCollapsed} />
+               <NavItem href="/credit" icon={<Icon name="CreditScore" size={16} />} label="Credit" isCollapsed={isCollapsed} />
+               <NavItem href="/accounts" icon={<Icon name="Wallet" size={16} />} label="Accounts" isCollapsed={isCollapsed} match="exact" />
+               <NavItem href="/budget" icon={<Icon name="PieChart" size={16} />} label="Budget" isCollapsed={isCollapsed} />
               <NavItem href="/recurring" icon={<Icon name="Autorenew" size={16} />} label="Recurring" isCollapsed={isCollapsed} />
               <NavItem href="/alerts" icon={<Icon name="Notifications" size={16} />} label="Alerts" isCollapsed={isCollapsed} />
+              <NavItem href="/tags" icon={<Icon name="LocalOffer" size={16} />} label="Tags" isCollapsed={isCollapsed} />
               <NavItem href="/occupations" icon={<Icon name="Business" size={16} />} label="Occupations" isCollapsed={isCollapsed} />
             </div>
           )}
@@ -188,6 +191,34 @@ export default function Sidebar({ className }: SidebarProps) {
               <NavItem href="/goals" icon={<Icon name="Target" size={16} />} label="Goals" isCollapsed={isCollapsed} />
               <NavItem href="/advice" icon={<Icon name="MenuBook" size={16} />} label="Advice" isCollapsed={isCollapsed} />
               <NavItem href="/reports" icon={<Icon name="Description" size={16} />} label="Reports" isCollapsed={isCollapsed} />
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          {isCollapsed ? (
+            <p className="sr-only">App</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => toggleSection("app")}
+              className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none"
+              aria-expanded={isCollapsed || (sectionOpen as any).app}
+            >
+              <span>APP</span>
+              <ChevronRightIcon
+                sx={{ fontSize: 16 }}
+                className={cn(
+                  "transition-transform duration-200",
+                  (sectionOpen as any).app ? "rotate-90 text-foreground" : "text-muted-foreground",
+                )}
+              />
+            </button>
+          )}
+          {(isCollapsed || (sectionOpen as any).app) && (
+            <div className="space-y-1">
+              <NavItem href="/app/desktop" icon={<Icon name="DesktopWindows" size={16} />} label="Desktop" isCollapsed={isCollapsed} />
+              <NavItem href="/app/mobile" icon={<Icon name="Smartphone" size={16} />} label="Mobile" isCollapsed={isCollapsed} />
             </div>
           )}
         </div>
@@ -307,7 +338,7 @@ export default function Sidebar({ className }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "relative h-full bg-sidebar transition-all duration-normal ease-in-out group",
+        "relative sticky top-0 max-h-screen bg-sidebar transition-all duration-normal ease-in-out group",
         isCollapsed ? "w-16" : "w-56",
       )}
     >

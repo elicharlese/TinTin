@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { FamilyMemberForm } from "@/components/forms/family-member-form"
 import { CreateFamilyMember, UpdateFamilyMember } from "@/lib/schemas"
 
@@ -33,7 +33,10 @@ export function FamilyMemberDialog({ open, onOpenChange, member, onSubmit }: Fam
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl w-[96vw] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl w-full sm:w-[90vw] max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{member ? "Edit Family Member" : "Add Family Member"}</DialogTitle>
+        </DialogHeader>
         <FamilyMemberForm
           member={member}
           onSubmit={handleSubmit}

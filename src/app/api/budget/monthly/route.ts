@@ -102,26 +102,26 @@ export async function GET(request: NextRequest) {
       console.error("Error fetching budgets:", budgetsError)
     }
 
-    // Calculate this month's totals
-    const thisMonthIncome = thisMonthTransactions
-      ?.filter(t => t.type === 'income')
+    // Calculate this month's totals (using amount: positive for income, negative for expense)
+    const thisMonthIncome = (thisMonthTransactions as any[])
+      ?.filter(t => t.amount > 0)
       .reduce((sum, t) => sum + (Number(t.amount) || 0), 0) || 0
 
-    const thisMonthExpense = thisMonthTransactions
-      ?.filter(t => t.type === 'expense')
+    const thisMonthExpense = (thisMonthTransactions as any[])
+      ?.filter(t => t.amount < 0)
       .reduce((sum, t) => sum + Math.abs(Number(t.amount) || 0), 0) || 0
 
     // Calculate last month's totals for trend
-    const lastMonthIncome = lastMonthTransactions
-      ?.filter(t => t.type === 'income')
+    const lastMonthIncome = (lastMonthTransactions as any[])
+      ?.filter(t => t.amount > 0)
       .reduce((sum, t) => sum + (Number(t.amount) || 0), 0) || 0
 
-    const lastMonthExpense = lastMonthTransactions
-      ?.filter(t => t.type === 'expense')
+    const lastMonthExpense = (lastMonthTransactions as any[])
+      ?.filter(t => t.amount < 0)
       .reduce((sum, t) => sum + Math.abs(Number(t.amount) || 0), 0) || 0
 
     // Calculate expected margin (total budget amounts)
-    const expectedExpense = budgets?.reduce((sum, budget) => sum + (Number(budget.amount) || 0), 0) || 0
+    const expectedExpense = (budgets as any[])?.reduce((sum, budget) => sum + (Number(budget.amount) || 0), 0) || 0
     const expectedMargin = thisMonthIncome - expectedExpense
     const actualMargin = thisMonthIncome - thisMonthExpense
 

@@ -80,7 +80,7 @@ export type Database = {
           updated_at?: string
         }
       }
-      users: {
+       users: {
         Row: {
           id: string
           email: string
@@ -90,6 +90,8 @@ export type Database = {
           last_login: string
           has_onboarded: boolean
           profile_complete_percentage: number
+          subscription_status: string
+          plan_updated_at: string
           created_at: string
           updated_at: string
         }
@@ -102,10 +104,12 @@ export type Database = {
           last_login?: string
           has_onboarded?: boolean
           profile_complete_percentage?: number
+          subscription_status?: string
+          plan_updated_at?: string
           created_at?: string
           updated_at?: string
         }
-        Update: {
+         Update: {
           email?: string
           wallet_address?: string
           name?: string
@@ -113,6 +117,8 @@ export type Database = {
           last_login?: string
           has_onboarded?: boolean
           profile_complete_percentage?: number
+          subscription_status?: string
+          plan_updated_at?: string
           updated_at?: string
         }
       }
@@ -458,7 +464,62 @@ export type Database = {
           updated_at?: string
         }
       }
-    }
+      conversations: {
+         Row: {
+            id: string
+            user_id: string
+            messages: string
+            created_at: string
+            updated_at: string
+          }
+          Insert: {
+            id?: string
+            user_id: string
+            messages?: string
+            created_at?: string
+            updated_at?: string
+          }
+          Update: {
+            messages?: string
+            updated_at?: string
+          }
+        }
+        family_members: {
+          Row: {
+            id: string
+            user_id: string
+            name: string
+            date_of_birth: string | null
+            relationship: 'SPOUSE' | 'CHILD' | 'PARENT' | 'SIBLING' | 'GRANDPARENT' | 'GRANDCHILD' | 'AUNT_UNCLE' | 'NIECE_NEPHEW' | 'COUSIN' | 'IN_LAW' | 'OTHER'
+            tags: string[]
+            profile_image: string | null
+            group_id: string | null
+            created_at: string
+            updated_at: string
+          }
+          Insert: {
+            id?: string
+            user_id: string
+            name: string
+            date_of_birth?: string | null
+            relationship: 'SPOUSE' | 'CHILD' | 'PARENT' | 'SIBLING' | 'GRANDPARENT' | 'GRANDCHILD' | 'AUNT_UNCLE' | 'NIECE_NEPHEW' | 'COUSIN' | 'IN_LAW' | 'OTHER'
+            tags?: string[]
+            profile_image?: string | null
+            group_id?: string | null
+            created_at?: string
+            updated_at?: string
+          }
+          Update: {
+            name?: string
+            date_of_birth?: string | null
+            relationship?: 'SPOUSE' | 'CHILD' | 'PARENT' | 'SIBLING' | 'GRANDPARENT' | 'GRANDCHILD' | 'AUNT_UNCLE' | 'NIECE_NEPHEW' | 'COUSIN' | 'IN_LAW' | 'OTHER'
+            tags?: string[]
+            profile_image?: string | null
+            group_id?: string | null
+            updated_at?: string
+          }
+        }
+      }
     Views: {
       [_ in never]: never
     }

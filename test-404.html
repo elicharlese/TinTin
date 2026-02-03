@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 Page Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes float {
+          0%, 100% {
+            transform: translateY(0px) translateX(0px) scale(1);
+            opacity: 0.3;
+          }
+          50% {
+            transform: translateY(-20px) translateX(10px) scale(1.2);
+            opacity: 0.6;
+          }
+        }
+        .animate-spin {
+          animation: spin 15s linear infinite;
+        }
+        @keyframes spin {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-pink-500/20 min-h-screen flex items-center justify-center">
+    <main class="relative flex min-h-screen items-center justify-center px-6 py-16 overflow-hidden">
+        <!-- Animated Sphere -->
+        <div 
+            class="absolute z-10 w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full bg-gradient-to-br from-indigo-400 via-purple-400 to-pink-400 shadow-2xl animate-spin"
+            style="
+                animation-duration: 15s;
+                transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+                box-shadow: 0 0 30px 10px rgba(129, 140, 248, 0.4)
+            "
+        >
+            <!-- Inner Glow -->
+            <div 
+                class="absolute inset-0 rounded-full"
+                style="
+                    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
+                    filter: blur(5px)
+                "
+            />
+            <!-- Core -->
+            <div class="absolute inset-4 rounded-full bg-gradient-to-br from-indigo-300/80 to-pink-300/80" />
+        </div>
+
+        <!-- Content Container -->
+        <div class="relative z-20 isolate flex flex-col items-center gap-8 max-w-3xl text-center">
+            <div class="space-y-4">
+                <p class="text-6xl md:text-8xl lg:text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-indigo-400 to-pink-400 tracking-tighter">
+                    404
+                </p>
+                <h1 class="text-2xl md:text-3xl lg:text-4xl font-semibold text-gray-800">
+                    Page Not Found
+                </h1>
+                <p class="text-gray-600 text-lg max-w-md mx-auto">
+                    The page you're looking for doesn't exist or may have been moved. Let's get you back on track.
+                </p>
+            </div>
+
+            <!-- Navigation Links -->
+            <div class="flex flex-wrap items-center justify-center gap-4 mt-4">
+                <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg transition-all duration-300 hover:shadow-lg gap-2 flex items-center">
+                    <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Dashboard
+                </button>
+                <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded-lg transition-all duration-300 hover:shadow-lg gap-2 flex items-center">
+                    <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    Homepage
+                </button>
+            </div>
+        </div>
+
+        <!-- Background Particles -->
+        <div class="absolute inset-0 z-0 overflow-hidden">
+            <!-- 50 particles -->
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 10%; top: 20%; animation: float 7s infinite ease-in-out; animation-delay: 0s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 20%; top: 80%; animation: float 8s infinite ease-in-out; animation-delay: 1s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 30%; top: 40%; animation: float 9s infinite ease-in-out; animation-delay: 2s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 40%; top: 60%; animation: float 10s infinite ease-in-out; animation-delay: 3s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 50%; top: 30%; animation: float 11s infinite ease-in-out; animation-delay: 4s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 60%; top: 70%; animation: float 12s infinite ease-in-out; animation-delay: 0.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 70%; top: 50%; animation: float 13s infinite ease-in-out; animation-delay: 1.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 80%; top: 10%; animation: float 14s infinite ease-in-out; animation-delay: 2.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 90%; top: 90%; animation: float 15s infinite ease-in-out; animation-delay: 3.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 15%; top: 75%; animation: float 8s infinite ease-in-out; animation-delay: 4.5s;"></div>
+            <!-- 40 more particles -->
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 25%; top: 15%; animation: float 7.5s infinite ease-in-out; animation-delay: 0.2s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 35%; top: 85%; animation: float 8.5s infinite ease-in-out; animation-delay: 1.2s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 45%; top: 25%; animation: float 9.5s infinite ease-in-out; animation-delay: 2.2s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 55%; top: 75%; animation: float 10.5s infinite ease-in-out; animation-delay: 3.2s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 65%; top: 45%; animation: float 11.5s infinite ease-in-out; animation-delay: 4.2s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 75%; top: 85%; animation: float 12.5s infinite ease-in-out; animation-delay: 0.7s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 85%; top: 25%; animation: float 13.5s infinite ease-in-out; animation-delay: 1.7s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 95%; top: 55%; animation: float 14.5s infinite ease-in-out; animation-delay: 2.7s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 5%; top: 45%; animation: float 15.5s infinite ease-in-out; animation-delay: 3.7s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 12%; top: 35%; animation: float 8.2s infinite ease-in-out; animation-delay: 4.7s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 22%; top: 65%; animation: float 7.8s infinite ease-in-out; animation-delay: 0.3s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 32%; top: 25%; animation: float 8.8s infinite ease-in-out; animation-delay: 1.3s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 42%; top: 75%; animation: float 9.8s infinite ease-in-out; animation-delay: 2.3s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 52%; top: 15%; animation: float 10.8s infinite ease-in-out; animation-delay: 3.3s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 62%; top: 85%; animation: float 11.8s infinite ease-in-out; animation-delay: 4.3s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 72%; top: 35%; animation: float 12.8s infinite ease-in-out; animation-delay: 0.8s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 82%; top: 65%; animation: float 13.8s infinite ease-in-out; animation-delay: 1.8s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 92%; top: 15%; animation: float 14.8s infinite ease-in-out; animation-delay: 2.8s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 7%; top: 85%; animation: float 15.8s infinite ease-in-out; animation-delay: 3.8s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 17%; top: 55%; animation: float 8.3s infinite ease-in-out; animation-delay: 4.8s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 27%; top: 45%; animation: float 7.9s infinite ease-in-out; animation-delay: 0.4s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 37%; top: 95%; animation: float 8.9s infinite ease-in-out; animation-delay: 1.4s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 47%; top: 35%; animation: float 9.9s infinite ease-in-out; animation-delay: 2.4s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 57%; top: 65%; animation: float 10.9s infinite ease-in-out; animation-delay: 3.4s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 67%; top: 25%; animation: float 11.9s infinite ease-in-out; animation-delay: 4.4s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 77%; top: 75%; animation: float 12.9s infinite ease-in-out; animation-delay: 0.9s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 87%; top: 45%; animation: float 13.9s infinite ease-in-out; animation-delay: 1.9s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 97%; top: 85%; animation: float 14.9s infinite ease-in-out; animation-delay: 2.9s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 3%; top: 15%; animation: float 15.9s infinite ease-in-out; animation-delay: 3.9s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 13%; top: 95%; animation: float 8.4s infinite ease-in-out; animation-delay: 4.9s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 23%; top: 35%; animation: float 8s infinite ease-in-out; animation-delay: 0.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 33%; top: 65%; animation: float 9s infinite ease-in-out; animation-delay: 1.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 43%; top: 25%; animation: float 10s infinite ease-in-out; animation-delay: 2.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 53%; top: 55%; animation: float 11s infinite ease-in-out; animation-delay: 3.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 63%; top: 95%; animation: float 12s infinite ease-in-out; animation-delay: 4.5s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 73%; top: 15%; animation: float 13s infinite ease-in-out; animation-delay: 1s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 83%; top: 85%; animation: float 14s infinite ease-in-out; animation-delay: 2s;"></div>
+            <div class="absolute w-1 h-1 rounded-full bg-white/20" style="left: 93%; top: 35%; animation: float 15s infinite ease-in-out; animation-delay: 3s;"></div>
+        </div>
+    </main>
+    <script>
+        const sphere = document.querySelector('.animate-spin');
+        const innerGlow = sphere.querySelector('.absolute:nth-child(1)');
+
+        document.addEventListener('mousemove', (e) => {
+            const { clientX, clientY } = e;
+            const { innerWidth, innerHeight } = window;
+            
+            // Normalize mouse position to range [-1, 1]
+            const x = (clientX - innerWidth / 2) / (innerWidth / 2);
+            const y = (clientY - innerHeight / 2) / (innerHeight / 2);
+
+            // Calculate sphere rotation and tilt based on mouse position
+            const rotateX = y * 20;
+            const rotateY = x * -20;
+
+            // Calculate glow intensity based on mouse distance from center
+            const distance = Math.sqrt(x ** 2 + y ** 2);
+            const glowIntensity = Math.min(distance * 0.8 + 0.2, 1);
+
+            // Update sphere styles
+            sphere.style.animationDuration = `${15 - distance * 5}s`;
+            sphere.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            sphere.style.boxShadow = `0 0 ${glowIntensity * 60}px ${glowIntensity * 20}px rgba(129, 140, 248, ${glowIntensity * 0.6})`;
+
+            // Update inner glow
+            innerGlow.style.background = `radial-gradient(circle at ${50 + x * 20}% ${50 + y * 20}%, rgba(255,255,255,${glowIntensity * 0.8}) 0%, rgba(255,255,255,0) 70%)`;
+            innerGlow.style.filter = `blur(${glowIntensity * 10}px)`;
+        });
+    </script>
+</body>
+</html>

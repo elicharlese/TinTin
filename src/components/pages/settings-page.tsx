@@ -59,7 +59,7 @@ export function SettingsPage() {
       <div className="mx-auto w-full max-w-7xl">
         <div className="grid gap-6 lg:grid-cols-3 xl:gap-10">
           {/* Left nav card */}
-          <Card className="lg:col-span-1 rounded-[34px] border border-border/40 bg-card/40 p-7 md:p-8 shadow-sm">
+          <Card className="lg:col-span-1 rounded-xl border border-border/40 bg-card/40 p-7 md:p-8 shadow-sm">
             <CardHeader className="p-0 mb-6 space-y-3">
               <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Workspace</p>
               <CardTitle className="text-2xl">Settings</CardTitle>
@@ -68,7 +68,11 @@ export function SettingsPage() {
             <CardContent className="p-0 space-y-6">
               <div className="space-y-3">
                 <button
-                  className="w-full justify-start rounded-[32px] border border-primary/30 bg-primary/10 px-6 py-3.5 text-left text-primary font-medium"
+                  className={`w-full justify-start rounded-lg px-6 py-3.5 text-left font-medium transition-colors border ${
+                    activeTab === "general"
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border/40 text-muted-foreground hover:border-primary/30 hover:bg-primary/5"
+                  }`}
                   onClick={() => setActiveTab("general")}
                   aria-pressed={activeTab === "general"}
                 >
@@ -78,7 +82,11 @@ export function SettingsPage() {
                   </div>
                 </button>
                 <button
-                  className="w-full justify-start rounded-[32px] border border-border/40 px-6 py-3.5 text-left text-muted-foreground"
+                  className={`w-full justify-start rounded-lg px-6 py-3.5 text-left font-medium transition-colors border ${
+                    activeTab === "display"
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border/40 text-muted-foreground hover:border-primary/30 hover:bg-primary/5"
+                  }`}
                   onClick={() => setActiveTab("display")}
                   aria-pressed={activeTab === "display"}
                 >
@@ -88,7 +96,11 @@ export function SettingsPage() {
                   </div>
                 </button>
                 <button
-                  className="w-full justify-start rounded-[32px] border border-border/40 px-6 py-3.5 text-left text-muted-foreground"
+                  className={`w-full justify-start rounded-lg px-6 py-3.5 text-left font-medium transition-colors border ${
+                    activeTab === "data"
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border/40 text-muted-foreground hover:border-primary/30 hover:bg-primary/5"
+                  }`}
                   onClick={() => setActiveTab("data")}
                   aria-pressed={activeTab === "data"}
                 >
@@ -101,7 +113,7 @@ export function SettingsPage() {
 
               <Separator className="border-border/40" />
 
-              <div className="rounded-[32px] border border-border/40 bg-background/50 p-5 text-sm text-muted-foreground">
+              <div className="rounded-lg border border-border/40 bg-background/50 p-5 text-sm text-muted-foreground">
                 <div className="flex items-center gap-3.5 text-foreground">
                   <Database className="h-4 w-4" />
                   <div>
@@ -110,13 +122,13 @@ export function SettingsPage() {
                   </div>
                 </div>
                 <div className="mt-5 space-y-3.5">
-                  <button className="flex w-full items-center justify-between gap-4 rounded-[30px] border border-transparent px-6 py-3.5 text-left transition-colors hover:border-border hover:bg-background">
+                  <button className="flex w-full items-center justify-between gap-4 rounded-lg border border-transparent px-6 py-3.5 text-left transition-colors hover:border-border hover:bg-background">
                     <span className="flex items-center gap-2">
                       <CreditCard className="h-4 w-4" /> Billing & Plan
                     </span>
                     <span className="text-xs text-muted-foreground whitespace-nowrap">Soon</span>
                   </button>
-                  <button className="flex w-full items-center justify-between gap-4 rounded-[30px] border border-transparent px-6 py-3.5 text-left transition-colors hover:border-border hover:bg-background">
+                  <button className="flex w-full items-center justify-between gap-4 rounded-lg border border-transparent px-6 py-3.5 text-left transition-colors hover:border-border hover:bg-background">
                     <span className="flex items-center gap-2">
                       <Shield className="h-4 w-4" /> Security & Access
                     </span>

@@ -300,10 +300,19 @@ export default function AutomationSettings() {
     try {
       const res = await fetch('/api/automation?type=budget');
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body?.error || 'Failed to load rules');
-      setBudgetRules(body?.data || []);
+
+      if (!res.ok || body?.success === false) {
+        console.warn('Failed to load automation rules', body?.error);
+        setBudgetRules([]);
+        return;
+      }
+
+      // API may return either an array or an object with budgetRules
+      const data = Array.isArray(body?.data) ? body.data : body?.data?.budgetRules;
+      setBudgetRules(data ?? []);
     } catch (error) {
-      console.error(error);
+      console.warn('Failed to load automation rules', error);
+      setBudgetRules([]);
     }
   };
 

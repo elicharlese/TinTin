@@ -185,6 +185,22 @@ export function ThemeEditor({ currentTheme, onThemeChange, onSave }: ThemeEditor
     setHasUnsavedChanges(true)
   }
 
+  const updateLabel = (value: string) => {
+    setEditedTheme(prev => ({
+      ...prev,
+      label: value || 'Custom',
+    }))
+    setHasUnsavedChanges(true)
+  }
+
+  const updateDescription = (value: string) => {
+    setEditedTheme(prev => ({
+      ...prev,
+      description: value || 'Your personalized theme',
+    }))
+    setHasUnsavedChanges(true)
+  }
+
   const handleSave = () => {
     onSave(editedTheme)
     setHasUnsavedChanges(false)
@@ -265,6 +281,27 @@ export function ThemeEditor({ currentTheme, onThemeChange, onSave }: ThemeEditor
         </div>
       </CardHeader>
       <CardContent>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="theme-label">Theme Name</Label>
+            <Input
+              id="theme-label"
+              value={editedTheme.label}
+              onChange={(e) => updateLabel(e.target.value)}
+              placeholder="e.g. Ocean Dawn"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="theme-description">Description</Label>
+            <Input
+              id="theme-description"
+              value={editedTheme.description}
+              onChange={(e) => updateDescription(e.target.value)}
+              placeholder="Short description for this theme"
+            />
+          </div>
+        </div>
+
         <Tabs defaultValue="colors" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="colors" className="flex items-center gap-2">
