@@ -5,6 +5,7 @@ import { Search, Calendar, Filter, Clock, AlertCircle, Plus, ChevronDown, Bookma
 import { format, startOfMonth, endOfMonth, subMonths } from "date-fns"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { TransactionsList } from "@/components/transactions-list"
 import { TransactionDialog } from "@/components/forms/transaction-dialog"
 import {
@@ -21,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,6 +39,7 @@ const isoToDate = (value: string | null) => (value ? new Date(value) : null)
 const filtersKey = (filters: TransactionFiltersState) => JSON.stringify(filters)
 
 export function TransactionsPage() {
+  const [activeTab, setActiveTab] = useState("all")
   const {
     categories,
     accounts,
@@ -366,104 +369,218 @@ export function TransactionsPage() {
         </div>
       )}
 
-      <div className="p-4 flex items-center justify-between">
-        <div className="flex items-center">
-          <Button variant="ghost" className="text-base font-medium">
-            All transactions
-            <ChevronDown className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
-        <div className="flex items-center space-x-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              const transactionsList = document.querySelector(".transactions-list")
-              if (transactionsList) {
-                transactionsList.classList.toggle("select-mode")
-              }
-            }}
-          >
-            Edit multiple
-          </Button>
-          <div className="h-4 border-r border-border/40"></div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm">
-                Sort
-                <ChevronDown className="ml-1 h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup value={`${sortField}-${sortDirection}`}>
-                <DropdownMenuRadioItem value="date-desc" onClick={() => handleSortChange("date")}>
-                  Date (Newest first)
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem
-                  value="date-asc"
-                  onClick={() => {
-                    setSortField("date")
-                    setSortDirection("asc")
-                  }}
-                >
-                  Date (Oldest first)
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem
-                  value="amount-desc"
-                  onClick={() => {
-                    setSortField("amount")
-                    setSortDirection("desc")
-                  }}
-                >
-                  Amount (Highest first)
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem
-                  value="amount-asc"
-                  onClick={() => {
-                    setSortField("amount")
-                    setSortDirection("asc")
-                  }}
-                >
-                  Amount (Lowest first)
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem
-                  value="description-asc"
-                  onClick={() => {
-                    setSortField("description")
-                    setSortDirection("asc")
-                  }}
-                >
-                  Description (A-Z)
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem
-                  value="description-desc"
-                  onClick={() => {
-                    setSortField("description")
-                    setSortDirection("desc")
-                  }}
-                >
-                  Description (Z-A)
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
+        <TabsList className="grid w-full grid-cols-5 mx-4 mt-4">
+          <TabsTrigger value="all">All</TabsTrigger>
+          <TabsTrigger value="income">Income</TabsTrigger>
+          <TabsTrigger value="expenses">Expenses</TabsTrigger>
+          <TabsTrigger value="recurring">Recurring</TabsTrigger>
+          <TabsTrigger value="saved">Saved Views</TabsTrigger>
+        </TabsList>
 
-      <div className="flex-1 overflow-auto transactions-list">
-        <TransactionsList
-          searchQuery={searchQuery}
-          dateRange={dateRange}
-          categoryFilter={categoryFilter}
-          accountFilter={accountFilter}
-          tagFilter={tagFilter}
-          sortField={sortField}
-          sortDirection={sortDirection}
-          showUnreviewed={showUnreviewed}
-          showRecurring={showRecurring}
-          frequencyFilter={frequencyFilter}
-        />
-      </div>
+        <TabsContent value="all" className="flex-1 mt-0">
+          <div className="p-4 flex items-center justify-between">
+            <div className="flex items-center">
+              <Button variant="ghost" className="text-base font-medium">
+                All transactions
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  const transactionsList = document.querySelector(".transactions-list")
+                  if (transactionsList) {
+                    transactionsList.classList.toggle("select-mode")
+                  }
+                }}
+              >
+                Edit multiple
+              </Button>
+              <div className="h-4 border-r border-border/40"></div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm">
+                    Sort
+                    <ChevronDown className="ml-1 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuRadioGroup value={`${sortField}-${sortDirection}`}>
+                    <DropdownMenuRadioItem value="date-desc" onClick={() => handleSortChange("date")}>
+                      Date (Newest first)
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem
+                      value="date-asc"
+                      onClick={() => {
+                        setSortField("date")
+                        setSortDirection("asc")
+                      }}
+                    >
+                      Date (Oldest first)
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem
+                      value="amount-desc"
+                      onClick={() => {
+                        setSortField("amount")
+                        setSortDirection("desc")
+                      }}
+                    >
+                      Amount (Highest first)
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem
+                      value="amount-asc"
+                      onClick={() => {
+                        setSortField("amount")
+                        setSortDirection("asc")
+                      }}
+                    >
+                      Amount (Lowest first)
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem
+                      value="description-asc"
+                      onClick={() => {
+                        setSortField("description")
+                        setSortDirection("asc")
+                      }}
+                    >
+                      Description (A-Z)
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem
+                      value="description-desc"
+                      onClick={() => {
+                        setSortField("description")
+                        setSortDirection("desc")
+                      }}
+                    >
+                      Description (Z-A)
+                    </DropdownMenuRadioItem>
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-auto transactions-list">
+            <TransactionsList
+              searchQuery={searchQuery}
+              dateRange={dateRange}
+              categoryFilter={categoryFilter}
+              accountFilter={accountFilter}
+              tagFilter={tagFilter}
+              sortField={sortField}
+              sortDirection={sortDirection}
+              showUnreviewed={showUnreviewed}
+              showRecurring={showRecurring}
+              frequencyFilter={frequencyFilter}
+            />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="income" className="flex-1 mt-0">
+          <div className="p-4">
+            <h2 className="text-lg font-semibold mb-4">Income Transactions</h2>
+            <div className="flex-1 overflow-auto transactions-list">
+              <TransactionsList
+                searchQuery={searchQuery}
+                dateRange={dateRange}
+                categoryFilter={categoryFilter}
+                accountFilter={accountFilter}
+                tagFilter={tagFilter}
+                sortField={sortField}
+                sortDirection={sortDirection}
+                showUnreviewed={showUnreviewed}
+                showRecurring={showRecurring}
+                frequencyFilter={frequencyFilter}
+              />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="expenses" className="flex-1 mt-0">
+          <div className="p-4">
+            <h2 className="text-lg font-semibold mb-4">Expense Transactions</h2>
+            <div className="flex-1 overflow-auto transactions-list">
+              <TransactionsList
+                searchQuery={searchQuery}
+                dateRange={dateRange}
+                categoryFilter={categoryFilter}
+                accountFilter={accountFilter}
+                tagFilter={tagFilter}
+                sortField={sortField}
+                sortDirection={sortDirection}
+                showUnreviewed={showUnreviewed}
+                showRecurring={showRecurring}
+                frequencyFilter={frequencyFilter}
+              />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="recurring" className="flex-1 mt-0">
+          <div className="p-4">
+            <h2 className="text-lg font-semibold mb-4">Recurring Transactions</h2>
+            <div className="flex-1 overflow-auto transactions-list">
+              <TransactionsList
+                searchQuery={searchQuery}
+                dateRange={dateRange}
+                categoryFilter={categoryFilter}
+                accountFilter={accountFilter}
+                tagFilter={tagFilter}
+                sortField={sortField}
+                sortDirection={sortDirection}
+                showUnreviewed={showUnreviewed}
+                showRecurring={true}
+                frequencyFilter={frequencyFilter}
+              />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="saved" className="flex-1 mt-0">
+          <div className="p-4">
+            <h2 className="text-lg font-semibold mb-4">Saved Views</h2>
+            <div className="grid gap-4">
+              {savedTransactionViews.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <BookmarkPlus className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>No saved views yet.</p>
+                  <p className="text-sm">Save your current filters as a view to quickly access them later.</p>
+                </div>
+              ) : (
+                savedTransactionViews.map((view) => (
+                  <Card key={view.id} className="cursor-pointer hover:shadow-md transition-shadow">
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-base">{view.name}</CardTitle>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteTransactionView(view.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline">Saved View</Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Click to apply this saved view
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
 
       <div className="px-4 pb-6" />
 

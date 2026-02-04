@@ -75,7 +75,7 @@ export function FamilyMemberForm({ member, onSubmit, onCancel, isLoading }: Fami
       return
     }
 
-    const relationship = formData.relationship as RelationshipValue
+    const relationship = formData.relationship as CreateFamilyMember["relationship"]
 
     try {
       await onSubmit({

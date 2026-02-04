@@ -31,11 +31,12 @@ function buildSnapshot(params: {
   const accountsById = new Map(accounts.map((a) => [a.id, a.name]))
 
   const recentTransactions = [...transactions]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .filter(tx => tx.date)
+    .sort((a, b) => new Date(b.date!).getTime() - new Date(a.date!).getTime())
     .slice(0, MAX_RECENT_TRANSACTIONS)
     .map((t) => ({
       id: t.id,
-      date: t.date,
+      date: t.date!,
       description: t.description,
       amount: t.amount,
       category: categoriesById.get(t.categoryId) ?? "Uncategorized",

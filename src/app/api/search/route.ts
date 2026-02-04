@@ -15,6 +15,10 @@ type SearchResult = {
   url: string
 }
 
+type SearchResponse = { success: true; data: SearchResult[] }
+
+type WalletUser = { id: string; email: string | null }
+
 export const GET = createApiHandler(async (req: NextRequest) => {
   let user = await getUserFromRequest(req)
   if (!user) {
@@ -24,10 +28,11 @@ export const GET = createApiHandler(async (req: NextRequest) => {
         .from("users")
         .select("id, email")
         .eq("wallet_address", walletAddress)
-        .single()
+        .single<WalletUser>()
 
       if (!error && walletUser?.id) {
-        user = { id: walletUser.id, email: walletUser.email ?? "" }
+        const typedUser = walletUser as WalletUser
+        user = { id: typedUser.id, email: typedUser.email ?? "" }
       }
     }
   }
@@ -38,11 +43,11 @@ export const GET = createApiHandler(async (req: NextRequest) => {
 
   const q = req.nextUrl.searchParams.get("q")?.trim() ?? ""
   if (q.length < 2) {
-    return NextResponse.json({ success: true, data: [] } as const)
+    return NextResponse.json<SearchResponse>({ success: true, data: [] })
   }
 
   if (!isSupabaseConfigured) {
-    return NextResponse.json({ success: true, data: [] } as const)
+    return NextResponse.json<SearchResponse>({ success: true, data: [] })
   }
 
   const normalized = q.toLowerCase()
@@ -74,19 +79,21 @@ export const GET = createApiHandler(async (req: NextRequest) => {
     throw new ApiError("Failed to search", 500, "DATABASE_ERROR", anyError)
   }
 
-  ;(transactionsRes.data ?? []).forEach((row) => {
+  type TxRow = { id: string; description: string; amount: number; date?: string | null }
+  ;((transactionsRes.data ?? []) as TxRow[]).forEach((row) => {
     results.push({
       id: row.id,
       type: "transaction",
       title: row.description || "Transaction",
       description: "Transaction",
       amount: row.amount,
-      date: row.date,
+      date: row.date ?? undefined,
       url: `/transactions?id=${row.id}`,
     })
   })
 
-  ;(accountsRes.data ?? []).forEach((row) => {
+  type AccountRow = { id: string; name: string; balance?: number; type?: string }
+  ;((accountsRes.data ?? []) as AccountRow[]).forEach((row) => {
     results.push({
       id: row.id,
       type: "account",
@@ -97,7 +104,8 @@ export const GET = createApiHandler(async (req: NextRequest) => {
     })
   })
 
-  ;(categoriesRes.data ?? []).forEach((row) => {
+  type CategoryRow = { id: string; name: string }
+  ;((categoriesRes.data ?? []) as CategoryRow[]).forEach((row) => {
     results.push({
       id: row.id,
       type: "category",
@@ -107,7 +115,8 @@ export const GET = createApiHandler(async (req: NextRequest) => {
     })
   })
 
-  ;(tagsRes.data ?? []).forEach((row) => {
+  type TagRow = { id: string; name: string }
+  ;((tagsRes.data ?? []) as TagRow[]).forEach((row) => {
     results.push({
       id: row.id,
       type: "tag",
@@ -117,7 +126,8 @@ export const GET = createApiHandler(async (req: NextRequest) => {
     })
   })
 
-  ;(budgetsRes.data ?? []).forEach((row) => {
+  type BudgetRow = { id: string; name: string; amount?: number; period?: string }
+  ;((budgetsRes.data ?? []) as BudgetRow[]).forEach((row) => {
     results.push({
       id: row.id,
       type: "budget",
@@ -128,22 +138,23 @@ export const GET = createApiHandler(async (req: NextRequest) => {
     })
   })
 
-  ;(goalsRes.data ?? []).forEach((row) => {
+  type GoalRow = { id: string; name: string; target_amount?: number; current_amount?: number; target_date?: string | null }
+  ;((goalsRes.data ?? []) as GoalRow[]).forEach((row) => {
     results.push({
       id: row.id,
       type: "goal",
       title: row.name,
       description: `Goal • Target: $${Number(row.target_amount ?? 0).toFixed(2)} • Current: $${Number(row.current_amount ?? 0).toFixed(2)}`,
       amount: Number(row.current_amount ?? 0),
-      date: row.target_date,
+      date: row.target_date ?? undefined,
       url: `/goals?id=${row.id}`,
     })
   })
 
-  const response = {
-    success: true as const,
+  const response: SearchResponse = {
+    success: true,
     data: results.slice(0, limit),
   }
 
-  return NextResponse.json(response)
+  return NextResponse.json<SearchResponse>(response)
 })

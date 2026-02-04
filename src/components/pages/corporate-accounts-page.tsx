@@ -144,7 +144,7 @@ export function CorporateAccountsPage() {
         .insert({
           ...formData,
           assigned_user_id: user?.id
-        })
+        } as any)
         .select()
         .single()
 
@@ -174,7 +174,7 @@ export function CorporateAccountsPage() {
     }
 
     try {
-      const { data, error } = await supabaseClient
+      const { data, error } = await (supabaseClient as any)
         .from('corporate_accounts')
         .update(updates)
         .eq('id', id)

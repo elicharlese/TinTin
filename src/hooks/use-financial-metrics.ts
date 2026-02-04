@@ -29,7 +29,7 @@ export function useFinancialMetrics(): FinancialMetrics {
     threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3)
 
     const recentTransactions = transactions.filter(t =>
-      new Date(t.date) >= threeMonthsAgo
+      t.date && new Date(t.date) >= threeMonthsAgo
     )
 
     const monthlyIncome = recentTransactions

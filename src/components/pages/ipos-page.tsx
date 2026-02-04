@@ -156,7 +156,7 @@ export function IposPage() {
         return new Date(value).getTime()
       }
       if (key === "status") {
-        return IPO_STATES.indexOf(value)
+        return IPO_STATES.indexOf(value as IPOStatus)
       }
       return value.toString().toLowerCase()
     }

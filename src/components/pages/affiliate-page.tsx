@@ -170,9 +170,10 @@ export function AffiliatePage() {
       </div>
 
       <Tabs defaultValue="active" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="active">Active Referrals</TabsTrigger>
           <TabsTrigger value="history">Referral History</TabsTrigger>
+          <TabsTrigger value="affiliate">Affiliate</TabsTrigger>
         </TabsList>
         <TabsContent value="active" className="space-y-4">
           <Card>
@@ -274,6 +275,105 @@ export function AffiliatePage() {
                 </span>
               </Button>
             </CardFooter>
+          </Card>
+        </TabsContent>
+        <TabsContent value="affiliate" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Affiliate Resources</CardTitle>
+              <CardDescription>Marketing materials and resources to help you succeed</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Marketing Materials</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <p className="font-medium">Email Templates</p>
+                        <p className="text-sm text-muted-foreground">Pre-written emails for outreach</p>
+                      </div>
+                      <Button variant="outline" size="sm">Download</Button>
+                    </div>
+                    <div className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <p className="font-medium">Social Media Posts</p>
+                        <p className="text-sm text-muted-foreground">Ready-to-use social media content</p>
+                      </div>
+                      <Button variant="outline" size="sm">Download</Button>
+                    </div>
+                    <div className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <p className="font-medium">Banners & Logos</p>
+                        <p className="text-sm text-muted-foreground">Brand assets for promotion</p>
+                      </div>
+                      <Button variant="outline" size="sm">Download</Button>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Performance Tracking</h3>
+                  <div className="space-y-3">
+                    <div className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="font-medium">Click-through Rate</p>
+                        <p className="text-2xl font-bold text-green-600">12.5%</p>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div className="bg-green-600 h-2 rounded-full" style={{ width: '12.5%' }}></div>
+                      </div>
+                    </div>
+                    <div className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="font-medium">Conversion Rate</p>
+                        <p className="text-2xl font-bold text-blue-600">8.3%</p>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: '8.3%' }}></div>
+                      </div>
+                    </div>
+                    <div className="p-3 border rounded-lg">
+                      <div className="flex justify-between items-center mb-2">
+                        <p className="font-medium">Monthly Earnings</p>
+                        <p className="text-2xl font-bold text-orange-600">$125</p>
+                      </div>
+                      <p className="text-sm text-muted-foreground">+23% from last month</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Affiliate Settings</CardTitle>
+              <CardDescription>Manage your affiliate preferences</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Email Notifications</p>
+                    <p className="text-sm text-muted-foreground">Get notified when someone signs up</p>
+                  </div>
+                  <Button variant="outline" size="sm">Configure</Button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Payout Method</p>
+                    <p className="text-sm text-muted-foreground">Current: Bank Transfer</p>
+                  </div>
+                  <Button variant="outline" size="sm">Update</Button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Tax Information</p>
+                    <p className="text-sm text-muted-foreground">Manage tax forms and details</p>
+                  </div>
+                  <Button variant="outline" size="sm">Manage</Button>
+                </div>
+              </div>
+            </CardContent>
           </Card>
         </TabsContent>
       </Tabs>

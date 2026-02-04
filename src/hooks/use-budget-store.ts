@@ -333,6 +333,14 @@ const defaultAccounts: Account[] = []
 // Default tags – start empty to avoid demo data
 const defaultTags: Tag[] = []
 
+// Demo tag names to filter out during migration
+const demoTagNames = new Set<string>([
+  "Work",
+  "Personal", 
+  "Finance",
+  "Health",
+])
+
 // Default budget periods
 const defaultBudgetPeriods: BudgetPeriod[] = [
   {
@@ -509,7 +517,7 @@ const defaultForecastData: ForecastData = {
 const sampleTransactions: Transaction[] = []
 const demoTransactionDescriptions = new Set<string>([
   "Ad Spend",
-  "Sell Mouse",
+  "Sell Mouse", 
   "App Store",
   "Salary",
   "Groceries",
@@ -517,7 +525,7 @@ const demoTransactionDescriptions = new Set<string>([
 ])
 const demoAccountNames = new Set<string>([
   "Capital One",
-  "Chase",
+  "Chase", 
   "Wells Fargo",
 ])
 const demoCategoryIds = new Set([
@@ -1595,6 +1603,9 @@ export const useBudgetStore = create<BudgetStore>()(
               (category: Category) => category.id === "income" || category.id === "expenses" || !demoCategoryIds.has(category.id),
             ) || []
 
+          const filteredTags =
+            typedState.tags?.filter((tag: Tag) => !demoTagNames.has(tag.name)) || []
+
           if (!filteredCategories.find((category) => category.id === "income")) {
             filteredCategories = [...filteredCategories, defaultCategories.find((c) => c.id === "income")!]
           }
@@ -1608,6 +1619,7 @@ export const useBudgetStore = create<BudgetStore>()(
             transactions: filteredTransactions,
             accounts: filteredAccounts,
             categories: filteredCategories,
+            tags: filteredTags,
             monthlyBudgetAllocations: {},
             savedTransactionViews: typedState.savedTransactionViews ?? defaultSavedTransactionViews,
           }

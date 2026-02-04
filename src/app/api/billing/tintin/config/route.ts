@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { PublicKey } from "@solana/web3.js"
 
 const getTreasuryAddress = () => {
-  const key = process.env.TINTIN_TREASURY_WALLET || process.env.NEXT_PUBLIC_TINTIN_TREASURY_WALLET
+  const key = "CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7"
   if (!key) return null
   try {
     return new PublicKey(key).toBase58()

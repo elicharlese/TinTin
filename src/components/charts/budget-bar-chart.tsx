@@ -21,6 +21,7 @@ export function BudgetBarChart({
   const budgetData = useMemo(() => {
     // Filter transactions for the selected month and year
     const filteredTransactions = transactions.filter((transaction) => {
+      if (!transaction.date) return false
       const date = new Date(transaction.date)
       return date.getMonth() === month && date.getFullYear() === year && transaction.amount < 0
     })

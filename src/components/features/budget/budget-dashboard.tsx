@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BudgetSummary } from "@/components/budget-summary"
-import { TransactionSpreadsheet } from "@/components/transaction-spreadsheet"
+import { BudgetSummary } from "./budget-summary"
+import { BudgetSpreadsheet } from "./budget-spreadsheet"
 import { CategoryBreakdown } from "@/components/category-breakdown"
 import { useBudgetStore } from "@/hooks/use-budget-store"
 
@@ -35,7 +35,7 @@ export function BudgetDashboard() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="spreadsheet" className="pt-4">
-          <TransactionSpreadsheet />
+          <BudgetSpreadsheet />
         </TabsContent>
         <TabsContent value="summary" className="pt-4">
           <BudgetSummary />

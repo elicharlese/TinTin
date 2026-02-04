@@ -99,13 +99,17 @@ export const POST = createApiHandler(async (req: NextRequest) => {
     throw new ApiError('A family member with this name already exists', 400, 'DUPLICATE_NAME')
   }
 
+  const { dateOfBirth, ...rest } = memberData
+  const payload = {
+    ...rest,
+    user_id: user.id,
+    date_of_birth: dateOfBirth ? new Date(dateOfBirth).toISOString() : null,
+  }
+
   const { data, error } = await supabaseAdmin()
     .from('family_members')
-    .insert({
-      ...memberData,
-      user_id: user.id,
-      date_of_birth: memberData.dateOfBirth ? new Date(memberData.dateOfBirth).toISOString() : null,
-    })
+    // Cast to any because generated supabase types aren't available here
+    .insert(payload as any)
     .select(`
       *,
       group:family_groups(*)

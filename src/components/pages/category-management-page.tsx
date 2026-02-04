@@ -125,11 +125,119 @@ export function CategoryManagementPage() {
           <CardContent className="p-0">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="mb-4">
+                  <TabsTrigger value="categories">Categories</TabsTrigger>
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="income">Income</TabsTrigger>
                   <TabsTrigger value="expenses">Expenses</TabsTrigger>
                   {selectedCategory && <TabsTrigger value="details">Category Details</TabsTrigger>}
                 </TabsList>
+
+                <TabsContent value="categories" className="space-y-4">
+                  <ScrollArea className="h-[550px] pr-4">
+                    <div className="space-y-6">
+                      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        <Card>
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-lg">Total Categories</CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="text-3xl font-bold">{categories.length}</div>
+                            <p className="text-sm text-muted-foreground">Active categories</p>
+                          </CardContent>
+                        </Card>
+                        <Card>
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-lg">Income Categories</CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="text-3xl font-bold text-green-600">
+                              {categories.filter(c => c.type === 'income').length}
+                            </div>
+                            <p className="text-sm text-muted-foreground">Income sources</p>
+                          </CardContent>
+                        </Card>
+                        <Card>
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-lg">Expense Categories</CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="text-3xl font-bold text-red-600">
+                              {categories.filter(c => c.type === 'expense').length}
+                            </div>
+                            <p className="text-sm text-muted-foreground">Expense types</p>
+                          </CardContent>
+                        </Card>
+                      </div>
+
+                      <div className="space-y-4">
+                        <h3 className="text-xl font-semibold">All Categories</h3>
+                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                          {categories.map((category) => (
+                            <Card key={category.id} className="cursor-pointer hover:shadow-md transition-shadow">
+                              <CardHeader className="pb-3">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-4 h-4 rounded-full" style={{ backgroundColor: category.color }} />
+                                    <CardTitle className="text-base">{category.name}</CardTitle>
+                                  </div>
+                                  <Button
+                                    variant="link"
+                                    size="icon"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setEditingCategory(category);
+                                    }}
+                                  >
+                                    <Pencil className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </CardHeader>
+                              <CardContent>
+                                <div className="space-y-2">
+                                  <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">Type:</span>
+                                    <span className={`font-medium ${category.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
+                                      {category.type.charAt(0).toUpperCase() + category.type.slice(1)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">Transactions:</span>
+                                    <span className="font-medium">{getCategoryTransactionCount(category.id)}</span>
+                                  </div>
+                                  <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">Total:</span>
+                                    <span className={`font-medium ${category.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
+                                      {getCategoryTotal(category.id).toLocaleString("en-US", {
+                                        style: "currency",
+                                        currency: "USD",
+                                      })}
+                                    </span>
+                                  </div>
+                                  {category.parentId && (
+                                    <div className="flex justify-between text-sm">
+                                      <span className="text-muted-foreground">Parent:</span>
+                                      <span className="font-medium">
+                                        {categories.find(c => c.id === category.parentId)?.name || 'Unknown'}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="w-full mt-3"
+                                  onClick={() => setSelectedCategory(category.id)}
+                                >
+                                  View Details
+                                </Button>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </ScrollArea>
+                </TabsContent>
 
                 <TabsContent value="overview" className="space-y-4">
                   <ScrollArea className="h-[550px] pr-4">

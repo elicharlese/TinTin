@@ -8,6 +8,7 @@ import type { WalletAdapter, WalletName } from "@solana/wallet-adapter-base"
 import { ReactNode, useEffect, useMemo, useRef } from "react"
 import { WalletModalProvider } from "@/components/solana-wallet-modal-provider"
 import { WalletReadyState } from "@solana/wallet-adapter-base"
+import { toast } from "@/components/ui/use-toast"
 
 const createUniqueAdapters = () => {
   const adapters: WalletAdapter[] = [new PhantomWalletAdapter(), new SolflareWalletAdapter()]
@@ -68,6 +69,26 @@ function WalletPersistenceBridge() {
 
     reconnect()
   }, [connected, connecting, select, connect])
+
+  // Detect and warn about incompatible wallets
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    
+    // Check for MetaMask and show helpful message
+    if (window.ethereum?.isMetaMask) {
+      console.warn("[wallet] MetaMask detected but this app uses Solana wallets. Please install Phantom or Solflare wallet.")
+      toast({
+        title: "Wallet Extension Conflict",
+        description: "MetaMask conflicts with Solana wallets. Please disable MetaMask or install Phantom/Solflare for best experience.",
+        variant: "destructive",
+      })
+    }
+    
+    // Check for Solflare and warn about standard wallet registration
+    if (window.solflare) {
+      console.warn("[wallet] Solflare was registered as a Standard Wallet. Consider removing Solflare adapter if not needed.")
+    }
+  }, [])
 
   return null
 }

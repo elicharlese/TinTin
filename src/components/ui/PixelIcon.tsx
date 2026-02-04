@@ -52,8 +52,6 @@ export const PixelIcon: React.FC<PixelIconProps> = ({
         width: size,
         height: size,
         imageRendering: 'pixelated',
-        imageRendering: '-moz-crisp-edges',
-        imageRendering: 'crisp-edges',
         animation: reduceMotion ? 'none' : `${animation.duration} ${animation.timing} ${animation.iteration}`,
         cursor: 'pointer',
       }}

@@ -69,7 +69,7 @@ export function JobTracker() {
   const successRate = totalApplications > 0 ? ((offerCount / totalApplications) * 100).toFixed(1) : '0'
 
   return (
-    <div className="space-y-6 rounded-2xl border border-border/40 bg-card/40 p-4 sm:p-6 shadow-sm">
+    <div className="space-y-6 rounded-2xl bg-card/40 p-4 sm:p-6 shadow-sm">
       {/* Header with search and actions */}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

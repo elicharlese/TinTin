@@ -9,10 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
-import { BudgetBattery } from "@/components/budget-battery"
-import { BudgetTodayEnhanced } from "@/components/budget-today-enhanced"
-import { BudgetMonthlySpreadsheet } from "@/components/budget-monthly-spreadsheet"
-import { BudgetYearlySpreadsheet } from "@/components/budget-yearly-spreadsheet"
+import { BudgetBattery } from "@/components/features/budget/budget-battery"
+import { BudgetTodayEnhanced } from "@/components/features/budget/budget-today-enhanced"
+import { BudgetMonthlySpreadsheet } from "@/components/features/budget/budget-monthly-spreadsheet"
+import { BudgetYearlySpreadsheet } from "@/components/features/budget/budget-yearly-spreadsheet"
 import { useAuth } from "@/hooks/use-auth"
 import type { FamilyMember } from "@/lib/schemas"
 
@@ -69,7 +69,7 @@ export function FamilyBudgetPage() {
               spending, and plan yearly goals together.
             </p>
           </div>
-          <BudgetBattery className="w-full lg:w-auto" variant="family" />
+          <BudgetBattery className="w-full lg:w-auto" />
         </div>
       </section>
 

@@ -118,10 +118,7 @@ export class StorageBrokerClient extends BaseBrokerClient {
 
   protected authenticateRequest(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
     if (this.config.apiKey) {
-      config.headers = {
-        ...config.headers,
-        'X-API-Key': this.config.apiKey
-      };
+      config.headers.set('X-API-Key', this.config.apiKey);
     }
     return config;
   }
@@ -191,12 +188,9 @@ export class SeasBrokerClient extends BaseBrokerClient {
       const timestamp = Date.now().toString();
       const signature = this.createSignature(config.method || 'GET', config.url || '', timestamp);
       
-      config.headers = {
-        ...config.headers,
-        'X-SEAS-API-KEY': this.config.apiKey,
-        'X-SEAS-TIMESTAMP': timestamp,
-        'X-SEAS-SIGNATURE': signature
-      };
+      config.headers.set('X-SEAS-API-KEY', this.config.apiKey);
+      config.headers.set('X-SEAS-TIMESTAMP', timestamp);
+      config.headers.set('X-SEAS-SIGNATURE', signature);
     }
     return config;
   }
@@ -268,10 +262,7 @@ export class SwellBrokerClient extends BaseBrokerClient {
 
   protected authenticateRequest(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
     if (this.config.apiKey) {
-      config.headers = {
-        ...config.headers,
-        'Authorization': `Bearer ${this.config.apiKey}`
-      };
+      config.headers.set('Authorization', `Bearer ${this.config.apiKey}`);
     }
     return config;
   }
@@ -337,10 +328,7 @@ export class SurfBrokerClient extends BaseBrokerClient {
   protected authenticateRequest(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
     if (this.config.apiKey && this.config.apiSecret) {
       const auth = Buffer.from(`${this.config.apiKey}:${this.config.apiSecret}`).toString('base64');
-      config.headers = {
-        ...config.headers,
-        'Authorization': `Basic ${auth}`
-      };
+      config.headers.set('Authorization', `Basic ${auth}`);
     }
     return config;
   }

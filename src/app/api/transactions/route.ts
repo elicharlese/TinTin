@@ -27,7 +27,7 @@ export const GET = createApiHandler(async (req: NextRequest) => {
     .from('transactions')
     .select('*, accounts(name), categories(name), tags(name)', { count: 'exact' })
     .eq('user_id', user.id)
-    .order(query.sortBy, { ascending: query.sortOrder === 'asc' })
+    .order(query.sortBy ?? 'date', { ascending: query.sortOrder === 'asc' })
     .range((page - 1) * limit, page * limit - 1)
 
   // Apply filters
@@ -84,7 +84,7 @@ export const POST = createApiHandler(async (req: NextRequest) => {
 
   const transactionData = await validateBody(CreateTransactionSchema, req)
 
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await (supabaseAdmin() as any)
     .from('transactions')
     .insert({
       ...transactionData,

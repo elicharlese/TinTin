@@ -14,6 +14,8 @@ import {
   PiggyBank,
   Target,
   Wallet,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
@@ -105,6 +107,7 @@ export function BottomQuickNav() {
   const [sheetPreviewOpen, setSheetPreviewOpen] = useState(false)
 
   const [activePanel, setActivePanel] = useState<PanelKey | null>(null)
+  const [isCollapsed, setIsCollapsed] = useState(false)
 
   const [autopayRules, setAutopayRules] = useState<AutopayRule[]>([])
   const [isUpcomingLoading, setIsUpcomingLoading] = useState(false)
@@ -178,7 +181,17 @@ export function BottomQuickNav() {
   }, [alerts])
 
   const handleOpen = (key: PanelKey) => {
+    setIsCollapsed(false)
     setActivePanel((prev) => (prev === key ? null : key))
+  }
+
+  const handleCollapse = () => {
+    setActivePanel(null)
+    setIsCollapsed(true)
+  }
+
+  const handleExpand = () => {
+    setIsCollapsed(false)
   }
 
   const sheetTitle = useMemo(() => {
@@ -266,71 +279,117 @@ export function BottomQuickNav() {
   return (
     <TooltipProvider delayDuration={80}>
       <Sheet open={activePanel !== null} onOpenChange={(open) => (!open ? setActivePanel(null) : undefined)}>
-        <div className="fixed inset-x-0 bottom-0 z-[6]" style={{ pointerEvents: activePanel ? "auto" : "none" }}>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-background/80 to-transparent" />
+        <div className="fixed inset-x-0 bottom-0 z-[6] pointer-events-none" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
           <div
-            className="pointer-events-auto w-full"
-            style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-6"
+            style={{ background: "linear-gradient(to top, hsl(var(--primary) / 0.12), transparent)" }}
+          />
+
+          {/* Hover affordance when collapsed */}
+          <div className="pointer-events-auto flex w-full justify-end pr-2 pb-0">
+            <div className="group relative">
+              <button
+                type="button"
+                onClick={handleExpand}
+                className={cn(
+                  "mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-background/90 text-muted-foreground transition",
+                  "shadow-sm border border-border/50",
+                  isCollapsed ? "opacity-70 group-hover:opacity-100" : "opacity-0 pointer-events-none",
+                )}
+                aria-label="Expand quick nav"
+              >
+                <ChevronUp className="h-4 w-4" />
+              </button>
+              {isCollapsed && (
+                <div className="pointer-events-none absolute inset-x-[-32px] -top-4 h-4 rounded-full bg-gradient-to-t from-background/40 to-transparent opacity-0 group-hover:opacity-100 transition" />
+              )}
+            </div>
+          </div>
+
+          <div
+            className={cn(
+              "pointer-events-auto w-full transition-transform duration-300 ease-out",
+              isCollapsed ? "translate-y-full" : "translate-y-0",
+            )}
           >
             <div
-              className={cn(
-                "flex h-8 items-center justify-between rounded-xl bg-background/90 backdrop-blur",
-                "shadow-[0_-6px_20px_-16px_rgba(0,0,0,0.35)]",
-                "px-1.5",
-              )}
+              className={cn("flex flex-col items-end pr-2")}
+              style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 4px)" }}
             >
-              <div className="flex items-center">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => handleOpen("renewal")}
-                      className={cn(
-                        "group relative grid h-7 w-7 place-items-center rounded-lg",
-                        "text-muted-foreground transition-colors hover:text-foreground",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        activePanel === "renewal" && "bg-muted/70 text-foreground",
-                      )}
-                      aria-label="Subscription renewal"
-                    >
-                      <Crown className={cn("h-4 w-4", daysRemaining <= 7 ? "text-orange-500" : "text-muted-foreground")} />
-                      {daysRemaining <= 7 && (
-                        <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-orange-500" />
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">Renewal</TooltipContent>
-                </Tooltip>
-              </div>
+              <div
+                className={cn(
+                  "flex h-8 items-center justify-between rounded-xl bg-background/90 backdrop-blur",
+                  "shadow-[0_-6px_20px_-16px_rgba(0,0,0,0.35)]",
+                  "px-1.5",
+                )}
+              >
+                <div className="flex items-center gap-0.5">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={handleCollapse}
+                        className="grid h-7 w-7 place-items-center rounded-lg border border-border/60 bg-background/90 text-muted-foreground shadow-sm transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label="Collapse quick nav"
+                      >
+                        <ChevronDown className="h-4 w-4" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">Collapse</TooltipContent>
+                  </Tooltip>
 
-              <div className="flex items-center gap-0.5">
-                <div className="flex flex-row-reverse items-center gap-0.5">
-                  {RIGHT_ITEMS.map(({ key, label, Icon }) => (
-                    <Tooltip key={key}>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          onClick={() => handleOpen(key)}
-                          className={cn(
-                            "group relative grid h-7 w-7 place-items-center rounded-lg",
-                            "text-muted-foreground transition-all",
-                            "hover:bg-muted/70 hover:text-foreground",
-                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            activePanel === key && "bg-muted/80 text-foreground",
-                          )}
-                          aria-label={label}
-                        >
-                          <Icon className="h-4 w-4" />
-                          {key === "alerts" && unreadCount > 0 && (
-                            <span className="absolute -right-1 -top-1 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
-                              {unreadCount > 99 ? "99+" : unreadCount}
-                            </span>
-                          )}
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="top">{label}</TooltipContent>
-                    </Tooltip>
-                  ))}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() => handleOpen("renewal")}
+                        className={cn(
+                          "group relative grid h-7 w-7 place-items-center rounded-lg",
+                          "text-muted-foreground transition-colors hover:text-foreground",
+                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          activePanel === "renewal" && "bg-muted/70 text-foreground",
+                        )}
+                        aria-label="Subscription renewal"
+                      >
+                        <Crown className={cn("h-4 w-4", daysRemaining <= 7 ? "text-orange-500" : "text-muted-foreground")} />
+                        {daysRemaining <= 7 && (
+                          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-orange-500" />
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">Renewal</TooltipContent>
+                  </Tooltip>
+                </div>
+
+                <div className="flex items-center gap-0.5">
+                  <div className="flex flex-row-reverse items-center gap-0.5">
+                    {RIGHT_ITEMS.map(({ key, label, Icon }) => (
+                      <Tooltip key={key}>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={() => handleOpen(key)}
+                            className={cn(
+                              "group relative grid h-7 w-7 place-items-center rounded-lg",
+                              "text-muted-foreground transition-all",
+                              "hover:bg-muted/70 hover:text-foreground",
+                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              activePanel === key && "bg-muted/80 text-foreground",
+                            )}
+                            aria-label={label}
+                          >
+                            <Icon className="h-4 w-4" />
+                            {key === "alerts" && unreadCount > 0 && (
+                              <span className="absolute -right-1 -top-1 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+                                {unreadCount > 99 ? "99+" : unreadCount}
+                              </span>
+                            )}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">{label}</TooltipContent>
+                      </Tooltip>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -507,7 +566,9 @@ export function BottomQuickNav() {
                                 <p className="text-sm font-semibold">{w.name}</p>
                                 <p className="text-xs text-muted-foreground">{w.type}{w.network ? ` • ${w.network}` : ""}</p>
                                 {w.address && (
-                                  <p className="mt-2 font-mono text-[11px] text-muted-foreground break-all">{w.address}</p>
+                                  <p className="mt-2 font-mono text-[11px] text-muted-foreground">
+                                    {w.address.slice(0, 6)}...{w.address.slice(-4)}
+                                  </p>
                                 )}
                               </div>
                               <p className="text-sm font-semibold">

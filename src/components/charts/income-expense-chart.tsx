@@ -49,6 +49,7 @@ export function IncomeExpenseChart({ transactions, dateRange }: IncomeExpenseCha
     return intervals.map((intervalDate) => {
       // Filter transactions for this interval
       const intervalTransactions = transactions.filter((transaction) => {
+        if (!transaction.date) return false
         const transactionDate = parseISO(transaction.date)
 
         if (intervalType === "day") {

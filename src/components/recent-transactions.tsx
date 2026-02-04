@@ -15,7 +15,12 @@ export function RecentTransactions({ limit = 5 }: RecentTransactionsProps) {
 
   // Get recent transactions
   const recentTransactions = useMemo(() => {
-    return [...transactions].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, limit)
+    return [...transactions].sort((a, b) => {
+      if (!a.date && !b.date) return 0
+      if (!a.date) return 1
+      if (!b.date) return -1
+      return new Date(b.date).getTime() - new Date(a.date).getTime()
+    }).slice(0, limit)
   }, [transactions, limit])
 
   if (recentTransactions.length === 0) {

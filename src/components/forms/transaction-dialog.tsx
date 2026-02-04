@@ -82,6 +82,21 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
     recurrenceCustomDays: transaction?.recurrenceCustomDays || 60,
   })
   const [newTagName, setNewTagName] = useState("")
+  const [newTagColor, setNewTagColor] = useState("#3b82f6") // Default blue color
+
+  // Predefined colors for tags
+  const tagColors = [
+    "#3b82f6", // blue
+    "#ef4444", // red  
+    "#10b981", // green
+    "#f59e0b", // yellow
+    "#8b5cf6", // purple
+    "#ec4899", // pink
+    "#14b8a6", // teal
+    "#f97316", // orange
+    "#6b7280", // gray
+    "#84cc16", // lime
+  ]
 
   // Reset form when transaction changes
   useEffect(() => {
@@ -286,12 +301,13 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
       return
     }
 
-    // Create new tag
-    const newTagId = addTag({ name: trimmedName })
+    // Create new tag with color
+    const newTagId = addTag({ name: trimmedName, color: newTagColor })
     if (newTagId) {
       setSelectedTags((prev) => [...prev, newTagId])
     }
     setNewTagName("")
+    setNewTagColor("#3b82f6") // Reset to default color
   }
 
   const getSelectedCategory = () => {
@@ -605,20 +621,51 @@ export function TransactionDialog({ open, onOpenChange, transaction }: Transacti
                 </div>
               </div>
 
+              {/* Color picker for new tag */}
+              {newTagName.trim() && (
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground">Tag Color</Label>
+                  <div className="flex gap-2 flex-wrap">
+                    {tagColors.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        className={`w-6 h-6 rounded-full border-2 transition-all ${
+                          newTagColor === color 
+                            ? 'border-white shadow-md scale-110' 
+                            : 'border-gray-300 hover:border-gray-400'
+                        }`}
+                        style={{ backgroundColor: color }}
+                        onClick={() => setNewTagColor(color)}
+                        aria-label={`Select color ${color}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Add new tag input */}
               <div className="flex gap-2">
-                <Input
-                  placeholder="Add new tag..."
-                  value={newTagName}
-                  onChange={(e) => setNewTagName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      addNewTag()
-                    }
-                  }}
-                  className="flex-1 bg-background border-border/40"
-                />
+                <div className="relative flex-1">
+                  <Input
+                    placeholder="Add new tag..."
+                    value={newTagName}
+                    onChange={(e) => setNewTagName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault()
+                        addNewTag()
+                      }
+                    }}
+                    className="bg-background border-border/40 pr-10"
+                  />
+                  {newTagName.trim() && (
+                    <div 
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border border-gray-300"
+                      style={{ backgroundColor: newTagColor }}
+                    />
+                  )}
+                </div>
                 <Button
                   type="button"
                   variant="outline"

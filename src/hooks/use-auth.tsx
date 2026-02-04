@@ -108,14 +108,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const normalizeUserData = useCallback((incoming: any): User => {
     if (!incoming) return incoming
-    const demoAvatar = isDemoMode ? readDemoAvatarCache() : undefined
     const normalized = {
       ...(incoming as User),
-      avatar: incoming?.avatar ?? incoming?.avatar_url ?? incoming?.avatarUrl ?? demoAvatar ?? undefined,
+      avatar: incoming?.avatar ?? incoming?.avatar_url ?? incoming?.avatarUrl ?? undefined,
       walletAddress: incoming?.walletAddress ?? incoming?.wallet_address ?? publicKey?.toBase58(),
     }
     return normalized
-  }, [isDemoMode, publicKey])
+  }, [publicKey])
 
   const readCachedWalletAuth = useCallback(() => {
     if (typeof window === "undefined") return null
@@ -380,18 +379,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const signature = Array.from(fromBase64(signatureB64))
 
       // Call API to verify signature and create/get user session
+      const payload = {
+        walletAddress: publicKey.toBase58(),
+        message,
+        signature,
+      }
+      console.log("Sending wallet auth payload:", payload)
+      
       const response = await fetch("/api/auth/wallet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          walletAddress: publicKey.toBase58(),
-          message,
-          signature,
-        }),
+        body: JSON.stringify(payload),
       })
 
       if (!response.ok) {
-        throw new Error("Authentication failed")
+        let detail = "Authentication failed"
+        try {
+          const data = await response.json()
+          detail = typeof data?.error === "string" && data.error.length > 0 ? data.error : detail
+        } catch {
+          try {
+            const text = await response.text()
+            detail = text?.trim().length ? text : detail
+          } catch {
+            // ignore
+          }
+        }
+        throw new Error(`${detail} (status ${response.status})`)
       }
 
       const userData = await response.json()
@@ -425,7 +439,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         toast({
           variant: "destructive",
           title: "Authentication failed",
-          description: "Failed to authenticate with wallet. Please try again.",
+          description: message ?? "Failed to authenticate with wallet. Please try again.",
         })
       }
     } finally {
@@ -441,7 +455,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user?.avatar,
   ])
 
-  // Handle wallet connection for authentication
+  // Handle wallet connection changes
+  useEffect(() => {
+    const handleWalletConnection = async () => {
+      if (connected && publicKey) {
+        console.log("Wallet connected, authenticating...")
+        await authenticateWithWallet()
+      }
+    }
+
+    handleWalletConnection()
+  }, [connected, publicKey, authenticateWithWallet])
+
+  // Handle initial authentication
   useEffect(() => {
     const initAuth = async () => {
       // Check if user is logged in from localStorage
@@ -465,27 +491,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (storedUser) {
         const userData = normalizeUserData(JSON.parse(storedUser))
         setUser(userData)
-
-        // If wallet is connected and matches stored user, keep session
-        if (connected && publicKey && userData.walletAddress !== publicKey.toBase58()) {
-          // Wallet changed, need to re-authenticate
-          console.log("Wallet address changed, re-authenticating...")
-          await authenticateWithWallet()
-        } else if (connected && publicKey && (userData.plan ?? "").toLowerCase().includes("free")) {
-          await authenticateWithWallet()
-        }
       } else if (isDemoMode) {
         resetBudgetStoreForDemo()
-        const cachedDemoAvatar = readDemoAvatarCache()
+        // Clear all demo data to start fresh
+        clearDemoAvatarCache()
         const demoUser: User = {
           id: "demo-user",
           name: "Demo User",
           email: "demo@tintin.app",
           plan: "Demo Plan",
-          avatar: cachedDemoAvatar ?? undefined,
+          avatar: undefined,
         }
         setUser(demoUser)
         persistUserSafely(demoUser)
+        
+        // Clear any existing budget store demo data
+        try {
+          localStorage.removeItem("tintin_budget_store")
+          sessionStorage.removeItem("tintin_budget_store")
+        } catch {
+          // Ignore errors
+        }
         const demoHeaders = {
           "x-wallet-address": "demo-wallet",
           "x-wallet-message-b64": textToBase64("TinTin Demo Mode"),
@@ -494,11 +520,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         walletHeadersRef.current = demoHeaders
         setWalletAuthHeaders(demoHeaders)
         persistWalletAuthHeaders(demoHeaders)
-        setIsLoading(false)
-        return
-      } else if (connected && publicKey) {
-        // Wallet connected but no user session, authenticate
-        await authenticateWithWallet()
       }
 
       setIsLoading(false)
@@ -506,10 +527,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     initAuth()
   }, [
-    authenticateWithWallet,
-    connected,
     normalizeUserData,
-    publicKey,
     readCachedWalletAuth,
     readCachedWalletHeaders,
     initialDemo,

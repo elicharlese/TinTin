@@ -119,197 +119,13 @@ interface ConversationMessage {
   context?: 'task' | 'learning' | 'brainstorm' | 'wellness' | 'general';
 }
 
-// --- Mock Data ---
+// --- Empty defaults (no demo data) ---
 
-const INITIAL_TASKS: Task[] = [
-  { 
-    id: '1', 
-    title: 'Review project requirements', 
-    description: 'Go through the client specifications for the new feature',
-    priority: 'high', 
-    dueDate: new Date(Date.now() + 86400000), 
-    completed: false,
-    category: 'Work',
-    estimatedTime: 60
-  },
-  { 
-    id: '2', 
-    title: 'Grocery shopping', 
-    description: 'Buy fruits, vegetables, and groceries for the week',
-    priority: 'medium', 
-    completed: false,
-    category: 'Personal',
-    estimatedTime: 45
-  },
-  { 
-    id: '3', 
-    title: 'Call mom', 
-    description: 'Check in and see how she\'s doing',
-    priority: 'high', 
-    completed: false,
-    category: 'Personal',
-    estimatedTime: 30
-  },
-  { 
-    id: '4', 
-    title: 'Update portfolio website', 
-    description: 'Add the new project to my portfolio',
-    priority: 'low', 
-    completed: false,
-    category: 'Career',
-    estimatedTime: 90
-  },
-  { 
-    id: '5', 
-    title: 'Workout', 
-    description: '30 min cardio session',
-    priority: 'medium', 
-    completed: false,
-    category: 'Health',
-    estimatedTime: 30
-  }
-];
-
-const INITIAL_LEARNING_ITEMS: LearningItem[] = [
-  { 
-    id: '1', 
-    title: 'Advanced React Patterns', 
-    description: 'Learn about render props, HOCs, and hooks patterns',
-    type: 'video', 
-    difficulty: 'advanced', 
-    duration: '2h 30m', 
-    category: 'Development',
-    progress: 45,
-    completed: false
-  },
-  { 
-    id: '2', 
-    title: 'Meditation Techniques for Beginners', 
-    description: 'Introduction to mindfulness meditation',
-    type: 'article', 
-    difficulty: 'beginner', 
-    duration: '10 min read', 
-    category: 'Wellness',
-    progress: 100,
-    completed: true
-  },
-  { 
-    id: '3', 
-    title: 'Learning Spanish: Essential Phrases', 
-    description: 'Quick guide to basic Spanish conversation',
-    type: 'podcast', 
-    difficulty: 'beginner', 
-    duration: '15 min', 
-    category: 'Languages',
-    progress: 70,
-    completed: false
-  }
-];
-
-const INITIAL_BRAINSTORM_IDEAS: BrainstormIdea[] = [
-  {
-    id: '1',
-    text: 'Create a mindfulness app with mood tracking',
-    category: 'App Ideas',
-    priority: 'high',
-    createdAt: new Date(Date.now() - 86400000),
-    tags: ['health', 'tech', 'mobile'],
-    author: 'You',
-    likes: 3
-  },
-  {
-    id: '2',
-    text: 'Start a podcast about productivity for developers',
-    category: 'Content',
-    priority: 'medium',
-    createdAt: new Date(Date.now() - 172800000),
-    tags: ['productivity', 'tech', 'learning'],
-    author: 'You',
-    likes: 1
-  },
-  {
-    id: '3',
-    text: 'Build an open-source task management tool',
-    category: 'Projects',
-    priority: 'low',
-    createdAt: new Date(Date.now() - 259200000),
-    tags: ['productivity', 'tech', 'open-source'],
-    author: 'You',
-    likes: 0
-  }
-];
-
-const WELLNESS_SUGGESTIONS: WellnessSuggestion[] = [
-  {
-    id: '1',
-    title: '5-Minute Breathing Exercise',
-    description: 'Simple deep breathing to reduce stress and anxiety',
-    type: 'mindfulness',
-    duration: 5,
-    difficulty: 'easy',
-    moodBoost: 7
-  },
-  {
-    id: '2',
-    title: 'Quick Stretch Routine',
-    description: 'Relieve tension with 10 minutes of simple stretches',
-    type: 'exercise',
-    duration: 10,
-    difficulty: 'easy',
-    moodBoost: 6
-  },
-  {
-    id: '3',
-    title: 'Healthy Snack Idea',
-    description: 'Recipe for a nutritious and tasty snack',
-    type: 'nutrition',
-    duration: 15,
-    difficulty: 'medium',
-    moodBoost: 8
-  },
-  {
-    id: '4',
-    title: 'Meditation for Focus',
-    description: 'A short meditation to improve concentration',
-    type: 'mindfulness',
-    duration: 10,
-    difficulty: 'medium',
-    moodBoost: 9
-  },
-  {
-    id: '5',
-    title: 'Walking Meditation',
-    description: 'Combine movement and mindfulness for a refreshing experience',
-    type: 'exercise',
-    duration: 20,
-    difficulty: 'easy',
-    moodBoost: 7
-  }
-];
-
-const INITIAL_MESSAGES: ConversationMessage[] = [
-  {
-    id: '1',
-    text: 'Hello! I\'m your personal AI assistant. How can I help you today?',
-    role: 'ai',
-    timestamp: new Date(Date.now() - 3600000),
-    context: 'general'
-  },
-  {
-    id: '2',
-    text: 'I need help managing my tasks for tomorrow.',
-    role: 'user',
-    timestamp: new Date(Date.now() - 3500000),
-    context: 'task'
-  },
-  {
-    id: '3',
-    text: 'I can help you with that! Let me suggest some tasks based on your recent activity and goals.',
-    role: 'ai',
-    timestamp: new Date(Date.now() - 3400000),
-    context: 'task'
-  }
-];
+const INITIAL_TASKS: Task[] = []
+const INITIAL_LEARNING_ITEMS: LearningItem[] = []
+const INITIAL_BRAINSTORM_IDEAS: BrainstormIdea[] = []
+const WELLNESS_SUGGESTIONS: WellnessSuggestion[] = []
+const INITIAL_MESSAGES: ConversationMessage[] = []
 
 export default function AIAssistant() {
   // --- State ---
@@ -396,8 +212,9 @@ export default function AIAssistant() {
   };
   
   const getWellnessSuggestion = () => {
-    return WELLNESS_SUGGESTIONS[Math.floor(Math.random() * WELLNESS_SUGGESTIONS.length)];
-  };
+    if (WELLNESS_SUGGESTIONS.length === 0) return undefined
+    return WELLNESS_SUGGESTIONS[Math.floor(Math.random() * WELLNESS_SUGGESTIONS.length)]
+  }
   
   // --- Chat Handlers ---
   
@@ -495,7 +312,7 @@ export default function AIAssistant() {
             <aside className="md:w-64 w-full md:sticky md:top-6 md:self-start">
               <div className="rounded-2xl border border-border bg-card shadow-lg p-4 space-y-4 backdrop-blur">
                 <div className="flex items-center gap-2">
-                  <Brain className="h-5 w-5 text-emerald-500" />
+                  <Brain className="h-5 w-5 text-primary" />
                   <div>
                     <p className="text-xs text-muted-foreground">AI Workspace</p>
                     <p className="font-semibold">Navigation</p>
@@ -504,7 +321,7 @@ export default function AIAssistant() {
                 <div className="space-y-2">
                   <Button 
                     variant={activeTab === 'chat' ? 'secondary' : 'ghost'}
-                    className={`w-full justify-start ${activeTab === 'chat' ? 'bg-emerald-600/80 text-white hover:bg-emerald-600/70' : 'text-foreground hover:bg-muted'}`}
+                    className={`w-full justify-start ${activeTab === 'chat' ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'text-foreground hover:bg-muted'}`}
                     onClick={() => setActiveTab('chat')}
                   >
                     <MessageCircle className="h-4 w-4 mr-2" />
@@ -512,7 +329,7 @@ export default function AIAssistant() {
                   </Button>
                   <Button 
                     variant={activeTab === 'tasks' ? 'secondary' : 'ghost'}
-                    className={`w-full justify-start ${activeTab === 'tasks' ? 'bg-emerald-600/80 text-white hover:bg-emerald-600/70' : 'text-foreground hover:bg-muted'}`}
+                    className={`w-full justify-start ${activeTab === 'tasks' ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'text-foreground hover:bg-muted'}`}
                     onClick={() => setActiveTab('tasks')}
                   >
                     <CheckCircle className="h-4 w-4 mr-2" />
@@ -520,7 +337,7 @@ export default function AIAssistant() {
                   </Button>
                   <Button 
                     variant={activeTab === 'learning' ? 'secondary' : 'ghost'}
-                    className={`w-full justify-start ${activeTab === 'learning' ? 'bg-emerald-600/80 text-white hover:bg-emerald-600/70' : 'text-foreground hover:bg-muted'}`}
+                    className={`w-full justify-start ${activeTab === 'learning' ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'text-foreground hover:bg-muted'}`}
                     onClick={() => setActiveTab('learning')}
                   >
                     <BookOpen className="h-4 w-4 mr-2" />
@@ -528,7 +345,7 @@ export default function AIAssistant() {
                   </Button>
                   <Button 
                     variant={activeTab === 'brainstorm' ? 'secondary' : 'ghost'}
-                    className={`w-full justify-start ${activeTab === 'brainstorm' ? 'bg-emerald-600/80 text-white hover:bg-emerald-600/70' : 'text-foreground hover:bg-muted'}`}
+                    className={`w-full justify-start ${activeTab === 'brainstorm' ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'text-foreground hover:bg-muted'}`}
                     onClick={() => setActiveTab('brainstorm')}
                   >
                     <Lightbulb className="h-4 w-4 mr-2" />
@@ -536,7 +353,7 @@ export default function AIAssistant() {
                   </Button>
                   <Button 
                     variant={activeTab === 'wellness' ? 'secondary' : 'ghost'}
-                    className={`w-full justify-start ${activeTab === 'wellness' ? 'bg-emerald-600/80 text-white hover:bg-emerald-600/70' : 'text-foreground hover:bg-muted'}`}
+                    className={`w-full justify-start ${activeTab === 'wellness' ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'text-foreground hover:bg-muted'}`}
                     onClick={() => setActiveTab('wellness')}
                   >
                     <Heart className="h-4 w-4 mr-2" />
@@ -567,7 +384,7 @@ export default function AIAssistant() {
                 {/* Mood Indicator */}
                 <div className="flex items-center space-x-4">
                   <div className="flex items-center space-x-2">
-                    <Badge variant="secondary" className="flex items-center space-x-1 bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-800/80 dark:text-white dark:border-emerald-700">
+                    <Badge variant="secondary" className="flex items-center space-x-1 bg-primary/10 text-primary border border-primary/20 dark:bg-primary/20 dark:text-primary-foreground dark:border-primary/30">
                       <Smile className="h-4 w-4" />
                       <span className="capitalize">{mood}</span>
                     </Badge>
@@ -616,51 +433,52 @@ export default function AIAssistant() {
               
               {/* Chat Tab */}
               {activeTab === 'chat' && (
-                <div className="flex flex-col flex-1 gap-4 w-full max-w-5xl mx-auto pb-4 min-h-full">
-                  {/* Chat Messages */}
-                  <div className="flex-1 min-h-[50vh] overflow-y-auto space-y-4 p-8 bg-card rounded-2xl shadow-xl border border-border backdrop-blur">
-                    {messages.map((message) => (
-                      <div 
-                        key={message.id}
-                        className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                      >
+                <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto pb-4 min-h-[70vh] max-h-[calc(100vh-220px)] overflow-hidden">
+                  <div className="flex flex-col flex-1 bg-card rounded-2xl shadow-xl border border-border backdrop-blur min-h-0">
+                    <div className="flex-1 overflow-y-auto space-y-4 p-6">
+                      {messages.map((message) => (
                         <div 
-                          className={`max-w-[95%] md:max-w-[75%] lg:max-w-[65%] p-4 rounded-2xl shadow ${
-                            message.role === 'user' 
-                              ? 'bg-blue-600 text-white rounded-br-none' 
-                              : 'bg-muted text-foreground border border-border rounded-bl-none'
-                          }`}
+                          key={message.id}
+                          className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                         >
-                          <p className="text-sm leading-relaxed">{message.text}</p>
-                          <p className="text-xs mt-1 opacity-70">
-                            {message.timestamp.toLocaleTimeString([], { 
-                              hour: '2-digit', 
-                              minute: '2-digit' 
-                            })}
-                          </p>
-                          {message.context && (
-                            <Badge variant="outline" className="mt-1 text-xs border-emerald-800 text-emerald-200">
-                              {message.context}
-                            </Badge>
-                          )}
+                          <div 
+                            className={`max-w-[95%] md:max-w-[75%] lg:max-w-[65%] p-4 rounded-2xl shadow ${
+                              message.role === 'user' 
+                                ? 'bg-blue-600 text-white rounded-br-none' 
+                                : 'bg-muted text-foreground border border-border rounded-bl-none'
+                            }`}
+                          >
+                            <p className="text-sm leading-relaxed">{message.text}</p>
+                            <p className="text-xs mt-1 opacity-70">
+                              {message.timestamp.toLocaleTimeString([], { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                              })}
+                            </p>
+                            {message.context && (
+                              <Badge variant="outline" className="mt-1 text-xs border-primary/40 text-primary-foreground">
+                                {message.context}
+                              </Badge>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                    <div ref={messagesEndRef} />
-                  </div>
-                  <div className="sticky bottom-0 left-0 right-0 bg-gradient-to-t from-background via-background/80 to-transparent pt-2">
-                    <form onSubmit={handleSendMessage} className="flex items-center gap-3 bg-card/90 backdrop-blur-sm rounded-2xl border border-border p-3 shadow-xl">
-                      <Input 
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        placeholder="Ask me anything..."
-                        className="flex-1 bg-muted border-border text-foreground placeholder:text-muted-foreground rounded-xl"
-                      />
-                      <Button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl px-5">
-                        <Send className="h-4 w-4 mr-1" />
-                        Send
-                      </Button>
-                    </form>
+                      ))}
+                      <div ref={messagesEndRef} />
+                    </div>
+                    <div className="border-t border-border/70 bg-card/80 p-3">
+                      <form onSubmit={handleSendMessage} className="flex items-center gap-3">
+                        <Input 
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          placeholder="Ask me anything..."
+                          className="flex-1 bg-muted border-border text-foreground placeholder:text-muted-foreground rounded-xl"
+                        />
+                        <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-5">
+                          <Send className="h-4 w-4 mr-1" />
+                          Send
+                        </Button>
+                      </form>
+                    </div>
                   </div>
                 </div>
               )}
@@ -670,13 +488,18 @@ export default function AIAssistant() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-semibold">My Tasks</h3>
-              <Button onClick={addTask} className="bg-emerald-700 hover:bg-emerald-600 text-white">
+              <Button onClick={addTask} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                 <Plus className="h-4 w-4 mr-2" />
                 Add Task
               </Button>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {tasks.length === 0 && (
+                <Card className="p-4 border border-dashed border-border/70 bg-card text-muted-foreground">
+                  No tasks yet. Add your first task to get started.
+                </Card>
+              )}
               {tasks.map((task) => (
                 <Card key={task.id} className="p-4 hover:shadow-lg transition-shadow bg-card border border-border text-foreground">
                   <div className="flex items-start justify-between">
@@ -738,6 +561,11 @@ export default function AIAssistant() {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {learningItems.length === 0 && (
+                <Card className="p-4 border border-dashed border-border/70 bg-card text-muted-foreground">
+                  No learning items yet. Ask the assistant to recommend topics.
+                </Card>
+              )}
               {learningItems.map((item) => (
                 <Card key={item.id} className="p-4 hover:shadow-lg transition-shadow bg-card border border-border text-foreground">
                   <div className="flex items-start justify-between">
@@ -762,7 +590,7 @@ export default function AIAssistant() {
                     </div>
                     <div className="w-full bg-muted rounded-full h-1.5">
                       <div 
-                        className="bg-emerald-500 h-1.5 rounded-full transition-all duration-300" 
+                        className="bg-primary h-1.5 rounded-full transition-all duration-300" 
                         style={{ width: `${item.progress}%` }}
                       />
                     </div>
@@ -773,7 +601,7 @@ export default function AIAssistant() {
                     <Button 
                       size="sm" 
                       variant={item.completed ? "secondary" : "default"}
-                      className={item.completed ? 'bg-emerald-800/70 text-white hover:bg-emerald-700' : 'bg-emerald-600 text-white hover:bg-emerald-500'}
+                      className={item.completed ? 'bg-primary/80 text-primary-foreground hover:bg-primary/70' : 'bg-primary text-primary-foreground hover:bg-primary/90'}
                       onClick={() => markLearningItemComplete(item.id)}
                     >
                       {item.completed ? 'Completed' : 'Mark Complete'}
@@ -790,13 +618,18 @@ export default function AIAssistant() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-semibold">Brainstorm Ideas</h3>
-              <Button onClick={addBrainstormIdea} className="bg-emerald-700 hover:bg-emerald-600 text-white">
+              <Button onClick={addBrainstormIdea} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                 <Plus className="h-4 w-4 mr-2" />
                 Add Idea
               </Button>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {brainstormIdeas.length === 0 && (
+                <Card className="p-4 border border-dashed border-border/70 bg-card text-muted-foreground">
+                  No brainstorm ideas yet. Start ideating to see them here.
+                </Card>
+              )}
               {brainstormIdeas.map((idea) => (
                 <Card key={idea.id} className="p-4 hover:shadow-lg transition-shadow bg-card border border-border text-foreground">
                   <div className="flex items-start justify-between">
@@ -850,6 +683,11 @@ export default function AIAssistant() {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {WELLNESS_SUGGESTIONS.length === 0 && (
+                <Card className="p-4 border border-dashed border-border/70 bg-card text-muted-foreground">
+                  No wellness suggestions yet. Try asking the assistant for personalized recommendations.
+                </Card>
+              )}
               {WELLNESS_SUGGESTIONS.map((suggestion) => (
                 <Card key={suggestion.id} className="p-4 hover:shadow-lg transition-shadow bg-card border border-border text-foreground">
                   <div className="flex items-start justify-between">
@@ -859,7 +697,7 @@ export default function AIAssistant() {
                   
                   <p className="mt-2 text-sm text-muted-foreground">{suggestion.description}</p>
                   
-                  <div className="mt-3 flex items-center justify-between text-xs text-emerald-200/70">
+                  <div className="mt-3 flex items-center justify-between text-xs text-primary/70">
                     <span className="flex items-center">
                       <Clock className="h-3 w-3 mr-1" />
                       {suggestion.duration} min
@@ -888,7 +726,7 @@ export default function AIAssistant() {
                   <Button
                     key={moodType}
                     variant={mood === moodType ? "default" : "outline"}
-                    className={`${mood === moodType ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'border-border text-foreground hover:bg-muted'} capitalize`}
+                    className={`${mood === moodType ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'border-border text-foreground hover:bg-muted'} capitalize`}
                     onClick={() => setMood(moodType)}
                   >
                     {moodType}

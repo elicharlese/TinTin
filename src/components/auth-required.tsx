@@ -3,7 +3,7 @@
 import type React from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
-import AuthModal from "./auth-modal"
+import AuthModal from "./forms/auth-modal"
 import { Button } from "./ui/button"
 import { LoadingSpinner } from "./ui/loading-spinner"
 import { useEffect } from "react"

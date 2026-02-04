@@ -20,12 +20,14 @@ export function BudgetSummary() {
 
   // Filter transactions for current month
   const currentMonthTransactions = transactions.filter((transaction) => {
+    if (!transaction.date) return false
     const date = new Date(transaction.date)
     return date >= currentMonthStart && date <= currentMonthEnd
   })
 
   // Filter transactions for previous month
   const previousMonthTransactions = transactions.filter((transaction) => {
+    if (!transaction.date) return false
     const date = new Date(transaction.date)
     return date >= previousMonthStart && date <= previousMonthEnd
   })

@@ -214,8 +214,8 @@ export const StaggeredAnimation = React.forwardRef<HTMLDivElement, StaggeredAnim
 StaggeredAnimation.displayName = "StaggeredAnimation"
 
 interface ResponsiveAnimationProps extends React.HTMLAttributes<HTMLDivElement> {
-  mobileAnimation?: string
-  desktopAnimation?: string
+  mobileAnimation?: "slideIn" | "fadeIn"
+  desktopAnimation?: "slideIn" | "fadeIn"
   children: React.ReactNode
 }
 

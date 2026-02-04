@@ -84,7 +84,6 @@ const getCoinGeckoId = (symbol: string): string => {
     'dot': 'polkadot',
     'doge': 'dogecoin',
     'shib': 'shiba-inu',
-    'matic': 'matic-network',
   }
 
   return symbolToId[symbol.toLowerCase()] || symbol.toLowerCase()
@@ -210,9 +209,154 @@ const createZeroMarketData = (): NonNullable<CryptoAsset["marketData"]> => ({
 })
 
 // Empty defaults - all data is user-generated
-const createDefaultWallets = (): CryptoWallet[] => []
-const createDefaultAssets = (): CryptoAsset[] => []
-const createDefaultTokenPrices = (): TokenPrice[] => []
+const createDefaultWallets = (): CryptoWallet[] => [
+  {
+    id: "demo-exchange-wallet",
+    name: "Binance Exchange",
+    type: "exchange",
+    exchange: "Binance",
+    balance: 26300, // Sum of CeFi assets
+    lastUpdated: new Date().toISOString(),
+    color: "#f59e0b",
+    notes: "Centralized exchange wallet",
+  },
+  {
+    id: "demo-defi-wallet",
+    name: "MetaMask DeFi",
+    type: "defi",
+    network: "ethereum",
+    balance: 2275, // Sum of DeFi assets
+    lastUpdated: new Date().toISOString(),
+    color: "#3b82f6",
+    notes: "DeFi protocol wallet",
+  },
+]
+const createDefaultAssets = (): CryptoAsset[] => [
+  // Sample CeFi assets
+  {
+    id: "demo-btc-cefi",
+    name: "Bitcoin",
+    symbol: "BTC",
+    marketType: "cefi",
+    amount: 0.5,
+    usdValue: 21500,
+    priceUsd: 43000,
+    network: "bitcoin",
+    walletId: "demo-exchange-wallet",
+    lastUpdated: new Date().toISOString(),
+    marketData: {
+      change24h: 2.5,
+      change7d: -1.2,
+      high24h: 44000,
+      low24h: 42000,
+      marketCap: 840000000000,
+      volume24h: 28000000000,
+    },
+  },
+  {
+    id: "demo-eth-cefi",
+    name: "Ethereum",
+    symbol: "ETH",
+    marketType: "cefi",
+    amount: 2.0,
+    usdValue: 4800,
+    priceUsd: 2400,
+    network: "ethereum",
+    walletId: "demo-exchange-wallet",
+    lastUpdated: new Date().toISOString(),
+    marketData: {
+      change24h: 3.1,
+      change7d: 5.2,
+      high24h: 2500,
+      low24h: 2300,
+      marketCap: 288000000000,
+      volume24h: 15000000000,
+    },
+  },
+  // Sample DeFi assets
+  {
+    id: "demo-uni-defi",
+    name: "Uniswap",
+    symbol: "UNI",
+    marketType: "defi",
+    amount: 100,
+    usdValue: 650,
+    priceUsd: 6.50,
+    network: "ethereum",
+    walletId: "demo-defi-wallet",
+    protocol: "Uniswap V3",
+    lastUpdated: new Date().toISOString(),
+    marketData: {
+      change24h: -1.8,
+      change7d: 8.4,
+      high24h: 6.80,
+      low24h: 6.20,
+      marketCap: 3900000000,
+      volume24h: 120000000,
+    },
+  },
+  {
+    id: "demo-aave-defi",
+    name: "Aave",
+    symbol: "AAVE",
+    marketType: "defi",
+    amount: 25,
+    usdValue: 1625,
+    priceUsd: 65.00,
+    network: "ethereum",
+    walletId: "demo-defi-wallet",
+    protocol: "Aave V3",
+    isStaked: true,
+    stakingApy: 4.2,
+    lastUpdated: new Date().toISOString(),
+    marketData: {
+      change24h: 1.2,
+      change7d: -2.1,
+      high24h: 66.50,
+      low24h: 63.80,
+      marketCap: 950000000,
+      volume24h: 45000000,
+    },
+  },
+]
+const createDefaultTokenPrices = (): TokenPrice[] => [
+  {
+    id: "bitcoin",
+    symbol: "BTC",
+    name: "Bitcoin",
+    priceUsd: 43000,
+    change24h: 2.5,
+    change7d: -1.2,
+    lastUpdated: new Date().toISOString(),
+  },
+  {
+    id: "ethereum",
+    symbol: "ETH",
+    name: "Ethereum",
+    priceUsd: 2400,
+    change24h: 3.1,
+    change7d: 5.2,
+    lastUpdated: new Date().toISOString(),
+  },
+  {
+    id: "uniswap",
+    symbol: "UNI",
+    name: "Uniswap",
+    priceUsd: 6.50,
+    change24h: -1.8,
+    change7d: 8.4,
+    lastUpdated: new Date().toISOString(),
+  },
+  {
+    id: "aave",
+    symbol: "AAVE",
+    name: "Aave",
+    priceUsd: 65.00,
+    change24h: 1.2,
+    change7d: -2.1,
+    lastUpdated: new Date().toISOString(),
+  },
+]
 
 export const useCryptoStore = create<CryptoStore>()(
   persist(
@@ -817,7 +961,7 @@ export const useCryptoStore = create<CryptoStore>()(
       },
     }),
     {
-      name: (state) => state.userId ? `crypto-storage-${state.userId}` : "crypto-storage-anonymous",
+      name: "crypto-storage",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         userId: state.userId,

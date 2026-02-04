@@ -147,13 +147,15 @@ export function CashflowChartWithBollingerBands({ className }: CashflowChartWith
                 tickFormatter={(value) => `$${value.toLocaleString()}`}
               />
               <Tooltip
-                formatter={(value: number, name: string) => [
-                  `$${value.toLocaleString()}`,
-                  name === 'cashflow' ? 'Cashflow' :
-                  name === 'upper' ? 'Upper Band' :
-                  name === 'lower' ? 'Lower Band' :
-                  name === 'sma' ? 'SMA' : name
-                ]}
+                formatter={(value?: number | string, name?: string) => {
+                  const numeric = typeof value === 'number' ? value : Number(value ?? 0)
+                  const label = name === 'cashflow' ? 'Cashflow'
+                    : name === 'upper' ? 'Upper Band'
+                    : name === 'lower' ? 'Lower Band'
+                    : name === 'sma' ? 'SMA'
+                    : name ?? ''
+                  return [`$${numeric.toLocaleString()}`, label]
+                }}
                 labelFormatter={(label) => `Date: ${label}`}
               />
               <Legend />

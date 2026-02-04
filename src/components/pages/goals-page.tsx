@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 import { format, parseISO, addMonths, differenceInMonths } from "date-fns"
@@ -32,6 +33,7 @@ import {
 import { useGoalsStore, type Goal } from "@/hooks/use-goals-store"
 
 export function GoalsPage() {
+  const [activeTab, setActiveTab] = useState("all")
   const { goals, addGoal, updateGoal, deleteGoal } = useGoalsStore()
   const [isAddingGoal, setIsAddingGoal] = useState(false)
   const [editingGoal, setEditingGoal] = useState<string | null>(null)
@@ -178,159 +180,242 @@ export function GoalsPage() {
         </Button>
       </div>
 
-      {goals.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <Target className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-medium mb-2">No Financial Goals Yet</h3>
-            <p className="text-muted-foreground text-center mb-4">
-              Set financial goals to help you stay on track with your savings and investments.
-            </p>
-            <Button
-              onClick={() => {
-                resetForm()
-                setIsAddingGoal(true)
-              }}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Create Your First Goal
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {goals.map((goal) => {
-            const percentage = (goal.currentAmount / goal.targetAmount) * 100
-            const remaining = goal.targetAmount - goal.currentAmount
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="all">All Goals</TabsTrigger>
+          <TabsTrigger value="savings">Savings</TabsTrigger>
+          <TabsTrigger value="investment">Investment</TabsTrigger>
+          <TabsTrigger value="completed">Completed</TabsTrigger>
+        </TabsList>
 
-            // Calculate months remaining
-            const today = new Date()
-            const targetDate = parseISO(goal.targetDate)
-            const monthsRemaining = differenceInMonths(targetDate, today)
+        <TabsContent value="all" className="space-y-4">
+          {goals.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-12">
+                <Target className="h-12 w-12 text-muted-foreground mb-4" />
+                <h3 className="text-lg font-medium mb-2">No Financial Goals Yet</h3>
+                <p className="text-muted-foreground text-center mb-4">
+                  Set financial goals to help you stay on track with your savings and investments.
+                </p>
+                <Button
+                  onClick={() => {
+                    resetForm()
+                    setIsAddingGoal(true)
+                  }}
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  Create Your First Goal
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {goals.map((goal) => {
+                const percentage = (goal.currentAmount / goal.targetAmount) * 100
+                const remaining = goal.targetAmount - goal.currentAmount
 
-            // Calculate monthly contribution needed
-            const monthlyContribution = monthsRemaining > 0 ? remaining / monthsRemaining : remaining
+                // Calculate months remaining
+                const today = new Date()
+                const targetDate = parseISO(goal.targetDate)
+                const monthsRemaining = differenceInMonths(targetDate, today)
 
-            return (
-              <div key={goal.id}>
-                <Card>
-                  {goal.imageUrl && (
-                    <div className="relative w-full h-48 overflow-hidden rounded-t-lg">
-                      <img
-                        src={goal.imageUrl || "/placeholder.svg"}
-                        alt={goal.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center mr-3">
-                        {getIcon(goal.icon)}
+                // Calculate monthly contribution needed
+                const monthlyContribution = monthsRemaining > 0 ? remaining / monthsRemaining : remaining
+
+                return (
+                  <Card key={goal.id}>
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          {goal.icon === "target" && <Target className="h-5 w-5 text-primary" />}
+                          {goal.icon === "trending-up" && <TrendingUp className="h-5 w-5 text-green-600" />}
+                          {goal.icon === "piggy-bank" && <PiggyBank className="h-5 w-5 text-blue-600" />}
+                          <CardTitle className="text-lg">{goal.name}</CardTitle>
+                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuItem onClick={() => handleEditGoal(goal)}>
+                              <Edit className="mr-2 h-4 w-4" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => handleDeleteGoal(goal.id)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
-                      <div>
-                        <CardTitle className="text-base">{goal.name}</CardTitle>
-                        <CardDescription>{goal.category}</CardDescription>
-                      </div>
-                    </div>
+                      <CardDescription>{goal.description}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Progress</span>
+                            <span>{percentage.toFixed(1)}%</span>
+                          </div>
+                          <Progress value={percentage} className="h-2" />
+                        </div>
 
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <Edit className="h-4 w-4" />
-                          <span className="sr-only">Actions</span>
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => loadGoalForEditing(goal.id)}>
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit Goal
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-red-600" onClick={() => handleDeleteGoal(goal.id)}>
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete Goal
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <p className="text-muted-foreground">Current</p>
+                            <p className="font-medium">${goal.currentAmount.toLocaleString()}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">Target</p>
+                            <p className="font-medium">${goal.targetAmount.toLocaleString()}</p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <p className="text-muted-foreground">Remaining</p>
+                            <p className="font-medium">${remaining.toLocaleString()}</p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">Target Date</p>
+                            <p className="font-medium">{format(parseISO(goal.targetDate), "MMM yyyy")}</p>
+                          </div>
+                        </div>
+
+                        {monthsRemaining > 0 && (
+                          <div className="text-sm">
+                            <p className="text-muted-foreground">Monthly contribution needed</p>
+                            <p className="font-medium">${monthlyContribution.toFixed(2)}</p>
+                          </div>
+                        )}
+
+                        {goal.category && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
+                              {goal.category}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )
+              })}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="savings" className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {goals.filter(g => g.category === 'Savings').map((goal) => {
+              const percentage = (goal.currentAmount / goal.targetAmount) * 100
+              return (
+                <Card key={goal.id}>
+                  <CardHeader>
+                    <CardTitle className="text-lg">{goal.name}</CardTitle>
+                    <CardDescription>{goal.description}</CardDescription>
                   </CardHeader>
-
-                  <CardContent className="p-6">
-                    <div className="mb-4">
-                      <div className="flex justify-between mb-1">
-                        <div className="text-sm text-muted-foreground">Progress</div>
-                        <div className="text-sm font-medium">{percentage.toFixed(0)}%</div>
-                      </div>
-                      <Progress value={percentage} className="h-2" />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 text-sm mb-4">
+                  <CardContent>
+                    <div className="space-y-4">
                       <div>
-                        <div className="text-muted-foreground">Current</div>
-                        <div className="font-medium">
-                          {goal.currentAmount.toLocaleString("en-US", {
-                            style: "currency",
-                            currency: "USD",
-                          })}
+                        <div className="flex justify-between text-sm mb-2">
+                          <span>Progress</span>
+                          <span>{percentage.toFixed(1)}%</span>
                         </div>
+                        <Progress value={percentage} className="h-2" />
                       </div>
-                      <div>
-                        <div className="text-muted-foreground">Target</div>
-                        <div className="font-medium">
-                          {goal.targetAmount.toLocaleString("en-US", {
-                            style: "currency",
-                            currency: "USD",
-                          })}
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">Current</p>
+                          <p className="font-medium">${goal.currentAmount.toLocaleString()}</p>
                         </div>
-                      </div>
-                      <div>
-                        <div className="text-muted-foreground">Monthly Need</div>
-                        <div className="font-medium">
-                          {monthlyContribution.toLocaleString("en-US", {
-                            style: "currency",
-                            currency: "USD",
-                            maximumFractionDigits: 0,
-                          })}
+                        <div>
+                          <p className="text-muted-foreground">Target</p>
+                          <p className="font-medium">${goal.targetAmount.toLocaleString()}</p>
                         </div>
-                      </div>
-                      <div>
-                        <div className="text-muted-foreground">Target Date</div>
-                        <div className="font-medium">{format(parseISO(goal.targetDate), "MMM d, yyyy")}</div>
                       </div>
                     </div>
-
-                    {goal.description && (
-                      <div className="text-sm text-muted-foreground border-t pt-2">
-                        <strong>Description:</strong> {goal.description}
-                      </div>
-                    )}
-
-                    {goal.referenceUrl && (
-                      <div className="text-sm text-muted-foreground border-t pt-2">
-                        <strong>Reference:</strong>{" "}
-                        <a
-                          href={goal.referenceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-500 hover:underline"
-                        >
-                          {goal.referenceUrl}
-                        </a>
-                      </div>
-                    )}
-
-                    {goal.notes && (
-                      <div className="text-xs text-muted-foreground border-t pt-2">
-                        <strong>Notes:</strong> {goal.notes}
-                      </div>
-                    )}
                   </CardContent>
                 </Card>
-              </div>
-            )
-          })}
-        </div>
-      )}
+              )
+            })}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="investment" className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {goals.filter(g => g.category === 'Investment').map((goal) => {
+              const percentage = (goal.currentAmount / goal.targetAmount) * 100
+              return (
+                <Card key={goal.id}>
+                  <CardHeader>
+                    <CardTitle className="text-lg">{goal.name}</CardTitle>
+                    <CardDescription>{goal.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div>
+                        <div className="flex justify-between text-sm mb-2">
+                          <span>Progress</span>
+                          <span>{percentage.toFixed(1)}%</span>
+                        </div>
+                        <Progress value={percentage} className="h-2" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">Current</p>
+                          <p className="font-medium">${goal.currentAmount.toLocaleString()}</p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Target</p>
+                          <p className="font-medium">${goal.targetAmount.toLocaleString()}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="completed" className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {goals.filter(g => g.currentAmount >= g.targetAmount).map((goal) => (
+              <Card key={goal.id} className="border-green-200 bg-green-50/50">
+                <CardHeader>
+                  <CardTitle className="text-lg text-green-700">{goal.name}</CardTitle>
+                  <CardDescription>{goal.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-green-600">Completed!</div>
+                      <p className="text-sm text-muted-foreground">Target achieved</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Final Amount</p>
+                        <p className="font-medium">${goal.currentAmount.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Target</p>
+                        <p className="font-medium">${goal.targetAmount.toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
 
       {/* Add/Edit Goal Dialog */}
       <Dialog

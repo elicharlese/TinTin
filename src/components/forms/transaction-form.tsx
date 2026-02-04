@@ -29,13 +29,14 @@ interface TransactionFormProps {
 }
 
 export function TransactionForm({ transaction, onSubmit, onCancel }: TransactionFormProps) {
-  const { categories, addTransaction, updateTransaction } = useBudgetStore()
+  const { categories, accounts, addTransaction, updateTransaction } = useBudgetStore()
 
   const [date, setDate] = useState<Date | undefined>(transaction ? (transaction.date ? new Date(transaction.date) : undefined) : new Date())
   const [description, setDescription] = useState(transaction?.description || "")
   const [amount, setAmount] = useState(transaction ? Math.abs(transaction.amount).toString() : "")
   const [isExpense, setIsExpense] = useState(transaction ? transaction.amount < 0 : true)
   const [categoryId, setCategoryId] = useState(transaction?.categoryId || "")
+  const [accountId, setAccountId] = useState(transaction?.accountId || (accounts.length > 0 ? accounts[0].id : ""))
   const [notes, setNotes] = useState(transaction?.notes || "")
 
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false)
@@ -76,6 +77,7 @@ export function TransactionForm({ transaction, onSubmit, onCancel }: Transaction
         description,
         amount: finalAmount,
         categoryId,
+        accountId,
         notes,
       })
     } else {
@@ -84,6 +86,7 @@ export function TransactionForm({ transaction, onSubmit, onCancel }: Transaction
         description,
         amount: finalAmount,
         categoryId,
+        accountId,
         notes,
       })
     }
@@ -113,17 +116,33 @@ export function TransactionForm({ transaction, onSubmit, onCancel }: Transaction
         </div>
 
         <div className="w-1/2 space-y-2">
-          <Label htmlFor="type">Type</Label>
-          <Select value={isExpense ? "expense" : "income"} onValueChange={(value) => setIsExpense(value === "expense")}>
+          <Label htmlFor="account">Account</Label>
+          <Select value={accountId} onValueChange={setAccountId} required>
             <SelectTrigger>
-              <SelectValue placeholder="Select type" />
+              <SelectValue placeholder="Select account" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="expense">Expense</SelectItem>
-              <SelectItem value="income">Income</SelectItem>
+              {accounts.map((account) => (
+                <SelectItem key={account.id} value={account.id}>
+                  {account.name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="type">Type</Label>
+        <Select value={isExpense ? "expense" : "income"} onValueChange={(value) => setIsExpense(value === "expense")}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="expense">Expense</SelectItem>
+            <SelectItem value="income">Income</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-2">

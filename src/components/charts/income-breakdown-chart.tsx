@@ -88,7 +88,10 @@ export function IncomeBreakdownChart() {
             fill="#8884d8"
             dataKey="value"
             nameKey="name"
-            label={({ name, percent }) => (percent > 0.05 ? `${name}: ${(percent * 100).toFixed(0)}%` : "")}
+            label={({ name, percent }) => {
+              const pct = percent ?? 0
+              return pct > 0.05 ? `${name}: ${(pct * 100).toFixed(0)}%` : ""
+            }}
             strokeWidth={0.5}
             stroke="var(--background)"
           >

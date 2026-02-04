@@ -50,7 +50,7 @@ export const PUT = createApiHandler(async (req: NextRequest, { params }: RoutePa
 
   const updateData = await validateBody(UpdateTransactionSchema, req)
 
-  const { data, error } = await supabaseAdmin()
+  const { data, error } = await (supabaseAdmin() as any)
     .from('transactions')
     .update(updateData)
     .eq('id', params.id)

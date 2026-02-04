@@ -228,7 +228,7 @@ export function BudgetTodayBoard() {
   const todayTransactions = useMemo(
     () =>
       transactions.filter((transaction) =>
-        isSameDay(new Date(transaction.date), today),
+        transaction.date && isSameDay(new Date(transaction.date), today),
       ),
     [transactions, today],
   )
@@ -242,6 +242,7 @@ export function BudgetTodayBoard() {
   const periodSpentToDate = useMemo(() => {
     return transactions
       .filter((transaction) => {
+        if (!transaction.date) return false
         const date = new Date(transaction.date)
         return date >= periodStart && date <= endOfDay(today) && transaction.amount < 0
       })
@@ -269,7 +270,7 @@ export function BudgetTodayBoard() {
 
       const daySpent = transactions
         .filter((transaction) =>
-          isSameDay(new Date(transaction.date), currentDay),
+          transaction.date && isSameDay(new Date(transaction.date), currentDay),
         )
         .filter((transaction) => transaction.amount < 0)
         .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0)
@@ -332,18 +333,18 @@ export function BudgetTodayBoard() {
     color: column.color,
     icon: column.icon,
     badgeClass: "text-foreground",
-    items: filteredAndSortedSummaries
-      .filter((budget) => budget.status === column.id)
-      .map((budget) => ({
-        id: budget.id,
-        title: budget.name,
-        description: `${currency(budget.spent)} of ${currency(budget.amount)} spent`,
-        metadata: { budget },
-      })),
+     items: filteredAndSortedSummaries
+        .filter((budget) => budget.status === column.id)
+        .map((budget) => ({
+          id: budget.id,
+          title: budget.name,
+          description: `${currency(budget.spent)} of ${currency(budget.amount)} spent`,
+          budget,
+        })),
   }))
 
   const renderBudgetCard = (item: BudgetKanbanItem) => {
-    const budget = item.metadata?.budget as BudgetSummary
+    const budget = item.budget
     const StatusIcon = statusColumns.find((col) => col.id === budget.status)?.icon || CheckCircle
 
     return (
@@ -568,7 +569,7 @@ export function BudgetTodayBoard() {
                         <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
                         <YAxis tickFormatter={(value) => `$${Math.round(value / 1000)}k`} tickLine={false} axisLine={false} fontSize={12} />
                         <Tooltip
-                          formatter={(value: number) => currency(value)}
+                          formatter={(value: number | undefined) => value !== undefined ? currency(value) : ''}
                           contentStyle={{ background: "hsl(var(--background))", borderRadius: 12, border: "1px solid hsl(var(--border))" }}
                         />
                         <Line type="monotone" dataKey="target" stroke="hsl(var(--muted-foreground))" strokeWidth={2} dot={false} />

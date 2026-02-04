@@ -7,7 +7,7 @@ export interface Job {
   title: string;
   company: string;
   applicationDate: string; // ISO date string
-  notes: string;
+  notes?: string;
   priority: JobPriority;
   dueDate?: string; // ISO date string for follow-ups
   status: JobStatus;

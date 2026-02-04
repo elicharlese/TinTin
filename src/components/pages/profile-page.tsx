@@ -355,7 +355,17 @@ function ProfileContent() {
       const formData = new FormData()
       formData.append("avatar", file)
 
-      const walletHeaders = await getWalletAuthHeaders()
+      let walletHeaders: Record<string, string> = {}
+      try {
+        walletHeaders = await getWalletAuthHeaders()
+      } catch (error) {
+        console.warn("Wallet auth failed, trying without auth:", error)
+        // Add wallet address if available from auth user
+        if (authUser?.walletAddress) {
+          formData.append("walletAddress", authUser.walletAddress)
+        }
+      }
+
       const response = await fetch("/api/profile/avatar", {
         method: "POST",
         headers: walletHeaders,
@@ -624,8 +634,8 @@ function ProfileContent() {
             <div className="flex flex-col items-center space-y-4">
               <div className="relative">
                 <Avatar className="w-20 h-20">
-                  <AvatarImage src={user.avatar} />
-                  <AvatarFallback className="text-xl bg-primary text-primary-foreground">
+                  <AvatarImage src={user.avatar} alt="Profile" />
+                  <AvatarFallback className="text-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground font-semibold">
                     {user.name
                       .split(" ")
                       .map((part: string) => part[0])
@@ -1428,7 +1438,7 @@ function ProfileContent() {
   )
 }
 
-export default function ProfilePage() {
+export function ProfilePage() {
   return (
     <Suspense fallback={<div className="p-8 text-center">Loading profile...</div>}>
       <ProfileContent />

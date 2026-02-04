@@ -27,8 +27,8 @@ export function BudgetTodayEnhanced() {
 
   const todaysTransactions = useMemo(() => {
     return transactions
-      .filter((tx) => new Date(tx.date).toDateString() === todayKey)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .filter((tx) => tx.date && new Date(tx.date).toDateString() === todayKey)
+      .sort((a, b) => new Date(b.date!).getTime() - new Date(a.date!).getTime())
   }, [transactions, todayKey])
 
   const activePeriod = useMemo(() => budgetPeriods.find((period) => period.isActive), [budgetPeriods])
@@ -211,7 +211,7 @@ export function BudgetTodayEnhanced() {
                         </Badge>
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          {format(new Date(transaction.date), "HH:mm")}
+                          {format(new Date(transaction.date!), "HH:mm")}
                         </span>
                       </div>
                     </div>

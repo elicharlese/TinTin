@@ -12,6 +12,11 @@ export const getEnvVar = (key: string, defaultValue?: string): string => {
 }
 
 export const isEnvConfigured = (): boolean => {
+  // Force fallback in development unless explicitly enabled
+  if (process.env.NODE_ENV === 'development' && process.env.SUPABASE_ENABLED !== 'true') {
+    return false
+  }
+
   const requiredVars = [
     'NEXT_PUBLIC_SUPABASE_URL',
     'NEXT_PUBLIC_SUPABASE_ANON_KEY',

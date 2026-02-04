@@ -73,6 +73,9 @@ export function BudgetSpreadsheet() {
       }
 
       if (sortField === "date") {
+        if (!a.date && !b.date) return 0
+        if (!a.date) return sortDirection === "asc" ? -1 : 1
+        if (!b.date) return sortDirection === "asc" ? 1 : -1
         return sortDirection === "asc"
           ? new Date(a.date).getTime() - new Date(b.date).getTime()
           : new Date(b.date).getTime() - new Date(a.date).getTime()

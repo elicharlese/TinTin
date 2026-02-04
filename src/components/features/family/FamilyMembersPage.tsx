@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useAuth } from "@/hooks/use-auth"
-import type { CreateFamilyMember, FamilyMember } from "@/lib/schemas"
+import type { CreateFamilyMember, FamilyMember, UpdateFamilyMember } from "@/lib/schemas"
 import { FamilyMemberDialog } from "@/components/forms/family-member-dialog"
 
 type EnhancedFamilyMember = FamilyMember & {
@@ -114,7 +114,7 @@ export function FamilyMembersPage() {
     void loadMembers()
   }, [loadMembers])
 
-  const handleCreateMember = async (payload: CreateFamilyMember) => {
+  const handleCreateMember = async (payload: CreateFamilyMember | UpdateFamilyMember) => {
     const headers = await getWalletAuthHeaders()
     const res = await fetch("/api/family-members", {
       method: "POST",
@@ -130,7 +130,7 @@ export function FamilyMembersPage() {
       throw new Error("Failed to create member")
     }
 
-    setMembers((prev) => [enrichMember(json.data, 0), ...prev])
+    setMembers((prev) => [enrichMember(json.data!, 0), ...prev])
     await loadMembers()
   }
 
