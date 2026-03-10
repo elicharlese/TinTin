@@ -329,7 +329,7 @@ export function BottomQuickNav() {
                       <button
                         type="button"
                         onClick={handleCollapse}
-                        className="grid h-7 w-7 place-items-center rounded-lg border border-border/60 bg-background/90 text-muted-foreground shadow-sm transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="grid h-8 w-8 place-items-center rounded-lg border border-border/60 bg-background/90 text-muted-foreground shadow-sm transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-[44px] min-w-[44px]"
                         aria-label="Collapse quick nav"
                       >
                         <ChevronDown className="h-4 w-4" />
@@ -344,7 +344,7 @@ export function BottomQuickNav() {
                         type="button"
                         onClick={() => handleOpen("renewal")}
                         className={cn(
-                          "group relative grid h-7 w-7 place-items-center rounded-lg",
+                          "group relative grid h-8 w-8 place-items-center rounded-lg min-h-[44px] min-w-[44px]",
                           "text-muted-foreground transition-colors hover:text-foreground",
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           activePanel === "renewal" && "bg-muted/70 text-foreground",
@@ -370,7 +370,7 @@ export function BottomQuickNav() {
                             type="button"
                             onClick={() => handleOpen(key)}
                             className={cn(
-                              "group relative grid h-7 w-7 place-items-center rounded-lg",
+                              "group relative grid h-8 w-8 place-items-center rounded-lg min-h-[44px] min-w-[44px]",
                               "text-muted-foreground transition-all",
                               "hover:bg-muted/70 hover:text-foreground",
                               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

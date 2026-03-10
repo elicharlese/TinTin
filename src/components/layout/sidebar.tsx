@@ -316,12 +316,12 @@ export default function Sidebar({ className }: SidebarProps) {
       <>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-10 w-10 absolute left-4 top-3 z-50">
+            <Button variant="ghost" size="icon" className="h-12 w-12 absolute left-4 top-3 z-50 md:h-10 md:w-10">
               <ViewSidebarIcon sx={{ fontSize: 24 }} />
               <span className="sr-only">Toggle navigation menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-0 flex flex-col">
+          <SheetContent side="left" className="w-72 sm:w-64 p-0 flex flex-col">
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <div className="flex-1 overflow-y-auto">{sidebarContent}</div>
             <div className="border-t border-border/40 bg-sidebar">
@@ -372,7 +372,7 @@ function NavItem({ href, icon, label, isCollapsed, match = "prefix" }: NavItemPr
     <Link
       href={href}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-fast",
+        "flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-all duration-fast min-h-[44px]",
         isActive
           ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
           : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-foreground",

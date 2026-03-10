@@ -101,14 +101,14 @@ function FeatureCard({
 
   return (
     <div
-      className="feature-card group relative overflow-hidden rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg transition-colors duration-300 hover:border-primary/50 hover:shadow-primary/20"
+      className="feature-card group relative overflow-hidden rounded-2xl border border-border/50 bg-card/90 p-6 shadow-lg transition-colors duration-300 hover:border-primary/30 hover:shadow-primary/10"
     >
-      <div className="pointer-events-none absolute inset-0 bg-white/5 backdrop-blur-[2px] opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-0" />
+      <div className="pointer-events-none absolute inset-0 bg-white/3 backdrop-blur-[1px] opacity-0 transition-opacity duration-300 group-hover:opacity-50 z-0" />
       <CoinsOverlay />
 
       <div className="relative z-10">
         <div className="flex items-start justify-between mb-4">
-          <div className="rounded-xl bg-primary/5 p-3 text-primary transition-colors group-hover:bg-primary/10">
+          <div className="rounded-xl bg-primary/3 p-3 text-primary transition-colors group-hover:bg-primary/6">
             {icon}
           </div>
           {badge && (
@@ -124,12 +124,12 @@ function FeatureCard({
           </div>
         )}
 
-        <h3 className="text-lg font-semibold tracking-tight mb-2 transition-colors group-hover:text-primary">{title}</h3>
+        <h3 className="text-lg font-semibold tracking-tight mb-2 transition-colors group-hover:text-primary/90">{title}</h3>
         <p className="text-muted-foreground leading-relaxed text-sm">{description}</p>
       </div>
       <div
-        className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-0"
-        style={{ background: "radial-gradient(circle at top, hsl(var(--primary)/0.12), transparent 55%)" }}
+        className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300 group-hover:opacity-40 z-0"
+        style={{ background: "radial-gradient(circle at top, hsl(var(--primary)/0.06), transparent 55%)" }}
       />
     </div>
   )
@@ -144,7 +144,7 @@ function CoinsOverlay() {
   ]
 
   return (
-    <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 z-0">
+    <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-40 z-0">
       {coins.map((coin, index) => (
         <div
           key={index}

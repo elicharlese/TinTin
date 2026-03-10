@@ -78,14 +78,35 @@ function WalletPersistenceBridge() {
     if (window.ethereum?.isMetaMask) {
       console.warn("[wallet] MetaMask detected but this app uses Solana wallets. Please install Phantom or Solflare wallet.")
       toast({
-        title: "Wallet Extension Conflict",
-        description: "MetaMask conflicts with Solana wallets. Please disable MetaMask or install Phantom/Solflare for best experience.",
+        title: "Solana Wallet Required",
+        description: "This app uses Solana blockchain. Please install Phantom or Solflare wallet instead of MetaMask.",
         variant: "destructive",
+        action: (
+          <div className="flex gap-2 mt-2">
+            <a 
+              href="https://phantom.app/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-xs underline hover:no-underline"
+            >
+              Install Phantom
+            </a>
+            <span className="text-xs">or</span>
+            <a 
+              href="https://solflare.com/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-xs underline hover:no-underline"
+            >
+              Install Solflare
+            </a>
+          </div>
+        ),
       })
     }
     
     // Check for Solflare and warn about standard wallet registration
-    if (window.solflare) {
+    if ((window as any).solflare) {
       console.warn("[wallet] Solflare was registered as a Standard Wallet. Consider removing Solflare adapter if not needed.")
     }
   }, [])

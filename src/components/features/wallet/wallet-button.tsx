@@ -17,7 +17,7 @@ type WalletButtonProps = React.ComponentProps<typeof Button> & {
   walletHint?: string
 }
 
-const PRIORITIZED_WALLETS: ReadonlyArray<string> = ["MetaMask", "Phantom", "Solflare"]
+const PRIORITIZED_WALLETS: ReadonlyArray<string> = ["Phantom", "Solflare"]
 
 const truncateIdentifier = (value: string, head = 6, tail = 4) => {
   if (!value) return ""

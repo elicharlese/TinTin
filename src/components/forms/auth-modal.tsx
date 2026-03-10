@@ -35,7 +35,7 @@ export default function AuthModal({ children }: AuthModalProps) {
 
   return (
     <>
-      <div onClick={() => setOpen(true)}>{children}</div>
+      <div role="button" tabIndex={0} onClick={() => setOpen(true)} onKeyDown={(e) => e.key === 'Enter' && setOpen(true)}>{children}</div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>

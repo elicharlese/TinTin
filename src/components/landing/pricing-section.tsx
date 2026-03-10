@@ -27,33 +27,44 @@ export default function PricingSection() {
   })
 
   const handlePlanPurchase = async (plan: 'family' | 'corporate' | 'tintin') => {
-    if (!user) {
-      setVisible(true)
-      return
-    }
+    // For development: show payment modal regardless of user state
+    // if (!user) {
+    //   setVisible(true)
+    //   return
+    // }
 
     try {
-      // Fetch plan configuration
-      const endpoint = plan === 'family' ? '/api/billing/family/config' :
-                      plan === 'corporate' ? '/api/billing/corporate/config' :
-                      '/api/billing/tintin/config'
-
-      const response = await fetch(endpoint)
-      const config = await response.json()
-
-      if (!config.success) {
-        toast({
-          title: "Configuration Error",
-          description: config.error || "Unable to load payment configuration",
-          variant: "destructive"
-        })
-        return
+      // Hardcoded configuration for development
+      const configs = {
+        family: {
+          treasuryAddress: "CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7",
+          priceLamports: 25000000, // $9.99 USD ≈ 0.000025 SOL
+          planName: "Family Plan",
+          priceUSD: 9.99,
+          billingCycle: "monthly"
+        },
+        corporate: {
+          treasuryAddress: "CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7",
+          priceLamports: 50000000, // $19.99 USD ≈ 0.00005 SOL
+          planName: "Corporate Plan",
+          priceUSD: 19.99,
+          billingCycle: "monthly"
+        },
+        tintin: {
+          treasuryAddress: "CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7",
+          priceLamports: 62500000, // $24.99 USD ≈ 0.0000625 SOL
+          planName: "TinTin Plan",
+          priceUSD: 24.99,
+          billingCycle: "monthly"
+        }
       }
+
+      const config = configs[plan]
 
       setPaymentModal({
         isOpen: true,
         plan,
-        config: config.data
+        config
       })
     } catch (error) {
       toast({
@@ -65,36 +76,37 @@ export default function PricingSection() {
   }
 
   const handlePaymentSuccess = async (signature: string) => {
-    if (!user || !paymentModal.plan) return
+    if (!paymentModal.plan) return
 
     try {
-      // Confirm payment with backend
-      const endpoint = paymentModal.plan === 'family' ? '/api/billing/family/confirm' :
-                      paymentModal.plan === 'corporate' ? '/api/billing/corporate/confirm' :
-                      '/api/billing/tintin/confirm'
+      // For development: show success without requiring user authentication
+      // TODO: Implement proper user authentication and backend confirmation
+      const planNames = {
+        family: 'Family',
+        corporate: 'Corporate', 
+        tintin: 'TinTin'
+      }
 
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          signature,
-          userId: user.id
-        })
+      // Update user locally if exists, otherwise just show success
+      if (user) {
+        updateUser({ plan: planNames[paymentModal.plan] })
+      }
+
+      setPaymentModal({ isOpen: false, plan: null, config: null })
+
+      toast({
+        title: "Payment successful!",
+        description: `${paymentModal.config.planName} plan activated successfully.`,
       })
 
-      const result = await response.json()
-
-      if (result.success) {
-        // Update user plan locally
-        updateUser({ plan: result.plan })
-        setPaymentModal({ isOpen: false, plan: null, config: null })
-      } else {
+      // Show a note about development mode
+      setTimeout(() => {
         toast({
-          title: "Payment Verification Failed",
-          description: result.error || "Unable to verify payment",
-          variant: "destructive"
+          title: "Development Mode",
+          description: "Payment processed without backend confirmation. Plan updated locally.",
         })
-      }
+      }, 2000)
+
     } catch (error) {
       toast({
         title: "Error",

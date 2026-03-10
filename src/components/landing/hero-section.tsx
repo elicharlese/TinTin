@@ -12,7 +12,7 @@ export default function HeroSection() {
   const { setVisible } = useWalletModal()
 
   return (
-    <section className="container mx-auto px-4 pt-10 pb-16 md:pt-16 md:pb-24 flex flex-col items-center text-center relative overflow-hidden">
+    <section className="w-full px-4 pt-10 pb-16 md:pt-16 md:pb-24 flex flex-col items-center text-center relative overflow-hidden">
       {/* Background gradient animation */}
       <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5 animate-pulse" />
 

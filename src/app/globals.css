@@ -69,18 +69,18 @@
 
 .feature-card .pixel-coin {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border-radius: 6px;
   background:
-    linear-gradient(90deg, hsl(var(--primary)) 0 50%, hsl(var(--primary) / 0.5) 50% 100%),
-    linear-gradient(0deg, hsl(var(--primary) / 0.2), hsl(var(--primary) / 0.2));
+    linear-gradient(90deg, hsl(var(--primary)) 0 50%, hsl(var(--primary) / 0.4) 50% 100%),
+    linear-gradient(0deg, hsl(var(--primary) / 0.15), hsl(var(--primary) / 0.15));
   background-size: 100% 100%, 6px 6px;
   box-shadow:
-    0 0 0 2px rgba(9, 9, 9, 0.3) inset,
-    0 8px 18px rgba(0, 0, 0, 0.25);
+    0 0 0 1px rgba(9, 9, 9, 0.2) inset,
+    0 4px 12px rgba(0, 0, 0, 0.15);
   image-rendering: pixelated;
-  opacity: 0.9;
+  opacity: 0.6;
   animation-name: coinFloat, coinBlink;
   animation-timing-function: ease-in-out, steps(4);
   animation-iteration-count: infinite;
@@ -90,15 +90,15 @@
 .feature-card .pixel-coin::after {
   content: "";
   position: absolute;
-  inset: 4px;
+  inset: 3px;
   border-radius: 4px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  filter: drop-shadow(0 0 4px rgba(255, 233, 160, 0.3));
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  filter: drop-shadow(0 0 2px rgba(255, 233, 160, 0.15));
 }
 
 .feature-card .pixel-coin::after {
-  inset: 9px;
-  border-color: rgba(0, 0, 0, 0.2);
+  inset: 6px;
+  border-color: rgba(0, 0, 0, 0.15);
 }
 
 .advantage-card .vs-competitor {
@@ -180,7 +180,7 @@
     transform: translateY(0) scale(var(--coin-scale, 1));
   }
   50% {
-    transform: translateY(-10px) scale(calc(var(--coin-scale, 1) * 1.05));
+    transform: translateY(-6px) scale(calc(var(--coin-scale, 1) * 1.02));
   }
   100% {
     transform: translateY(0) scale(var(--coin-scale, 1));
@@ -189,12 +189,12 @@
 
 @keyframes coinBlink {
   0%, 100% {
-    filter: drop-shadow(0 0 12px rgba(255, 223, 128, 0.2));
-    opacity: 0.85;
+    filter: drop-shadow(0 0 6px rgba(255, 223, 128, 0.1));
+    opacity: 0.5;
   }
   50% {
-    filter: drop-shadow(0 0 18px rgba(255, 223, 128, 0.35));
-    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(255, 223, 128, 0.18));
+    opacity: 0.7;
   }
 }
 
@@ -387,10 +387,10 @@
 }
 
 .feature-card:hover .feature-coin {
-  opacity: 1;
+  opacity: 0.7;
   animation-name: feature-coin-fall;
-  animation-duration: 650ms;
-  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation-duration: 750ms;
+  animation-timing-function: cubic-bezier(0.3, 0.8, 0.4, 0.9);
   animation-fill-mode: both;
 }
 

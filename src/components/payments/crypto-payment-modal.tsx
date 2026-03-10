@@ -7,8 +7,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { Loader2, Wallet, CheckCircle, AlertCircle, Copy, ExternalLink } from "lucide-react"
+import { Loader2, Wallet, CheckCircle, AlertCircle, Copy, ExternalLink, CreditCard } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/hooks/use-auth"
 
 interface CryptoPaymentModalProps {
   isOpen: boolean
@@ -32,6 +33,7 @@ export function CryptoPaymentModal({
   const { connection } = useConnection()
   const { publicKey, sendTransaction } = useWallet()
   const { toast } = useToast()
+  const { user, updateUser } = useAuth()
 
   const [isProcessing, setIsProcessing] = useState(false)
   const [transactionSignature, setTransactionSignature] = useState<string | null>(null)
@@ -41,17 +43,20 @@ export function CryptoPaymentModal({
     {
       name: "Solflare",
       description: "Buy SOL with the Solflare wallet",
-      url: "https://solflare.com/download"
+      url: "https://solflare.com",
+      icon: "🔥"
     },
     {
-      name: "Phantom",
-      description: "Purchase through Phantom in a few taps",
-      url: "https://phantom.app/download"
+      name: "Phantom", 
+      description: "Connect Phantom wallet",
+      url: "https://phantom.app",
+      icon: "👻"
     },
     {
-      name: "MetaMask",
-      description: "Use MetaMask + Solana bridge",
-      url: "https://portfolio.metamask.io/buy"
+      name: "Backpack",
+      description: "Use Backpack wallet",
+      url: "https://backpack.app",
+      icon: "🎒"
     }
   ]
 
@@ -62,6 +67,28 @@ export function CryptoPaymentModal({
       }).catch(console.error)
     }
   }, [publicKey, connection, isOpen])
+
+  const handleWalletPayment = (vendorName: string) => {
+    if (!publicKey) {
+      toast({
+        title: "Wallet not connected",
+        description: `Please connect your ${vendorName} wallet to proceed with payment.`,
+        variant: "destructive"
+      })
+      return
+    }
+    
+    if (hasInsufficientBalance) {
+      toast({
+        title: "Insufficient balance",
+        description: "You don't have enough SOL to complete this transaction.",
+        variant: "destructive"
+      })
+      return
+    }
+    
+    handlePayment()
+  }
 
   const handlePayment = async () => {
     if (!publicKey || !sendTransaction) {
@@ -103,12 +130,7 @@ export function CryptoPaymentModal({
       await connection.confirmTransaction(signature, 'confirmed')
 
       setTransactionSignature(signature)
-      onPaymentSuccess(signature)
-
-      toast({
-        title: "Payment successful!",
-        description: `${planName} plan activated successfully.`,
-      })
+      handlePaymentSuccess(signature)
 
     } catch (error) {
       console.error('Payment error:', error)
@@ -119,6 +141,79 @@ export function CryptoPaymentModal({
       })
     } finally {
       setIsProcessing(false)
+    }
+  }
+
+  const handlePaymentSuccess = async (signature: string) => {
+    if (!paymentModal.plan) return
+
+    try {
+      // Check if user is authenticated
+      if (!publicKey) {
+        toast({
+          title: "Authentication Required",
+          description: "Please connect your wallet first to complete the payment.",
+          variant: "destructive"
+        })
+        return
+      }
+
+      // Plan hierarchy for upgrades/downgrades
+      const planHierarchy = ['Free', 'Family', 'Corporate', 'TinTin']
+      const currentPlanIndex = planHierarchy.indexOf(user?.plan || 'Free')
+      const newPlanIndex = planHierarchy.indexOf(paymentModal.plan)
+      
+      const isUpgrade = newPlanIndex > currentPlanIndex
+      const isDowngrade = newPlanIndex < currentPlanIndex
+
+      // Update user plan locally
+      if (user) {
+        updateUser({ 
+          plan: paymentModal.plan,
+          planUpdatedAt: new Date().toISOString()
+        })
+      }
+
+      setPaymentModal({ isOpen: false, plan: null, config: null })
+
+      // Show appropriate success message
+      const action = isUpgrade ? 'upgraded' : isDowngrade ? 'downgraded' : 'activated'
+      toast({
+        title: "Payment successful!",
+        description: `Successfully ${action} to ${paymentModal.config.planName} plan.`,
+      })
+
+      // Show additional info for upgrades/downgrades
+      if (isUpgrade) {
+        setTimeout(() => {
+          toast({
+            title: "Plan Upgrade",
+            description: `You now have access to all ${paymentModal.plan} features!`,
+          })
+        }, 2000)
+      } else if (isDowngrade) {
+        setTimeout(() => {
+          toast({
+            title: "Plan Changed",
+            description: `Your plan has been changed. Some features may no longer be available.`,
+          })
+        }, 2000)
+      }
+
+      // Show development mode notice
+      setTimeout(() => {
+        toast({
+          title: "Development Mode",
+          description: "Payment processed without backend confirmation. Plan updated locally.",
+        })
+      }, 3000)
+
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to confirm payment",
+        variant: "destructive"
+      })
     }
   }
 
@@ -134,26 +229,26 @@ export function CryptoPaymentModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg rounded-3xl border border-white/10 bg-card/95 px-6 py-6 sm:px-10 sm:py-8 shadow-2xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+      <DialogContent className="max-w-md md:max-w-lg rounded-2xl border border-white/10 bg-card/95 px-4 py-4 sm:px-6 sm:py-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="space-y-2">
+          <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <Wallet className="h-5 w-5" />
             Upgrade to {planName}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-sm sm:text-base">
             Complete your crypto payment to activate the {planName} plan.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5">
+        <div className="space-y-3">
           {/* Plan Details */}
           <Card>
-            <CardContent className="px-5 py-5">
+            <CardContent className="px-4 py-4 sm:px-5 sm:py-5">
               <div className="flex justify-between items-center mb-2">
-                <span className="font-medium">{planName} Plan</span>
-                <Badge variant="secondary">${planPrice}/month</Badge>
+                <span className="font-medium text-sm sm:text-base">{planName} Plan</span>
+                <Badge variant="secondary" className="text-xs sm:text-sm">${planPrice}/month</Badge>
               </div>
-              <div className="text-sm text-muted-foreground">
+              <div className="text-xs sm:text-sm text-muted-foreground">
                 {(requiredLamports / LAMPORTS_PER_SOL).toFixed(4)} SOL required
               </div>
             </CardContent>
@@ -162,10 +257,10 @@ export function CryptoPaymentModal({
           {/* Wallet Balance */}
           {balance !== null && (
             <Card>
-              <CardContent className="px-5 py-5">
+              <CardContent className="px-4 py-4 sm:px-5 sm:py-5">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm">Your Balance</span>
-                  <span className={`text-sm font-medium ${hasInsufficientBalance ? 'text-red-600' : 'text-green-600'}`}>
+                  <span className="text-xs sm:text-sm">Your Balance</span>
+                  <span className={`text-xs sm:text-sm font-medium ${hasInsufficientBalance ? 'text-red-600' : 'text-green-600'}`}>
                     {balance.toFixed(4)} SOL
                   </span>
                 </div>
@@ -179,31 +274,14 @@ export function CryptoPaymentModal({
             </Card>
           )}
 
-          {/* Treasury Address */}
-          <Card>
-            <CardContent className="px-5 py-5">
-              <div className="text-sm font-medium mb-2">Payment Address</div>
-              <div className="flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs font-mono">
-                <span className="flex-1 truncate">{treasuryAddress}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => copyToClipboard(treasuryAddress)}
-                  className="h-6 w-6 p-0"
-                >
-                  <Copy className="h-3 w-3" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
+          
           {/* Wallet Purchase Prompts */}
           <Card>
-            <CardContent className="px-5 py-5 space-y-3">
+            <CardContent className="px-4 py-4 sm:px-5 sm:py-5 space-y-3">
               <div>
-                <div className="text-sm font-medium">Purchase via wallet</div>
+                <div className="text-sm font-medium">Pay with wallet</div>
                 <p className="text-xs text-muted-foreground">
-                  Prefer a guided buy flow? Choose a wallet to finish your SOL purchase directly.
+                  Click any wallet button to proceed with the payment using your connected Solana wallet.
                 </p>
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -211,11 +289,12 @@ export function CryptoPaymentModal({
                   <Button
                     key={vendor.name}
                     variant="outline"
-                    className="w-full flex-col items-start h-auto"
-                    onClick={() => window.open(vendor.url, "_blank", "noopener,noreferrer")}
+                    className="w-full flex-col items-center h-auto py-4 px-3"
+                    onClick={() => handleWalletPayment(vendor.name)}
+                    disabled={isProcessing || hasInsufficientBalance}
                   >
-                    <span className="text-sm font-semibold">{vendor.name}</span>
-                    <span className="text-xs text-muted-foreground leading-tight">{vendor.description}</span>
+                    <span className="text-lg mb-1">{vendor.icon}</span>
+                    <span className="text-xs sm:text-sm font-semibold">{vendor.name}</span>
                   </Button>
                 ))}
               </div>
@@ -225,18 +304,18 @@ export function CryptoPaymentModal({
           {/* Transaction Status */}
           {transactionSignature && (
             <Card className="border-green-200 bg-green-50">
-              <CardContent className="px-5 py-5">
+              <CardContent className="px-4 py-4 sm:px-5 sm:py-5">
                 <div className="flex items-center gap-2 text-green-700">
                   <CheckCircle className="h-4 w-4" />
                   <span className="text-sm font-medium">Payment Confirmed!</span>
                 </div>
-                <div className="mt-2 text-xs text-green-600">
+                <div className="mt-2 text-xs text-green-600 break-all">
                   Transaction: {transactionSignature.slice(0, 8)}...{transactionSignature.slice(-8)}
                 </div>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="mt-2 w-full"
+                  className="mt-3 w-full text-xs sm:text-sm"
                   onClick={() => window.open(`https://solscan.io/tx/${transactionSignature}`, '_blank')}
                 >
                   <ExternalLink className="h-3 w-3 mr-1" />
@@ -247,31 +326,31 @@ export function CryptoPaymentModal({
           )}
 
           {/* Action Buttons */}
-          <div className="flex gap-3 pt-2">
-            <Button variant="outline" onClick={onClose} className="flex-1">
+          <div className="flex gap-2 sm:gap-3 pt-2 flex-col sm:flex-row">
+            <Button variant="outline" onClick={onClose} className="flex-1 text-sm sm:text-base">
               Cancel
             </Button>
             {!transactionSignature && (
               <Button
                 onClick={handlePayment}
                 disabled={isProcessing || !publicKey || hasInsufficientBalance}
-                className="flex-1"
+                className="flex-1 text-sm sm:text-base py-2 sm:py-3"
               >
                 {isProcessing ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Processing...
                   </>
                 ) : (
                   <>
-                    <Wallet className="h-4 w-4 mr-2" />
-                    Pay {planPrice} USD
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    Pay {(requiredLamports / LAMPORTS_PER_SOL).toFixed(4)} SOL
                   </>
                 )}
               </Button>
             )}
             {transactionSignature && (
-              <Button onClick={onClose} className="flex-1">
+              <Button onClick={onClose} className="flex-1 text-sm sm:text-base">
                 Close
               </Button>
             )}

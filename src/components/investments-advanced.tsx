@@ -522,7 +522,7 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
   const shellClassName = showLandingNav ? "min-h-screen bg-background" : "min-h-full bg-transparent"
   const contentClassName = showLandingNav
     ? "container mx-auto w-full max-w-[1500px] px-4 py-6 space-y-8"
-    : "mx-auto flex w-full max-w-[1700px] flex-col gap-10 px-4 pb-16 pt-6 sm:px-6 xl:px-10 2xl:px-14"
+    : "mx-auto flex w-full max-w-[1700px] flex-col gap-10 px-4 pb-16 pt-6 sm:px-6 lg:px-8 xl:px-10 2xl:px-14"
 
   const strategyCards: ReadonlyArray<StrategyCard> = []
 
@@ -537,13 +537,13 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
       )}
 
       <div className={contentClassName}>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1">
-            <h1 className="text-3xl font-bold leading-tight lg:text-4xl">Investments</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold leading-tight lg:text-4xl">Investments</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/40 bg-card/40 p-3 backdrop-blur">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 rounded-2xl border border-border/40 bg-card/40 p-2 sm:p-3 backdrop-blur">
             <Select value={selectedTimeframe} onValueChange={setSelectedTimeframe}>
-              <SelectTrigger className="w-28">
+              <SelectTrigger className="w-24 sm:w-28 text-xs sm:text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -554,15 +554,17 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                 ))}
               </SelectContent>
             </Select>
-            <Button variant="outline" size="sm" className="min-w-[140px]">
-              <Upload className="mr-2 h-4 w-4" />
-              Upload Script
+            <Button variant="outline" size="sm" className="min-w-[100px] sm:min-w-[140px] text-xs sm:text-sm">
+              <Upload className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="hidden xs:inline">Upload</span>
+              <span className="xs:hidden">Up</span>
             </Button>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className="min-w-[140px]">
-                  <Settings className="mr-2 h-4 w-4" />
-                  Indicators
+                <Button variant="outline" size="sm" className="min-w-[100px] sm:min-w-[140px] text-xs sm:text-sm">
+                  <Settings className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden xs:inline">Indicators</span>
+                  <span className="xs:hidden">Ind</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-72 space-y-3">
@@ -604,27 +606,28 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
 
         <ResizablePanelGroup
           direction="horizontal"
-          className="min-h-[640px] w-full overflow-hidden rounded-3xl border border-border/50 bg-card/30 shadow-none"
+          className="min-h-[400px] sm:min-h-[640px] w-full overflow-hidden rounded-3xl border border-border/50 bg-card/30 shadow-none"
         >
           <ResizablePanel defaultSize={75} minSize={50}>
-            <div className="h-full p-4 sm:p-6 lg:p-8">
+            <div className="h-full p-3 sm:p-4 lg:p-6 lg:p-8">
               <Card className="h-full border-none bg-background/70 shadow-none">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
+                <CardHeader className="pb-2 sm:pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
-                      <CardTitle className="flex items-center gap-2">
-                        <BarChart3 className="h-5 w-5" />
+                      <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                        <BarChart3 className="h-4 w-4 sm:h-5 sm:w-5" />
                         {(selectedAsset?.name || "BTC/USD") + " Advanced Chart"}
                       </CardTitle>
-                      <CardDescription>Real-time price data with technical indicators</CardDescription>
+                      <CardDescription className="text-xs sm:text-sm">Real-time price data with technical indicators</CardDescription>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-green-600">
-                        <div className="mr-2 h-2 w-2 animate-pulse rounded-full bg-green-600" />
-                        Live
+                    <div className="flex items-center gap-1 sm:gap-2">
+                      <Badge variant="outline" className="text-green-600 text-xs">
+                        <div className="mr-1 sm:mr-2 h-2 w-2 animate-pulse rounded-full bg-green-600" />
+                        <span className="hidden sm:inline">Live</span>
+                        <span className="sm:hidden">●</span>
                       </Badge>
-                      <Button variant="ghost" size="sm" onClick={loadChartData} disabled={isLoading}>
-                        <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+                      <Button variant="ghost" size="sm" onClick={loadChartData} disabled={isLoading} className="h-8 w-8 sm:h-auto sm:w-auto">
+                        <RefreshCw className={`h-3 w-3 sm:h-4 sm:w-4 ${isLoading ? "animate-spin" : ""}`} />
                       </Button>
                     </div>
                   </div>
@@ -762,7 +765,7 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                         {/* Indicator toggle buttons removed from chart area */}
                       </div>
 
-                      <div className="grid gap-4 md:grid-cols-2">
+                      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                         {selectedIndicators.includes("rsi") && (
                           <Card>
                             <CardHeader className="pb-2">
@@ -913,26 +916,28 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
           </ResizablePanel>
         </ResizablePanelGroup>
 
-        <div className="grid gap-6 xl:grid-cols-12">
-          <div className="xl:col-span-8">
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-8">
             <Card className="h-full">
-              <CardHeader className="flex items-center justify-between">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                  <CardTitle>Strategy Scripts</CardTitle>
-                  <CardDescription>Manage live strategies and automation</CardDescription>
+                  <CardTitle className="text-lg sm:text-xl">Strategy Scripts</CardTitle>
+                  <CardDescription className="text-sm">Manage live strategies and automation</CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline">
-                    <Play className="mr-2 h-4 w-4" />
-                    Start All
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Button size="sm" variant="outline" className="text-xs sm:text-sm">
+                    <Play className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+                    <span className="hidden sm:inline">Start All</span>
+                    <span className="sm:hidden">▶</span>
                   </Button>
-                  <Button size="sm" variant="ghost">
-                    <Pause className="mr-2 h-4 w-4" />
-                    Pause All
+                  <Button size="sm" variant="ghost" className="text-xs sm:text-sm">
+                    <Pause className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+                    <span className="hidden sm:inline">Pause All</span>
+                    <span className="sm:hidden">⏸</span>
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent className="grid gap-4 md:grid-cols-2">
+              <CardContent className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
                 {strategyCards.length === 0 ? (
                   <div className="col-span-full rounded-2xl border border-dashed border-border/50 bg-background/60 p-6 text-sm text-muted-foreground">
                     No strategy scripts yet. Connect a strategy or upload one to get started.
@@ -949,7 +954,7 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
                           {strategy.badge.label}
                         </Badge>
                       </div>
-                      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                      <div className="mt-3 sm:mt-4 grid gap-2 sm:gap-4 grid-cols-3">
                         {strategy.stats.map((stat) => (
                           <div key={stat.label}>
                             <p className="text-xs text-muted-foreground">{stat.label}</p>
@@ -974,11 +979,11 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
             </Card>
           </div>
 
-          <div className="xl:col-span-4">
+          <div className="lg:col-span-4">
             <Card className="h-full">
               <CardHeader>
-                <CardTitle>Risk Center</CardTitle>
-                <CardDescription>Monitor alerts and compliance checks</CardDescription>
+                <CardTitle className="text-lg sm:text-xl">Risk Center</CardTitle>
+                <CardDescription className="text-sm">Monitor alerts and compliance checks</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {riskAlerts.length === 0 ? (
@@ -1008,32 +1013,12 @@ export function InvestmentsAdvancedPage({ showLandingNav = false }: InvestmentsA
               </CardContent>
             </Card>
           </div>
-        </div>
 
-        <div className="grid gap-6 xl:grid-cols-12">
-          <div className="xl:col-span-6">
+          <div className="lg:col-span-6">
             <Card className="h-full">
               <CardHeader>
-                <CardTitle>Order Builder</CardTitle>
-                <CardDescription>Stage multi-leg trades with risk controls</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {hasOrderTemplate ? (
-                  <div className="text-sm text-muted-foreground">Order builder loaded.</div>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-border/50 bg-background/60 p-6 text-sm text-muted-foreground">
-                    No saved order templates yet. Create or import an order to get started.
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="xl:col-span-6">
-            <Card className="h-full">
-              <CardHeader>
-                <CardTitle>Workflow Automations</CardTitle>
-                <CardDescription>Scripts with on/off ramps</CardDescription>
+                <CardTitle className="text-lg sm:text-xl">Workflow Automations</CardTitle>
+                <CardDescription className="text-sm">Scripts with on/off ramps</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {workflowAutomations.length === 0 ? (

@@ -35,7 +35,7 @@ export default function AppLayout({
         <Sidebar />
         <main className="flex-1 flex flex-col overflow-hidden">
           <Header />
-          <div className="flex-1 overflow-auto pb-24 pt-0 hide-scrollbar">
+          <div className="flex-1 overflow-auto pb-20 sm:pb-24 pt-0 hide-scrollbar">
             <div className="w-full min-h-full bg-sidebar">{children}</div>
           </div>
         </main>

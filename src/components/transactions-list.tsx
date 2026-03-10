@@ -397,7 +397,7 @@ export function TransactionsList({
 
     return (
       <div
-        className={`px-4 py-3 flex items-center hover:bg-muted/30 cursor-pointer ${
+        className={`px-3 py-2 sm:px-4 sm:py-3 flex items-center hover:bg-muted/30 cursor-pointer ${
           selectedTransactions.includes(transaction.id) ? "bg-muted/50" : ""
         }`}
         onClick={() => handleTransactionClick(transaction)}
@@ -414,7 +414,7 @@ export function TransactionsList({
         <div className="mr-3">{getMerchantIcon(transaction)}</div>
 
         <div className="flex-1 min-w-0">
-          <div className="font-medium truncate flex items-center">
+          <div className="font-medium truncate flex items-center text-sm sm:text-base">
             {transaction.description}
             {transaction.isRecurring && <RepeatIcon className="ml-1 h-3 w-3 text-muted-foreground" />}
             {transaction.isReviewed === false && <AlertCircle className="ml-1 h-3 w-3 text-orange-500" />}
@@ -425,15 +425,15 @@ export function TransactionsList({
           </div>
 
           {transaction.notes && (
-            <div className="text-xs text-muted-foreground truncate mt-0.5">{transaction.notes}</div>
+            <div className="text-xs text-muted-foreground truncate mt-0.5 hidden sm:block">{transaction.notes}</div>
           )}
 
-          <div className="flex items-center mt-1 space-x-1">
+          <div className="flex items-center mt-1 space-x-1 flex-wrap">
             {getFrequencyBadge(transaction)}
 
             {transaction.tags && transaction.tags.length > 0 && (
               <>
-                {transaction.tags.map((tagId) => {
+                {transaction.tags.slice(0, 2).map((tagId) => {
                   const tag = tags.find((t) => t.id === tagId)
                   if (!tag) return null
 
@@ -448,24 +448,29 @@ export function TransactionsList({
                     </Badge>
                   )
                 })}
+                {transaction.tags.length > 2 && (
+                  <Badge variant="outline" className="text-xs py-0 h-5">
+                    +{transaction.tags.length - 2}
+                  </Badge>
+                )}
               </>
             )}
           </div>
         </div>
 
-        <div className="flex items-center mr-4">
+        <div className="flex items-center mr-2 sm:mr-4">
           {getCategoryIcon(transaction.categoryId)}
-          <span className="ml-2 text-sm text-muted-foreground truncate max-w-[120px]">
+          <span className="ml-1 sm:ml-2 text-xs sm:text-sm text-muted-foreground truncate max-w-[80px] sm:max-w-[120px] hidden xs:block">
             {category?.name || "Uncategorized"}
           </span>
         </div>
 
-        <div className="flex items-center text-sm text-muted-foreground w-48 truncate">
+        <div className="flex items-center text-xs sm:text-sm text-muted-foreground w-32 sm:w-48 truncate hidden sm:block">
           {accountIcon}
-          <span className="ml-2">{accountName}</span>
+          <span className="ml-1 sm:ml-2">{accountName}</span>
         </div>
 
-        <div className={`w-24 text-right font-medium ${transaction.amount >= 0 ? "text-green-500" : ""}`}>
+        <div className={`w-20 sm:w-24 text-right font-medium text-xs sm:text-sm ${transaction.amount >= 0 ? "text-green-500" : ""}`}>
           {transaction.amount >= 0 ? "+" : ""}
           {transaction.amount.toLocaleString("en-US", {
             style: "currency",
@@ -473,7 +478,7 @@ export function TransactionsList({
           })}
         </div>
 
-        <ChevronRight className="ml-2 h-4 w-4 text-muted-foreground" />
+        <ChevronRight className="ml-1 sm:ml-2 h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
       </div>
     )
   }

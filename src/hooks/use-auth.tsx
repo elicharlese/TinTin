@@ -74,6 +74,7 @@ type User = {
   walletAddress?: string
   createdAt?: string
   avatar?: string
+  planUpdatedAt?: string
 }
 
 type AuthContextType = {

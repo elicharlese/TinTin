@@ -322,13 +322,13 @@ export function DashboardPage() {
 
   return (
     <div className="flex-1 space-y-6 pt-[10px] px-[10px]">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Dashboard</h2>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="default" className="rounded-full" onClick={() => setIsTransactionOpen(true)}>
+          <Button size="sm" variant="default" className="rounded-full text-xs sm:text-sm" onClick={() => setIsTransactionOpen(true)}>
             + Add Transaction
           </Button>
-          <Button size="sm" variant="outline" className="rounded-full" onClick={() => setIsAccountOpen(true)}>
+          <Button size="sm" variant="outline" className="rounded-full text-xs sm:text-sm" onClick={() => setIsAccountOpen(true)}>
             + Add Account
           </Button>
         </div>
@@ -345,8 +345,8 @@ export function DashboardPage() {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card>
+          <div className="grid gap-4 grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="col-span-1">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
                 <svg
@@ -368,7 +368,7 @@ export function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="col-span-1">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Income</CardTitle>
                 <svg
@@ -393,7 +393,7 @@ export function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="col-span-1">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Expenses</CardTitle>
                 <svg
@@ -417,7 +417,7 @@ export function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="col-span-1">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Savings Rate</CardTitle>
                 <svg
@@ -441,45 +441,45 @@ export function DashboardPage() {
           </div>
 
           {/* Restructured grid layout with Budget Progress spanning 2 rows */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-            {/* Recent Transactions - 4 columns */}
-            <Card className="col-span-4 row-span-1 border transition-colors">
+          <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
+            {/* Recent Transactions */}
+            <Card className="lg:col-span-4 col-span-1 border transition-colors">
               <CardHeader>
-                <CardTitle className="gradient-text-primary">Recent Transactions</CardTitle>
-                <CardDescription>You had 12 transactions this month.</CardDescription>
+                <CardTitle className="gradient-text-primary text-lg sm:text-xl">Recent Transactions</CardTitle>
+                <CardDescription className="text-sm">You had 12 transactions this month.</CardDescription>
               </CardHeader>
               <CardContent>
                 <RecentTransactions />
               </CardContent>
             </Card>
 
-            {/* Accounts Summary - 3 columns */}
-            <Card className="col-span-3 row-span-1 border transition-colors">
+            {/* Accounts Summary */}
+            <Card className="lg:col-span-3 col-span-1 border transition-colors">
               <CardHeader>
-                <CardTitle className="gradient-text-primary">Accounts Summary</CardTitle>
-                <CardDescription>Your financial accounts overview.</CardDescription>
+                <CardTitle className="gradient-text-primary text-lg sm:text-xl">Accounts Summary</CardTitle>
+                <CardDescription className="text-sm">Your financial accounts overview.</CardDescription>
               </CardHeader>
               <CardContent>
                 <AccountsSummary />
               </CardContent>
             </Card>
 
-            {/* Budget Progress - 7 columns, spanning 2 rows */}
-            <Card className="col-span-7 row-span-2 border transition-colors">
+            {/* Budget Progress */}
+            <Card className="lg:col-span-7 col-span-1 border transition-colors">
               <CardHeader>
-                <CardTitle className="gradient-text-primary">Budget Progress</CardTitle>
-                <CardDescription>Your monthly budget progress.</CardDescription>
+                <CardTitle className="gradient-text-primary text-lg sm:text-xl">Budget Progress</CardTitle>
+                <CardDescription className="text-sm">Your monthly budget progress.</CardDescription>
               </CardHeader>
               <CardContent>
                 <BudgetProgress />
               </CardContent>
             </Card>
 
-            {/* Financial Goals - 7 columns, spanning 2 rows */}
-            <Card className="col-span-7 row-span-2 border transition-colors">
+            {/* Financial Goals */}
+            <Card className="lg:col-span-7 col-span-1 border transition-colors">
               <CardHeader>
-                <CardTitle className="gradient-text-primary">Financial Goals</CardTitle>
-                <CardDescription>Track your progress towards your goals.</CardDescription>
+                <CardTitle className="gradient-text-primary text-lg sm:text-xl">Financial Goals</CardTitle>
+                <CardDescription className="text-sm">Track your progress towards your goals.</CardDescription>
               </CardHeader>
               <CardContent className="pb-12">
                 <GoalsSummary />
@@ -560,7 +560,7 @@ export function DashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="col-span-1">
                 <CardHeader className="pb-3">
                   <CardTitle>Key Accounts</CardTitle>
                   <CardDescription>Owners, stage, and health</CardDescription>
@@ -600,7 +600,7 @@ export function DashboardPage() {
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <Card>
+              <Card className="col-span-1">
                 <CardHeader className="pb-3">
                   <CardTitle>Team Tasks</CardTitle>
                   <CardDescription>Upcoming actions to keep deals moving</CardDescription>
@@ -633,7 +633,7 @@ export function DashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="col-span-1">
                 <CardHeader className="pb-3">
                   <CardTitle>Campaign Performance</CardTitle>
                   <CardDescription>Leads and status by channel</CardDescription>
@@ -671,7 +671,7 @@ export function DashboardPage() {
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 xs:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             <Card className="col-span-1">
               <CardHeader>
                 <CardTitle>Monthly Spending</CardTitle>
@@ -725,7 +725,7 @@ export function DashboardPage() {
             </Card>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 xs:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             <Card className="col-span-1">
               <CardHeader>
                 <CardTitle>Spending by Category</CardTitle>
@@ -900,7 +900,7 @@ export function DashboardPage() {
             </Card>
           </div>
 
-          <Card>
+          <Card className="col-span-1">
             <CardHeader>
               <CardTitle>Quick Actions</CardTitle>
               <CardDescription>Get started with PDF report generation</CardDescription>
@@ -976,7 +976,7 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <Card>
+          <Card className="col-span-1">
             <CardHeader>
               <CardTitle>All Notifications</CardTitle>
               <CardDescription>
@@ -1022,7 +1022,7 @@ export function DashboardPage() {
             </CardFooter>
           </Card>
 
-          <Card>
+          <Card className="col-span-1">
             <CardHeader>
               <CardTitle>Notification Preferences</CardTitle>
               <CardDescription>Manage how you receive notifications</CardDescription>

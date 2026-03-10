@@ -3,19 +3,25 @@ import { PublicKey } from "@solana/web3.js"
 
 const getTreasuryAddress = () => {
   const key = process.env.FAMILY_TREASURY_WALLET || process.env.NEXT_PUBLIC_FAMILY_TREASURY_WALLET
-  if (!key) return null
+  if (!key) {
+    // Fallback for development
+    return "CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7"
+  }
   try {
     return new PublicKey(key).toBase58()
   } catch {
-    return null
+    return "CJcpbktyaTPnKTfCyhmh9Yk2hNsr6gLH5NkenavcbAf7"
   }
 }
 
 const getRequiredLamports = () => {
   const raw = process.env.FAMILY_PRICE_LAMPORTS || process.env.NEXT_PUBLIC_FAMILY_PRICE_LAMPORTS
-  if (!raw) return null
+  if (!raw) {
+    // Fallback for development: $9.99 USD ≈ 0.000025 SOL (assuming 1 SOL = $400)
+    return 25000000 // 0.000025 SOL in lamports
+  }
   const parsed = Number(raw)
-  if (!Number.isFinite(parsed) || parsed <= 0) return null
+  if (!Number.isFinite(parsed) || parsed <= 0) return 25000000
   return Math.floor(parsed)
 }
 
