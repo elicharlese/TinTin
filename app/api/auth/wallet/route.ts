@@ -93,11 +93,12 @@ export async function POST(request: NextRequest) {
         }
 
         if (existingUser) {
-          // Update last login
+          // Update last login using raw SQL
           const { error: updateError } = await supabaseAdmin()
-            .from('users')
-            .update({ last_login: new Date().toISOString() } as unknown as any)
-            .eq('wallet_address', normalizedWalletAddress)
+            .rpc('update_user_last_login', { 
+              p_wallet_address: normalizedWalletAddress,
+              p_last_login: new Date().toISOString()
+            })
 
           if (updateError) {
             console.error('Update error:', updateError)
