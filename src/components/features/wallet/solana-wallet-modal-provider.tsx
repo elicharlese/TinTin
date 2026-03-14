@@ -68,14 +68,62 @@ function CustomWalletModal({ className = "", container = "body", onClose }: Cust
   const handleWalletClick = useCallback(
     async (walletName: string) => {
       try {
+        // Find the wallet first to check its ready state before selection
+        const targetWallet = uniqueWallets.find(w => w.adapter.name === walletName)
+        if (!targetWallet) {
+          throw new Error(`Wallet ${walletName} not found`)
+        }
+        
+        // If wallet is not installed, show helpful message instead of throwing error
+        if (targetWallet.readyState !== WalletReadyState.Installed) {
+          console.warn(`[wallet-modal] Wallet ${walletName} is not installed (readyState: ${targetWallet.readyState})`)
+          // Don't throw error for non-installed wallets, just log and return
+          return
+        }
+        
         await select(walletName as WalletName)
-        await connect()
-        handleClose()
+        
+        // Wait a bit for the wallet to be selected, then check if it's ready
+        await new Promise(resolve => setTimeout(resolve, 100))
+        
+        // Check if wallet is properly selected and ready before connecting
+        const selectedWallet = wallets.find(w => w.adapter.name === walletName)
+        if (!selectedWallet) {
+          throw new Error(`Wallet ${walletName} not found after selection`)
+        }
+        
+        if (selectedWallet.readyState !== WalletReadyState.Installed) {
+          console.warn(`[wallet-modal] Wallet ${walletName} is not installed or ready after selection`)
+          return
+        }
+        
+        // Attempt connection with retry logic
+        let connectionAttempts = 0
+        const maxAttempts = 3
+        
+        while (connectionAttempts < maxAttempts) {
+          try {
+            await connect()
+            handleClose()
+            return // Success, exit the function
+          } catch (connectError: any) {
+            connectionAttempts++
+            
+            if (connectError.name === 'WalletNotReadyError' && connectionAttempts < maxAttempts) {
+              console.warn(`[wallet-modal] Wallet ${walletName} not ready, retrying... (${connectionAttempts}/${maxAttempts})`)
+              await new Promise(resolve => setTimeout(resolve, 500 * connectionAttempts)) // Exponential backoff
+              continue
+            }
+            
+            // Re-throw non-retryable errors or after max attempts
+            throw connectError
+          }
+        }
       } catch (error) {
         console.error(`[wallet-modal] Failed to connect with ${walletName}:`, error)
       }
     },
-    [select, connect, handleClose],
+    [select, connect, handleClose, wallets, uniqueWallets],
   )
 
   useLayoutEffect(() => {

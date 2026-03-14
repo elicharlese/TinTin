@@ -115,7 +115,12 @@ function WalletPersistenceBridge() {
 }
 
 export function WalletProviders({ children }: { children: ReactNode }) {
-  const endpoint = useMemo(() => clusterApiUrl("mainnet-beta"), [])
+  const endpoint = useMemo(() => {
+    // Use a more reliable RPC endpoint with higher rate limits
+    return process.env.NEXT_PUBLIC_SOLANA_RPC_URL || 
+           process.env.SOLANA_RPC_URL ||
+           "https://solana-mainnet.rpc.extrnode.com"
+  }, [])
   const wallets = useMemo(() => createUniqueAdapters(), [])
   const curatedWalletNames = useMemo(() => new Set(wallets.map((wallet) => wallet.name)), [wallets])
 
