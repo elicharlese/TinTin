@@ -59,7 +59,11 @@ function LinkButton({ href, children, variant = "default", className }: LinkButt
   return (
     <Link
       href={href}
-      className={cn(buttonVariants({ variant }), "text-center", className)}
+      className={cn(
+        buttonVariants({ variant }), 
+        "text-center min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation", 
+        className
+      )}
     >
       {children}
     </Link>

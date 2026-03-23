@@ -3,8 +3,9 @@ import { cn } from "@/lib/utils"
 import { animations, useReducedMotion } from "@/lib/animations"
 
 interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: "default" | "wave" | "shimmer" | "pulse"
+  variant?: "default" | "wave" | "shimmer" | "pulse" | "gradient"
   speed?: "slow" | "normal" | "fast"
+  animated?: boolean
 }
 
 const variantClasses = {
@@ -12,6 +13,7 @@ const variantClasses = {
   wave: "relative overflow-hidden bg-muted before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent",
   shimmer: "relative overflow-hidden bg-muted before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent",
   pulse: "animate-pulse",
+  gradient: "relative overflow-hidden bg-gradient-to-br from-muted via-muted/80 to-muted before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-primary/10 before:to-transparent",
 }
 
 const speedClasses = {
@@ -24,6 +26,7 @@ function Skeleton({
   className,
   variant = "default",
   speed = "normal",
+  animated = true,
   ...props
 }: SkeletonProps) {
   const reducedMotion = useReducedMotion()
@@ -32,10 +35,11 @@ function Skeleton({
     <div
       className={cn(
         "rounded-md bg-muted",
-        !reducedMotion && variantClasses[variant],
-        !reducedMotion && speedClasses[speed],
-        variant === "wave" && !reducedMotion && "before:animate-wave",
-        variant === "shimmer" && !reducedMotion && "before:animate-shimmer",
+        animated && !reducedMotion && variantClasses[variant],
+        animated && !reducedMotion && speedClasses[speed],
+        variant === "wave" && animated && !reducedMotion && "before:animate-wave",
+        variant === "shimmer" && animated && !reducedMotion && "before:animate-shimmer",
+        variant === "gradient" && animated && !reducedMotion && "before:animate-gradient-shimmer",
         className
       )}
       {...props}

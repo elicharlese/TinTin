@@ -10,17 +10,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98]",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:scale-[0.98]",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] relative overflow-hidden group",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:scale-[0.98] relative overflow-hidden group",
         outline:
-          "border border-primary/40 text-primary bg-transparent hover:bg-primary/10 dark:hover:bg-primary/20 active:scale-[0.98]",
+          "border border-primary/40 text-primary bg-transparent hover:bg-primary/10 dark:hover:bg-primary/20 active:scale-[0.98] relative overflow-hidden group",
         secondary:
-          "bg-primary/15 text-primary hover:bg-primary/25 dark:bg-primary/25 dark:hover:bg-primary/35 active:scale-[0.98]",
-        ghost: "text-primary hover:bg-primary/10 dark:hover:bg-primary/20 active:scale-[0.98]",
+          "bg-primary/15 text-primary hover:bg-primary/25 dark:bg-primary/25 dark:hover:bg-primary/35 active:scale-[0.98] relative overflow-hidden group",
+        ghost: "text-primary hover:bg-primary/10 dark:hover:bg-primary/20 active:scale-[0.98] relative overflow-hidden group",
         link: "text-primary underline-offset-4 hover:underline",
-        success: "bg-green-500 text-white hover:bg-green-600 active:scale-[0.98]",
-        warning: "bg-yellow-500 text-white hover:bg-yellow-600 active:scale-[0.98]",
-        breathing: "bg-primary text-primary-foreground hover:bg-primary/90",
+        success: "bg-green-500 text-white hover:bg-green-600 active:scale-[0.98] relative overflow-hidden group",
+        warning: "bg-yellow-500 text-white hover:bg-yellow-600 active:scale-[0.98] relative overflow-hidden group",
+        breathing: "bg-primary text-primary-foreground hover:bg-primary/90 relative overflow-hidden group",
       },
       size: {
         default: "h-11 px-6 py-2",
@@ -74,6 +74,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={loading || props.disabled}
         {...props}
       >
+        {/* Shimmer effect */}
+        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:translate-x-full transition-transform duration-700 ease-out pointer-events-none" />
+        
         {asChild ? <span className="contents">{buttonContent}</span> : buttonContent}
       </Comp>
     )

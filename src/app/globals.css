@@ -634,6 +634,11 @@
     100% { transform: translateX(100%); }
   }
 
+  @keyframes gradient-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
   @keyframes pixel-wave-x {
     0% { background-position: 0 0; }
     100% { background-position: 96px 0; }

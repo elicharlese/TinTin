@@ -4,18 +4,28 @@ import { cn } from "@/lib/utils"
 
 type CardProps = React.HTMLAttributes<HTMLDivElement> & {
   borderless?: boolean
+  glassmorphic?: boolean
+  hover?: boolean
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, children, borderless = false, ...props }, ref) => (
+  ({ className, children, borderless = false, glassmorphic = false, hover = false, ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
         "relative rounded-lg text-card-foreground transition-all duration-normal",
+        !borderless && "bg-card border border-border shadow-sm",
+        glassmorphic && "backdrop-blur-md bg-card/50 border-border/50",
+        hover && "hover:shadow-md hover:scale-[1.02] hover:bg-card/80 cursor-pointer",
         className,
       )}
       {...props}
     >
+      {/* Glassmorphic overlay */}
+      {glassmorphic && (
+        <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-lg pointer-events-none" />
+      )}
+      
       <div className="relative z-10 pt-4 px-[10px] pb-[10px]">{children}</div>
     </div>
   ),
