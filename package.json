@@ -115,7 +115,7 @@
     "zustand": "latest"
   },
   "devDependencies": {
-    "@babel/core": "^7.14.5",
+    "@babel/core": "^7.29.6",
     "@babel/preset-react": "^7.14.5",
     "@babel/runtime": "~7.27.6",
     "@eslint/eslintrc": "^3.3.3",
