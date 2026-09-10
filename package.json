@@ -143,7 +143,7 @@
     "@types/ws": "^8.5.12",
     "@vitejs/plugin-react": "^4.2.0",
     "@vitest/ui": "^4.0.0",
-    "baseline-browser-mapping": "^2.10.0",
+    "baseline-browser-mapping": "^2.11.21",
     "concurrently": "^7.6.0",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.5.9",
