@@ -164,7 +164,7 @@
     "tailwindcss": "^3.4.17",
     "typescript": "~5.9.2",
     "vite": "^7.0.0",
-    "vitest": "^4.0.0",
+    "vitest": "^4.1.11",
     "wait-on": "^7.0.1"
   },
   "nx": {}
